@@ -10,7 +10,7 @@ import Universe from "@/pages/universe";
 import WhyInquiry from "@/pages/why-inquiry";
 import Uncertainty from "@/pages/uncertainty";
 import PhilosopherSelection from "@/pages/philosopher-selection";
-import SocratesDialogue from "@/pages/socrates-dialogue";
+import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
 import Profile from "@/pages/profile";
@@ -25,7 +25,7 @@ function Router() {
       <Route path="/why-inquiry" component={WhyInquiry} />
       <Route path="/uncertainty" component={Uncertainty} />
       <Route path="/philosophers" component={PhilosopherSelection} />
-      <Route path="/dialogue/socrates" component={SocratesDialogue} />
+      <Route path="/dialogue/:philosopher" component={Dialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />
       <Route path="/profile" component={Profile} />

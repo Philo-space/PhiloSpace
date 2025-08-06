@@ -33,10 +33,7 @@ export default function PhilosopherSelection() {
   const [, setLocation] = useLocation();
 
   const handlePhilosopherSelect = (philosopherId: string) => {
-    if (philosopherId === "socrates") {
-      setLocation("/dialogue/socrates");
-    }
-    // TODO: Implement other philosopher dialogues
+    setLocation(`/dialogue/${philosopherId}`);
   };
 
   return (

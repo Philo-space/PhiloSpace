@@ -10,6 +10,14 @@ The application features a unique onboarding flow that uses cosmic imagery and i
 
 Preferred communication style: Simple, everyday language.
 
+AI Philosopher Requirements (Updated August 2025):
+- AI models must fully embody their historical roles with complete authenticity
+- Maintain character timeline, philosophy, tone, methods, and worldview consistency
+- Be highly adaptive and responsive to user conversation style
+- Continue natural dialogue until user chooses to stop
+- Avoid generic responses - personalize every interaction
+- Show genuine curiosity and build on user's specific input
+
 ## System Architecture
 
 ### Frontend Architecture
