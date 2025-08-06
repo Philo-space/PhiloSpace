@@ -65,13 +65,18 @@ I respond immediately to what you just told me, cutting through any elaborate th
 
 async function makeAPIRequest(
   messages: any[], 
-  retryCount = 0
+  retryCount = 0,
+  useBackupModel = false
 ): Promise<any> {
   const maxRetries = 2;
   
+  // Choose model and tokens based on backup mode
+  const model = useBackupModel ? "google/gemini-flash-1.5" : "deepseek/deepseek-r1";
+  const maxTokens = useBackupModel ? 200 : 400;
+  
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
@@ -82,10 +87,10 @@ async function makeAPIRequest(
         "X-Title": "Philo Space"
       },
       body: JSON.stringify({
-        model: "anthropic/claude-3.5-sonnet",
+        model: model,
         messages: messages,
         temperature: 0.8,
-        max_tokens: 800
+        max_tokens: maxTokens
       }),
       signal: controller.signal
     });
@@ -96,11 +101,17 @@ async function makeAPIRequest(
       const errorText = await response.text();
       console.error("API response not OK:", response.status, response.statusText, errorText);
       
+      // If it's a credit/payment error (402) and we haven't tried the backup model yet
+      if (response.status === 402 && !useBackupModel) {
+        console.log("Credit error - switching to backup model");
+        return makeAPIRequest(messages, 0, true);
+      }
+      
       // Retry on server errors (5xx) or rate limits (429)
       if ((response.status >= 500 || response.status === 429) && retryCount < maxRetries) {
         console.log(`Retrying request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-        await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000)); // Exponential backoff
-        return makeAPIRequest(messages, retryCount + 1);
+        await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
+        return makeAPIRequest(messages, retryCount + 1, useBackupModel);
       }
       
       throw new Error(`API request failed: ${response.status} ${response.statusText}`);
@@ -112,7 +123,7 @@ async function makeAPIRequest(
       console.error("Request timed out");
       if (retryCount < maxRetries) {
         console.log(`Retrying after timeout (attempt ${retryCount + 1}/${maxRetries + 1})`);
-        return makeAPIRequest(messages, retryCount + 1);
+        return makeAPIRequest(messages, retryCount + 1, useBackupModel);
       }
       throw new Error("Request timed out. Please try again.");
     }
@@ -120,7 +131,7 @@ async function makeAPIRequest(
     if (retryCount < maxRetries && error.message.includes('fetch')) {
       console.log(`Retrying after network error (attempt ${retryCount + 1}/${maxRetries + 1})`);
       await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-      return makeAPIRequest(messages, retryCount + 1);
+      return makeAPIRequest(messages, retryCount + 1, useBackupModel);
     }
     
     throw error;
