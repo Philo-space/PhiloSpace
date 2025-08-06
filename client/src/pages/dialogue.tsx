@@ -130,9 +130,18 @@ export default function Dialogue() {
                   }`}>
                     {message.role === 'user' ? 'You' : philosopher.name}
                   </h4>
-                  <p className="text-gray-300 leading-relaxed" data-testid={`text-message-${index}`}>
-                    {message.content}
-                  </p>
+                  <div className="text-gray-300 leading-relaxed space-y-4" data-testid={`text-message-${index}`}>
+                    {message.content.split('\n\n').map((paragraph, pIndex) => (
+                      <p key={pIndex} className="mb-3 last:mb-0">
+                        {paragraph.split('\n').map((line, lIndex) => (
+                          <span key={lIndex}>
+                            {line}
+                            {lIndex < paragraph.split('\n').length - 1 && <br />}
+                          </span>
+                        ))}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
             </DialogueBubble>
