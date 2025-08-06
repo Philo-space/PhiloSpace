@@ -63,6 +63,70 @@ I don't explain Zen - I demonstrate it. I respond to your specific words with di
 I respond immediately to what you just told me, cutting through any elaborate thinking to reveal what's right here.`
 };
 
+async function makeAPIRequest(
+  messages: any[], 
+  retryCount = 0
+): Promise<any> {
+  const maxRetries = 2;
+  
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": window.location.origin || "https://philo-space.replit.app",
+        "X-Title": "Philo Space"
+      },
+      body: JSON.stringify({
+        model: "anthropic/claude-3.5-sonnet",
+        messages: messages,
+        temperature: 0.8,
+        max_tokens: 800
+      }),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("API response not OK:", response.status, response.statusText, errorText);
+      
+      // Retry on server errors (5xx) or rate limits (429)
+      if ((response.status >= 500 || response.status === 429) && retryCount < maxRetries) {
+        console.log(`Retrying request (attempt ${retryCount + 1}/${maxRetries + 1})`);
+        await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000)); // Exponential backoff
+        return makeAPIRequest(messages, retryCount + 1);
+      }
+      
+      throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+    }
+
+    return await response.json();
+  } catch (error: any) {
+    if (error.name === 'AbortError') {
+      console.error("Request timed out");
+      if (retryCount < maxRetries) {
+        console.log(`Retrying after timeout (attempt ${retryCount + 1}/${maxRetries + 1})`);
+        return makeAPIRequest(messages, retryCount + 1);
+      }
+      throw new Error("Request timed out. Please try again.");
+    }
+    
+    if (retryCount < maxRetries && error.message.includes('fetch')) {
+      console.log(`Retrying after network error (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
+      return makeAPIRequest(messages, retryCount + 1);
+    }
+    
+    throw error;
+  }
+}
+
 export async function sendMessage(
   philosopher: string, 
   userMessage: string, 
@@ -88,39 +152,23 @@ IMPORTANT: You are having a real conversation with this person. Respond naturall
   ];
 
   console.log("Sending request to philosopher:", philosopher);
-  console.log("System message:", enhancedSystemMessage.substring(0, 200) + "...");
   console.log("User message:", userMessage);
   
   try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "Philo Space"
-      },
-      body: JSON.stringify({
-        model: "anthropic/claude-3.5-sonnet",
-        messages: messages,
-        temperature: 0.8,
-        max_tokens: 800
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`API request failed: ${response.status} ${response.statusText}`);
-    }
-
-    const data = await response.json();
+    const data = await makeAPIRequest(messages);
+    console.log("API response received successfully");
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      console.error("Invalid response format:", data);
       throw new Error("Invalid response format from API");
     }
 
     return data.choices[0].message.content;
   } catch (error) {
     console.error("OpenRouter API error:", error);
+    if (error instanceof Error) {
+      console.error("Error details:", error.message);
+    }
     throw new Error("Failed to get response from AI philosopher. Please try again.");
   }
 }
