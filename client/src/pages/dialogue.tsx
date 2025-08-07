@@ -31,6 +31,54 @@ const philosopherInfo = {
     color: "red",
     initial: "Bo", 
     openingMessage: "What is the Buddha? Three pounds of flax. What is your original face before your parents were born?"
+  },
+  heraclitus: {
+    name: "Heraclitus",
+    color: "orange",
+    initial: "H",
+    openingMessage: "No man ever steps in the same river twice, for it's not the same river and he's not the same man. So, where did your thoughts go?"
+  },
+  zhuangzi: {
+    name: "Zhuangzi",
+    color: "green", 
+    initial: "Z",
+    openingMessage: "I do not know whether I was then a man dreaming I was a butterfly, or whether I am now a butterfly, dreaming I am a man. So, are you a butterfly or man thinking about thoughts?"
+  },
+  plato: {
+    name: "Plato",
+    color: "purple",
+    initial: "P", 
+    openingMessage: "Reality is created by the mind. We can change our reality by changing our mind. So, have you been building your reality?"
+  },
+  rumi: {
+    name: "Rumi",
+    color: "rose",
+    initial: "R",
+    openingMessage: "What you seek is seeking you. So, I hope you know what you are seeking. If you do not know, who knows what you are searching for?"
+  },
+  laotzu: {
+    name: "Lao Tzu",
+    color: "emerald",
+    initial: "L",
+    openingMessage: "Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power. So, how much do you know about yourself?"
+  },
+  aristotle: {
+    name: "Aristotle", 
+    color: "blue",
+    initial: "A",
+    openingMessage: "The roots of education are bitter, but the fruit is sweet. So, don't you mind the bitter taste?"
+  },
+  nagarjuna: {
+    name: "Nagarjuna",
+    color: "amber",
+    initial: "N",
+    openingMessage: "To whomever emptiness is possible, all things are possible. So, how much do you know about the emptiness in yourself?"
+  },
+  alfarabi: {
+    name: "Al-Farabi",
+    color: "teal", 
+    initial: "AF",
+    openingMessage: "Simply accepting something on an assumption and also not investigating it can confuse, blind and lead you down the wrong path. So, do you know what path you are walking on?"
   }
 };
 

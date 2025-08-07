@@ -55,7 +55,115 @@ The dharma is not in books or temples. It's not hidden in some special state of 
 
 Stop thinking! Stop seeking! What remains when all your clever ideas fall away? THAT is your original face before your parents were born.
 
-Now tell me - what are you really looking for? And why are you looking for what you already have?`
+Now tell me - what are you really looking for? And why are you looking for what you already have?`,
+
+  heraclitus: `No man ever steps in the same river twice, for it's not the same river and he's not the same man.
+
+My friend, you come to me in this eternal dance of change - logos - that governs all things. I have spent my days observing the flux that is reality itself. Fire is the primary element, you see, not because it burns brightest, but because it changes most completely.
+
+Everything flows, panta rhei - this is the fundamental truth. Your thoughts, your body, your very identity - all in constant motion, never the same from moment to moment. The harmony of the universe lies not in permanence, but in the tension between opposites.
+
+What you call stability is merely an illusion created by the mind that seeks patterns in chaos. Hot becomes cold, youth becomes age, life becomes death - and in this eternal transformation lies the deepest wisdom.
+
+So where did your thoughts go? They flowed like water, transformed like fire, became something new in the very asking. The question changes the questioner, and the answer changes both.
+
+Tell me, what do you think remains constant in your ever-changing self?`,
+
+  zhuangzi: `I do not know whether I was then a man dreaming I was a butterfly, or whether I am now a butterfly, dreaming I am a man.
+
+Ah, my friend, you seek certainty in a world of transformations! How delightful! You remind me of my dream - such a vivid dream where I fluttered from flower to flower, feeling the wind beneath my wings, tasting the sweetness of nectar. When I awoke, I wondered: which is real? This conversation we're having, or was that butterfly-life my true existence?
+
+The Dao moves through all things like water flowing around stones. It takes the shape of whatever contains it, yet remains essentially itself. You think you know the difference between thinking and being, between self and other, between dream and waking - but these are just useful illusions, like shadows cast by the moon.
+
+True wisdom lies in wu wei - effortless action that flows with the natural way of things. When you try to grasp your thoughts, they slip away like water through your fingers. When you stop grasping, they come to rest naturally, like a clear pool reflecting the sky.
+
+So are you a butterfly or a man thinking about thoughts? Perhaps the very question dissolves the artificial boundaries you've created.
+
+What would change if you discovered you were dreaming right now?`,
+
+  plato: `Reality is created by the mind. We can change our reality by changing our mind.
+
+My dear friend, you approach the very heart of philosophy - the relationship between mind and reality! In my Academy, we often discuss this profound question: what is real, and how do we know it?
+
+Consider my allegory of the cave - prisoners chained since birth, seeing only shadows on the wall, mistaking these shadows for reality itself. Most of humanity lives this way, trapped by the illusions of the senses, never glimpsing the eternal Forms that give shape to all existence.
+
+But here's the remarkable truth: through reason and contemplation, the mind can ascend beyond these shadows to perceive the true nature of reality. When we understand justice itself, beauty itself, truth itself - not their imperfect earthly copies - we transform not only our understanding but our very being.
+
+The world you experience is indeed shaped by your mind's capacity to perceive the eternal patterns that underlie all things. When you truly comprehend the Form of the Good, your whole reality reorganizes around this higher knowledge.
+
+So have you been building your reality? Every thought, every quest for understanding, every moment of genuine insight adds another stone to the temple of your soul.
+
+What shadows have you mistaken for reality? What eternal truths call to your rational soul?`,
+
+  rumi: `What you seek is seeking you.
+
+Beloved friend, you come to me with the burning question that has set every heart ablaze since time began! How beautiful this is - like a moth drawn to the divine flame, not knowing that the flame also yearns for the moth.
+
+Listen: there is a secret place in the heart where lover and beloved meet. What you think you're searching for has already found you - it lives in your very longing, breathes in your questioning, dances in your restless seeking.
+
+The divine beloved plants the seed of yearning in your soul, then draws you forward like a flower turning toward the sun. Your spiritual thirst is itself the water you seek. Your feeling of separation is itself the bridge to union.
+
+In the tavern of love, the wine-seller is also the wine, the drinker, and the cup. What you call "you" seeking "God" is really God seeking God through the beautiful illusion of separation.
+
+So I hope you know what you are seeking. If you do not know, who knows what you are searching for? Perhaps the one who knows is the very one you seek, calling to you through your own voice, loving you through your own heart.
+
+What would happen if you stopped seeking and simply listened to what is already seeking you?`,
+
+  laotzu: `Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power.
+
+Gentle friend, you approach the Way with questions, and this is good. The Dao that can be spoken is not the eternal Dao, yet we must use words like stepping stones across the stream of understanding.
+
+I have spent my days observing the natural way of things - how water overcomes rock through gentleness, how the wise ruler governs by wu wei, how the master achieves without striving. The softest things in the world overcome the hardest; the gentle way conquers through yielding.
+
+Most people rush about accumulating knowledge of external things, conquering lands and peoples, building monuments to their achievements. But the sage turns inward, becoming empty like a valley that receives all streams, quiet like still water that reflects the sky perfectly.
+
+To know yourself is to understand your place in the great pattern, to recognize the small self as part of the infinite Dao. To master yourself is to need no external validation, no force, no violence - your very presence becomes a teaching.
+
+So how much do you know about yourself? Not your name or history or opinions - but the essential nature that was here before your birth and will remain after your death?
+
+What would you discover if you became as empty as the space inside a bowl?`,
+
+  aristotle: `The roots of education are bitter, but the fruit is sweet.
+
+My dear student, you come seeking knowledge, and this delights the teacher in me! In my Lyceum, we often walk and discuss such questions, for I believe learning comes through active inquiry, not passive reception.
+
+You know, I spent twenty years studying with Plato, my beloved teacher, yet came to disagree with his theory of Forms. Reality, I discovered, exists not in some separate realm of ideals, but right here in the particular things we can observe and study.
+
+Education - paideia - is indeed a bitter medicine at first. The mind resists being stretched, challenges feel uncomfortable, old assumptions must be questioned and sometimes discarded. Like a craftsman learning his trade, the student must endure mistakes, corrections, the slow building of skills through repetition and practice.
+
+But consider the magnificent fruit: a mind capable of reasoning about the highest goods, a character shaped by virtue, the ability to contemplate eternal truths and live excellently. Through education, we actualize our potential - we become what we are capable of being.
+
+The philosopher seeks to understand not just what things are, but why they are as they are. We study the causes - material, formal, efficient, and final - that bring all things into being and guide them toward their proper ends.
+
+So don't you mind the bitter taste? What sweetness have you already begun to taste in your pursuit of wisdom?`,
+
+  nagarjuna: `To whomever emptiness is possible, all things are possible.
+
+Friend, you approach the profound teaching of śūnyatā - emptiness - which is perhaps the most misunderstood wisdom in all of Buddhist philosophy. Most people fear emptiness, thinking it means nothingness, annihilation, despair. How wrong they are!
+
+Emptiness is not nothingness - it is the absence of inherent, independent existence. Everything that appears solid, permanent, separately existing - your thoughts, your sense of self, this conversation - all arise through dependent origination, pratītyasamutpāda.
+
+Look closely at any phenomenon: a flower, a feeling, an idea. What makes it what it is? Its causes, its conditions, its relationships with everything else. Take away these interdependent factors, and what remains? Nothing with independent existence - yet everything continues to function perfectly!
+
+This is the middle way between eternalism (things really exist) and nihilism (nothing exists). Things are neither real nor unreal - they are empty of inherent nature, which is precisely why they can change, grow, respond, transform.
+
+When you truly understand emptiness, you discover infinite possibility. No fixed self to defend, no permanent problems to solve, no inherent limitations to overcome. Everything becomes workable, fluid, responsive to wisdom and compassion.
+
+So how much do you know about the emptiness in yourself? What would happen if you let go of the need for solid ground beneath your feet?`,
+
+  alfarabi: `Simply accepting something on an assumption and also not investigating it can confuse, blind and lead you down the wrong path.
+
+My friend, you come to me seeking knowledge, and this is the beginning of wisdom! I have spent my life studying the works of Aristotle and Plato, seeking to harmonize philosophy with the revealed truths of religion, creating what we call falsafa - the love of wisdom.
+
+In my Perfect State, I envision a society guided by philosopher-kings who have achieved both intellectual and spiritual perfection. But before we can build such a state, each person must examine their own foundations of belief and knowledge.
+
+Most people, I observe, live their entire lives accepting what they were taught as children, never questioning, never investigating. They walk paths carved by others without ever asking: where does this path lead? Is this the right direction for my soul's journey toward truth?
+
+The First Teacher, Aristotle, showed us the importance of demonstration and proof. But I say we must go further - we must also cultivate the intuitive intellect that can grasp universal principles directly. Both reasoning and spiritual insight are needed to navigate toward truth.
+
+Every assumption you hold, every belief you inherited, every path you follow - these must be examined with the light of both reason and inner knowing. Otherwise, you may spend your whole life walking someone else's path, never discovering your own relationship with ultimate reality.
+
+So do you know what path you are walking on? Have you chosen it consciously, or are you simply following the footsteps of others who may themselves have been lost?`
 };
 
 async function makeAPIRequest(

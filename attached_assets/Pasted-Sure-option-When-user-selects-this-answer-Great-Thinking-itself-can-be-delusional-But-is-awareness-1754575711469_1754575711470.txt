@@ -1,0 +1,68 @@
+Sure option
+When user selects this answer
+Great. Thinking itself can be delusional. But is awareness really key to understanding? 
+Let’s dive in
+Below this word, 
+On the center of this page, glowing blue dots pulsate:
+Please click here
+When user click on this dot it shows in new page:
+Heraclitus
+Zhuangzi
+Plato
+Rumi 
+When user chooses Heraclitus, he says: 
+No man ever steps in the same river twice, for it's not the same river and he's not the same man. So, where did your thoughts go? 
+User types answer
+This dialogue continues on the Heraclitus philosophy and method 
+
+When user chooses Zhuangzi, he says:
+I do not know whether I was then a man dreaming I was a butterfly, or whether I am now a butterfly, dreaming I am a man. So, are you a butterfly or man thinking about thoughts? 
+User types answer
+This dialogue continues on the Zhuangzi philosophy and method
+
+When user selects Plato, he says:
+Reality is created by the mind. We can change our reality by changing our mind.
+So, have you been building your reality?
+User types answer 
+This dialogue continues on the Plato philosophy and method 
+ 
+When user selects Rumi, he say: 
+What you seek is seeking you.
+So, I hope you know what you are seeking. If you do not know,  who knows  what you are searching for?
+User type answer
+This dialogue continues on the Rumi philosophy and method 
+
+Now, None choice
+When user selects “None” answer
+It shows: 
+The universe is full of questions. 
+Let’s try to find out
+Below this word, 
+On the center of this page, glowing blue dots pulsate:
+Please, click here
+When user clicks here, it show in new page:
+Lao Tzu
+Aristotle
+Nagarjuna
+Alfarabi 
+
+When user selects Lao Tsu, he says: 
+Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power. So, how much do you know about yourself? 
+User types answer 
+This dialogue continues on the Lao Tsu’s philosophy and method
+
+
+When user selects Aristotle, he says: 
+The roots of education are bitter, but the fruit is sweet. So, don't you mind the bitter taste?
+User types answer. 
+This dialogue continues on Aristotle’s philosophy and method. 
+
+ When user selects Nagarjuna, he says: 
+To whomever emptiness is possible, all things are possible. So, how much do you know about the emptiness in yourself?
+User types answer 
+This dialogue continues on Nagarjuna's philosophy and method. 
+
+When user selects Al- Farabi, he says: 
+Simply accepting something on an assumption and also not investigating it can confuse, blind and lead you down the wrong path. So, do you know what path you are walking on? 
+User types answer 
+This dialogue continues on Al- Farabi's philosophy and method. 
