@@ -22,7 +22,7 @@ export default function Home() {
         setLocation("/why-inquiry");
         break;
       case 'what':
-        setLocation("/uncertainty");
+        setLocation("/foundations");
         break;
       case 'how':
         setLocation("/philosophers");
