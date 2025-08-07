@@ -72,47 +72,49 @@ export default function Home() {
               </h2>
             </div>
             
-            <div className="flex justify-center space-x-4">
+            <div className="grid grid-cols-2 gap-4">
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('why')}
-                className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-medium rounded-full hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300"
+                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-why"
               >
-                Why?
+                <h3 className="text-cyan-400 font-semibold mb-1">Why?</h3>
+                <p className="text-gray-400 text-sm">Question the purpose and meaning</p>
               </motion.button>
               
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('what')}
-                className="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium rounded-full hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
+                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-what"
               >
-                What?
+                <h3 className="text-cyan-400 font-semibold mb-1">What?</h3>
+                <p className="text-gray-400 text-sm">Explore the essence and nature</p>
               </motion.button>
               
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('how')}
-                className="px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-black font-medium rounded-full hover:shadow-lg hover:shadow-amber-500/30 transition-all duration-300"
+                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-how"
               >
-                How?
+                <h3 className="text-cyan-400 font-semibold mb-1">How?</h3>
+                <p className="text-gray-400 text-sm">Understand the process and method</p>
               </motion.button>
-            </div>
-            
-            <div className="flex justify-center mt-6">
+              
               <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('dot')}
-                className="w-12 h-12 bg-cyan-400 rounded-full shadow-lg"
-                data-testid="button-return-dot"
+                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
+                data-testid="button-dot"
               >
-                <div className="w-full h-full rounded-full bg-gradient-to-br from-cyan-300 to-cyan-500"></div>
+                <h3 className="text-cyan-400 font-semibold mb-1">Dot</h3>
+                <p className="text-gray-400 text-sm">Return to the beginning</p>
               </motion.button>
             </div>
           </motion.div>
