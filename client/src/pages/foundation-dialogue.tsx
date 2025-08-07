@@ -115,7 +115,7 @@ export default function FoundationDialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col">
+    <div className="min-h-screen cosmic-bg flex flex-col pb-20">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
         <button 
@@ -135,7 +135,7 @@ export default function FoundationDialogue() {
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full mb-4">
         {/* Starting message */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

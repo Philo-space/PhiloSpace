@@ -14,6 +14,8 @@ import PhilosophersSure from "@/pages/philosophers-sure";
 import PhilosophersNone from "@/pages/philosophers-none";
 import Foundations from "@/pages/foundations";
 import FoundationDialogue from "@/pages/foundation-dialogue";
+import ScientificLens from "@/pages/scientific-lens";
+import ScientificDialogue from "@/pages/scientific-dialogue";
 import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
@@ -33,6 +35,8 @@ function Router() {
       <Route path="/philosophers-none" component={PhilosophersNone} />
       <Route path="/foundations" component={Foundations} />
       <Route path="/foundation-dialogue/:question" component={FoundationDialogue} />
+      <Route path="/scientific-lens" component={ScientificLens} />
+      <Route path="/scientific-dialogue/:scientist" component={ScientificDialogue} />
       <Route path="/dialogue/:philosopher" component={Dialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />
