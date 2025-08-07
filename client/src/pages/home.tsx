@@ -5,15 +5,10 @@ import CosmicDot from "@/components/cosmic-dot";
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [showUniverse, setShowUniverse] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
 
   const handleDotClick = () => {
-    setShowUniverse(true);
-    // Show options after cosmic visualization
-    setTimeout(() => {
-      setShowOptions(true);
-    }, 2000);
+    setShowOptions(true);
   };
 
   const handleOptionClick = (option: string) => {
@@ -28,41 +23,18 @@ export default function Home() {
         setLocation("/philosophers");
         break;
       case 'dot':
-        setShowUniverse(false);
         setShowOptions(false);
         break;
     }
   };
 
-  if (showUniverse) {
+  if (showOptions) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center relative overflow-hidden">
-        {/* Cosmic Universe Visualization */}
+        {/* Inquiry Options */}
         <motion.div
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2 }}
-          className="relative"
-        >
-          {/* Large cosmic sphere */}
-          <div className="w-96 h-96 rounded-full border-4 border-cyan-500/50 relative">
-            <div className="absolute inset-8 rounded-full border-2 border-cyan-400/30">
-              <div className="absolute inset-8 rounded-full border border-cyan-300/20">
-                <div className="absolute inset-1/2 w-8 h-8 -ml-4 -mt-4 bg-cyan-400 rounded-full animate-pulse-glow"></div>
-              </div>
-            </div>
-            {/* Orbital particles */}
-            <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-cyan-300 rounded-full animate-ping"></div>
-            <div className="absolute top-3/4 right-1/4 w-2 h-2 bg-blue-300 rounded-full animate-ping" style={{animationDelay: '0.5s'}}></div>
-            <div className="absolute bottom-1/4 left-1/3 w-2 h-2 bg-cyan-200 rounded-full animate-ping" style={{animationDelay: '1s'}}></div>
-          </div>
-        </motion.div>
-
-        {/* Inquiry Options Overlay */}
-        {showOptions && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
             className="absolute inset-0 flex items-center justify-center"
           >
@@ -110,7 +82,6 @@ export default function Home() {
               </div>
             </div>
           </motion.div>
-        )}
       </div>
     );
   }

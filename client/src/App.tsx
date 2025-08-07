@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 
 import Home from "@/pages/home";
-import Universe from "@/pages/universe";
+
 import WhyInquiry from "@/pages/why-inquiry";
 import Uncertainty from "@/pages/uncertainty";
 import PhilosopherSelection from "@/pages/philosopher-selection";
@@ -27,7 +27,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/universe" component={Universe} />
+
       <Route path="/why-inquiry" component={WhyInquiry} />
       <Route path="/uncertainty" component={Uncertainty} />
       <Route path="/philosophers" component={PhilosopherSelection} />
