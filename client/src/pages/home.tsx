@@ -64,7 +64,7 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
-            className="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-900/80 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/30"
+            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-900/80 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/30"
           >
             <div className="text-center mb-6">
               <h2 className="text-2xl font-bold text-cyan-500 mb-2">
