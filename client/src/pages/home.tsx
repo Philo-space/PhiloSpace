@@ -64,58 +64,60 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-900/80 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/30"
+            className="absolute inset-0 flex items-center justify-center p-4"
           >
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold text-cyan-500 mb-2">
-                Are you ready to dive into the dot-verse?
-              </h2>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <motion.button
+            <div className="bg-gray-900/80 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/30 max-w-md w-full">
+              <div className="text-center mb-6">
+                <h2 className="text-2xl font-bold text-cyan-500 mb-2">
+                  Are you ready to dive into the dot-verse?
+                </h2>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('why')}
                 className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-why"
-              >
-                <h3 className="text-cyan-400 font-semibold mb-1">Why?</h3>
-                <p className="text-gray-400 text-sm">Question the purpose and meaning</p>
-              </motion.button>
-              
-              <motion.button
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">Why?</h3>
+                  <p className="text-gray-400 text-sm">Question the purpose and meaning</p>
+                </motion.button>
+                
+                <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('what')}
                 className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-what"
-              >
-                <h3 className="text-cyan-400 font-semibold mb-1">What?</h3>
-                <p className="text-gray-400 text-sm">Explore the essence and nature</p>
-              </motion.button>
-              
-              <motion.button
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">What?</h3>
+                  <p className="text-gray-400 text-sm">Explore the essence and nature</p>
+                </motion.button>
+                
+                <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('how')}
                 className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-how"
-              >
-                <h3 className="text-cyan-400 font-semibold mb-1">How?</h3>
-                <p className="text-gray-400 text-sm">Understand the process and method</p>
-              </motion.button>
-              
-              <motion.button
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">How?</h3>
+                  <p className="text-gray-400 text-sm">Understand the process and method</p>
+                </motion.button>
+                
+                <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleOptionClick('dot')}
                 className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
                 data-testid="button-dot"
-              >
-                <h3 className="text-cyan-400 font-semibold mb-1">Dot</h3>
-                <p className="text-gray-400 text-sm">Return to the beginning</p>
-              </motion.button>
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">Dot</h3>
+                  <p className="text-gray-400 text-sm">Return to the beginning</p>
+                </motion.button>
+              </div>
             </div>
           </motion.div>
         )}

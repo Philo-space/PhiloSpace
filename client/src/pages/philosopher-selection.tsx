@@ -32,6 +32,10 @@ const philosophers = [
 export default function PhilosopherSelection() {
   const [, setLocation] = useLocation();
 
+  const handlePhilosopherSelect = (philosopherId: string) => {
+    setLocation(`/dialogue/${philosopherId}`);
+  };
+
   return (
     <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
@@ -61,32 +65,44 @@ export default function PhilosopherSelection() {
           </p>
         </div>
 
-        <div className="max-w-md mx-auto space-y-4">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setLocation("/philosophers-sure")}
-            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-semibold py-4 px-6 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/30"
-            data-testid="button-sure"
-          >
-            Sure, I'd like to explore with the guidance of philosophical masters
-          </motion.button>
-          
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setLocation("/philosophers-none")}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/30"
-            data-testid="button-not-sure"
-          >
-            Not sure
-          </motion.button>
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {philosophers.map((philosopher, index) => (
+            <motion.div
+              key={philosopher.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              className="bg-gray-800/40 rounded-xl border border-cyan-500/20 overflow-hidden hover:border-cyan-400/40 transition-all duration-300 cursor-pointer"
+              onClick={() => handlePhilosopherSelect(philosopher.id)}
+              data-testid={`card-philosopher-${philosopher.id}`}
+            >
+              <div className="aspect-video bg-gradient-to-br from-cyan-900/20 to-blue-900/20 relative overflow-hidden">
+                <img 
+                  src={philosopher.image} 
+                  alt={philosopher.name}
+                  className="w-full h-full object-cover opacity-60"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
+              </div>
+              
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-cyan-400 mb-2">
+                  {philosopher.name}
+                </h3>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  {philosopher.description}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
 
+        <div className="mt-8 text-center">
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setLocation("/mystery-exploration")}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-black font-semibold py-4 px-6 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/30"
+            className="bg-gradient-to-r from-amber-500 to-orange-500 text-black font-semibold py-3 px-8 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/30"
             data-testid="button-mystery"
           >
             The universe is full of mystery
