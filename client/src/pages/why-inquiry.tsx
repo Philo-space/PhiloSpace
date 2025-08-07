@@ -10,11 +10,11 @@ export default function WhyInquiry() {
   };
 
   const handleSure = () => {
-    setLocation("/philosophers");
+    setLocation("/philosophers-sure");
   };
 
   const handleNone = () => {
-    setLocation("/philosophers");
+    setLocation("/philosophers-none");
   };
 
   return (
