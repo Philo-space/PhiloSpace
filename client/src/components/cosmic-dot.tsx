@@ -20,7 +20,6 @@ export default function CosmicDot({ onClick, size = "normal", className = "", ..
         {...props}
       />
       <div className={`absolute inset-0 ${dotSize} bg-cyan-500 rounded-full opacity-30 animate-ping`} />
-      <div className={`absolute inset-2 ${size === "small" ? "w-12 h-12" : "w-20 h-20"} bg-blue-500 rounded-full opacity-50 animate-pulse`} />
     </div>
   );
 }
