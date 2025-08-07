@@ -114,12 +114,12 @@ export default function Foundations() {
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
         <button 
-          onClick={() => setLocation("/")}
+          onClick={() => setLocation("/universe")}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Home
+          Back to Universe
         </button>
         
         <h1 className="text-2xl font-bold text-cyan-500" data-testid="title-what">

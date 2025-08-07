@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
-import PhilosopherCard from "@/components/philosopher-card";
+import { ArrowLeft } from "lucide-react";
 
 const philosophers = [
   {
@@ -32,37 +32,67 @@ const philosophers = [
 export default function PhilosopherSelection() {
   const [, setLocation] = useLocation();
 
-  const handlePhilosopherSelect = (philosopherId: string) => {
-    setLocation(`/dialogue/${philosopherId}`);
-  };
-
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-24">
-      <header className="text-center py-8">
-        <h2 className="text-2xl font-semibold text-cyan-500 mb-2" data-testid="title-choose-guide">
-          Choose Your Guide
-        </h2>
-        <p className="text-gray-400" data-testid="text-select-philosopher">
-          Select a philosopher to begin your dialogue
-        </p>
+    <div className="min-h-screen cosmic-bg text-white flex flex-col">
+      {/* Header */}
+      <header className="flex items-center justify-between p-6 border-b border-gray-800">
+        <button 
+          onClick={() => setLocation("/universe")}
+          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-5 h-5 mr-2" />
+          Back to Universe
+        </button>
+        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-how">
+          How?
+        </h1>
+        <div className="w-16"></div>
       </header>
-      
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        {philosophers.map((philosopher, index) => (
-          <motion.div
-            key={philosopher.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-cyan-500 mb-4" data-testid="title-explore-methods">
+            Explore Methods of Inquiry
+          </h2>
+          <p className="text-gray-400" data-testid="text-choose-approach">
+            Choose your approach to philosophical investigation
+          </p>
+        </div>
+
+        <div className="max-w-md mx-auto space-y-4">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setLocation("/philosophers-sure")}
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-semibold py-4 px-6 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/30"
+            data-testid="button-sure"
           >
-            <PhilosopherCard
-              philosopher={philosopher}
-              onClick={() => handlePhilosopherSelect(philosopher.id)}
-              data-testid={`card-philosopher-${philosopher.id}`}
-            />
-          </motion.div>
-        ))}
-      </div>
+            Sure, I'd like to explore with the guidance of philosophical masters
+          </motion.button>
+          
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setLocation("/philosophers-none")}
+            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/30"
+            data-testid="button-not-sure"
+          >
+            Not sure
+          </motion.button>
+
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setLocation("/mystery-exploration")}
+            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-black font-semibold py-4 px-6 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/30"
+            data-testid="button-mystery"
+          >
+            The universe is full of mystery
+          </motion.button>
+        </div>
+      </main>
     </div>
   );
 }

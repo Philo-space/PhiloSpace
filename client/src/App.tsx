@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 
 import Home from "@/pages/home";
+import Universe from "@/pages/universe";
 
 import WhyInquiry from "@/pages/why-inquiry";
 import Uncertainty from "@/pages/uncertainty";
@@ -16,6 +17,8 @@ import Foundations from "@/pages/foundations";
 import FoundationDialogue from "@/pages/foundation-dialogue";
 import ScientificLens from "@/pages/scientific-lens";
 import ScientificDialogue from "@/pages/scientific-dialogue";
+import MysteryExploration from "@/pages/mystery-exploration";
+import ArchitectureInquiry from "@/pages/architecture-inquiry";
 import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
@@ -27,7 +30,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-
+      <Route path="/universe" component={Universe} />
       <Route path="/why-inquiry" component={WhyInquiry} />
       <Route path="/uncertainty" component={Uncertainty} />
       <Route path="/philosophers" component={PhilosopherSelection} />
@@ -37,6 +40,8 @@ function Router() {
       <Route path="/foundation-dialogue/:question" component={FoundationDialogue} />
       <Route path="/scientific-lens" component={ScientificLens} />
       <Route path="/scientific-dialogue/:scientist" component={ScientificDialogue} />
+      <Route path="/mystery-exploration" component={MysteryExploration} />
+      <Route path="/architecture-inquiry" component={ArchitectureInquiry} />
       <Route path="/dialogue/:philosopher" component={Dialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />
