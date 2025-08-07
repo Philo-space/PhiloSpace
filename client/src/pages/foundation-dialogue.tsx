@@ -107,7 +107,7 @@ export default function FoundationDialogue() {
     setUserInput("");
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit();
@@ -135,7 +135,7 @@ export default function FoundationDialogue() {
       </header>
 
       {/* Messages */}
-      <main className="flex-1 overflow-y-auto p-6 space-y-6">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full">
         {/* Starting message */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -149,71 +149,86 @@ export default function FoundationDialogue() {
           </DialogueBubble>
         </motion.div>
 
-        {/* Chat messages */}
+        {/* Dialogue History */}
         {messages.map((message: any, index: number) => (
           <motion.div
             key={index}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className={message.role === 'user' ? 'flex justify-end' : ''}
+            transition={{ duration: 0.6 }}
           >
-            {message.role === 'user' ? (
-              <div className="bg-cyan-500/20 border border-cyan-500/30 rounded-lg p-4 max-w-2xl">
-                <p className="text-gray-200" data-testid={`text-user-message-${index}`}>
-                  {message.content}
-                </p>
+            <DialogueBubble>
+              <div className="flex items-start space-x-4">
+                <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
+                  message.role === 'user' 
+                    ? 'bg-gradient-to-br from-gray-600 to-gray-700' 
+                    : 'bg-gradient-to-br from-cyan-500 to-cyan-600'
+                }`}>
+                  <span className="text-white font-bold text-sm">
+                    {message.role === 'user' ? 'Y' : 'G'}
+                  </span>
+                </div>
+                <div className="flex-1">
+                  <h4 className={`font-semibold mb-2 ${
+                    message.role === 'user' ? 'text-gray-300' : 'text-cyan-500'
+                  }`}>
+                    {message.role === 'user' ? 'You' : 'Guide'}
+                  </h4>
+                  <div className="text-gray-300 leading-relaxed space-y-4" data-testid={`text-message-${index}`}>
+                    {message.content.split('\n\n').map((paragraph: string, pIndex: number) => (
+                      <p key={pIndex} className="mb-3 last:mb-0">
+                        {paragraph.split('\n').map((line: string, lIndex: number) => (
+                          <span key={lIndex}>
+                            {line}
+                            {lIndex < paragraph.split('\n').length - 1 && <br />}
+                          </span>
+                        ))}
+                      </p>
+                    ))}
+                  </div>
+                </div>
               </div>
-            ) : (
-              <DialogueBubble className="max-w-2xl">
-                <div 
-                  className="text-gray-300 leading-relaxed" 
-                  data-testid={`text-ai-response-${index}`}
-                  dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br/>') }}
-                />
-              </DialogueBubble>
-            )}
+            </DialogueBubble>
           </motion.div>
         ))}
 
-        {/* Loading indicator */}
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex justify-center"
-          >
-            <div className="flex space-x-2">
-              <div className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce"></div>
-              <div className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-              <div className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
-            </div>
-          </motion.div>
-        )}
-      </main>
-
-      {/* Input area */}
-      <footer className="p-6 border-t border-gray-800">
-        <div className="flex space-x-4 max-w-4xl mx-auto">
-          <Textarea
+        {/* User Input Area */}
+        <DialogueBubble>
+          <h4 className="font-semibold text-blue-500 mb-4" data-testid="text-your-response">
+            Your Response
+          </h4>
+          <Textarea 
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder="Share your thoughts and reflections..."
-            className="flex-1 min-h-[60px] bg-gray-800 border-gray-600 text-gray-200 placeholder-gray-400 focus:border-cyan-500 resize-none"
+            onKeyDown={handleKeyDown}
+            className="w-full bg-transparent border border-cyan-500/30 rounded-lg p-4 text-white placeholder-gray-500 focus:border-cyan-500 focus:outline-none resize-none min-h-[100px]"
+            placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
-            data-testid="textarea-user-input"
+            data-testid="input-user-response"
           />
-          <Button
-            onClick={handleSubmit}
-            disabled={!userInput.trim() || isLoading}
-            className="bg-cyan-500 hover:bg-cyan-600 text-black px-6"
-            data-testid="button-send"
-          >
-            <Send className="w-4 h-4" />
-          </Button>
-        </div>
-      </footer>
+          
+          <div className="flex justify-end mt-4">
+            <Button 
+              onClick={handleSubmit}
+              disabled={!userInput.trim() || isLoading}
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-2 rounded-full font-medium hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300 disabled:opacity-50"
+              data-testid="button-continue-dialogue"
+            >
+              {isLoading ? (
+                <div className="flex items-center space-x-2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent"></div>
+                  <span>Thinking...</span>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Send className="w-4 h-4" />
+                  <span>Continue Dialogue</span>
+                </div>
+              )}
+            </Button>
+          </div>
+        </DialogueBubble>
+      </div>
     </div>
   );
 }
