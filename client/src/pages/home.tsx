@@ -1,12 +1,119 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
+import { motion } from "framer-motion";
 import CosmicDot from "@/components/cosmic-dot";
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const [showUniverse, setShowUniverse] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
 
   const handleDotClick = () => {
-    setLocation("/universe");
+    setShowUniverse(true);
+    // Show options after cosmic visualization
+    setTimeout(() => {
+      setShowOptions(true);
+    }, 2000);
   };
+
+  const handleOptionClick = (option: string) => {
+    switch(option) {
+      case 'why':
+        setLocation("/why-inquiry");
+        break;
+      case 'what':
+        setLocation("/uncertainty");
+        break;
+      case 'how':
+        setLocation("/philosophers");
+        break;
+      case 'dot':
+        setShowUniverse(false);
+        setShowOptions(false);
+        break;
+    }
+  };
+
+  if (showUniverse) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center relative overflow-hidden">
+        {/* Cosmic Universe Visualization */}
+        <motion.div
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 2 }}
+          className="relative"
+        >
+          {/* Large cosmic sphere */}
+          <div className="w-96 h-96 rounded-full border-4 border-cyan-500/50 relative">
+            <div className="absolute inset-8 rounded-full border-2 border-cyan-400/30">
+              <div className="absolute inset-8 rounded-full border border-cyan-300/20">
+                <div className="absolute inset-1/2 w-8 h-8 -ml-4 -mt-4 bg-cyan-400 rounded-full animate-pulse-glow"></div>
+              </div>
+            </div>
+            {/* Orbital particles */}
+            <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-cyan-300 rounded-full animate-ping"></div>
+            <div className="absolute top-3/4 right-1/4 w-2 h-2 bg-blue-300 rounded-full animate-ping" style={{animationDelay: '0.5s'}}></div>
+            <div className="absolute bottom-1/4 left-1/3 w-2 h-2 bg-cyan-200 rounded-full animate-ping" style={{animationDelay: '1s'}}></div>
+          </div>
+        </motion.div>
+
+        {/* Inquiry Options Overlay */}
+        {showOptions && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <div className="bg-black/80 backdrop-blur-sm rounded-2xl p-8 max-w-md mx-4 border border-cyan-500/30">
+              <h2 className="text-xl font-semibold text-center mb-6 text-gray-200">
+                Are you ready to dive into the <span className="text-cyan-400">dot-verse</span>?
+              </h2>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  onClick={() => handleOptionClick('why')}
+                  className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
+                  data-testid="button-why"
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">Why?</h3>
+                  <p className="text-gray-400 text-sm">Question the purpose and meaning</p>
+                </button>
+                
+                <button
+                  onClick={() => handleOptionClick('what')}
+                  className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
+                  data-testid="button-what"
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">What?</h3>
+                  <p className="text-gray-400 text-sm">Explore the essence and nature</p>
+                </button>
+                
+                <button
+                  onClick={() => handleOptionClick('how')}
+                  className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
+                  data-testid="button-how"
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">How?</h3>
+                  <p className="text-gray-400 text-sm">Understand the process and method</p>
+                </button>
+                
+                <button
+                  onClick={() => handleOptionClick('dot')}
+                  className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
+                  data-testid="button-dot"
+                >
+                  <h3 className="text-cyan-400 font-semibold mb-1">Dot</h3>
+                  <p className="text-gray-400 text-sm">Return to the beginning</p>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen cosmic-bg flex flex-col">
