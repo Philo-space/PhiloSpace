@@ -27,6 +27,13 @@ import SystemicDialogue from "@/pages/systemic-dialogue";
 import CriticalFoundation from "@/pages/critical-foundation";
 import CriticalThinkers from "@/pages/critical-thinkers";
 import CriticalDialogue from "@/pages/critical-dialogue";
+import Dot from "@/pages/dot";
+import DotChoice from "@/pages/dot-choice";
+import ConnectingDots from "@/pages/connecting-dots";
+import ConnectingChoice from "@/pages/connecting-choice";
+import AddingDots from "@/pages/adding-dots";
+import AnalyzingDots from "@/pages/analyzing-dots";
+import DisagreeingAll from "@/pages/disagreeing-all";
 import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
@@ -58,6 +65,13 @@ function Router() {
       <Route path="/critical-foundation" component={CriticalFoundation} />
       <Route path="/critical-thinkers" component={CriticalThinkers} />
       <Route path="/critical-dialogue/:id" component={CriticalDialogue} />
+      <Route path="/dot" component={Dot} />
+      <Route path="/dot-choice" component={DotChoice} />
+      <Route path="/connecting-dots" component={ConnectingDots} />
+      <Route path="/connecting-choice" component={ConnectingChoice} />
+      <Route path="/adding-dots" component={AddingDots} />
+      <Route path="/analyzing-dots" component={AnalyzingDots} />
+      <Route path="/disagreeing-all" component={DisagreeingAll} />
       <Route path="/dialogue/:philosopher" component={Dialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />
