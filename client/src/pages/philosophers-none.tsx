@@ -5,37 +5,6 @@ import { ArrowLeft } from "lucide-react";
 export default function PhilosophersNone() {
   const [, setLocation] = useLocation();
 
-  const handlePhilosopherSelect = (philosopherId: string) => {
-    setLocation(`/dialogue/${philosopherId}`);
-  };
-
-  const philosophers = [
-    {
-      id: "socrates",
-      name: "Socrates",
-      description: "The father of Western philosophy. Question everything through the Socratic method.",
-      image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
-    },
-    {
-      id: "descartes",
-      name: "Descartes",
-      description: "Explore rational doubt and the foundations of knowledge. \"I think, therefore I am.\"",
-      image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
-    },
-    {
-      id: "buddha",
-      name: "Buddha",
-      description: "Journey through the path of enlightenment and the nature of suffering.",
-      image: "https://images.unsplash.com/photo-1545224144-b38cd309ef69?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
-    },
-    {
-      id: "bodhidharma",
-      name: "Bodhidharma",
-      description: "Discover Zen wisdom and the direct pointing to mind essence.",
-      image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
-    }
-  ];
-
   return (
     <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
@@ -49,53 +18,35 @@ export default function PhilosophersNone() {
           Back to Why
         </button>
         <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-not-sure">
-          Why? - Not Sure
+          Why? - None
         </h1>
         <div className="w-16"></div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col p-6 pb-24">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-cyan-500 mb-4" data-testid="title-choose-guide">
-            Choose Your Philosophical Guide
+      <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center max-w-2xl"
+        >
+          <h2 className="text-3xl font-bold text-cyan-400 mb-6" data-testid="title-no-why">
+            No Why?
           </h2>
-          <p className="text-gray-400" data-testid="text-select-philosopher">
-            Since you're not sure, explore any of these philosophical masters
+          <p className="text-gray-400 text-lg leading-relaxed mb-8" data-testid="text-no-exploration">
+            Sometimes the deepest wisdom lies in recognizing that not everything needs a why. 
+            In this space of non-questioning, there is perhaps the purest form of being.
           </p>
-        </div>
-        
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          {philosophers.map((philosopher, index) => (
-            <motion.div
-              key={philosopher.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="bg-gray-800/40 rounded-xl border border-cyan-500/20 overflow-hidden hover:border-cyan-400/40 transition-all duration-300 cursor-pointer"
-              onClick={() => handlePhilosopherSelect(philosopher.id)}
-              data-testid={`card-philosopher-${philosopher.id}`}
-            >
-              <div className="aspect-video bg-gradient-to-br from-cyan-900/20 to-blue-900/20 relative overflow-hidden">
-                <img 
-                  src={philosopher.image} 
-                  alt={philosopher.name}
-                  className="w-full h-full object-cover opacity-60"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
-              </div>
-              
-              <div className="p-6">
-                <h3 className="text-xl font-semibold text-cyan-400 mb-2">
-                  {philosopher.name}
-                </h3>
-                <p className="text-gray-400 text-sm leading-relaxed">
-                  {philosopher.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, delay: 0.5 }}
+            className="w-32 h-32 bg-gradient-to-br from-gray-600 to-gray-800 rounded-full mx-auto flex items-center justify-center"
+          >
+            <div className="w-16 h-16 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full opacity-50"></div>
+          </motion.div>
+        </motion.div>
       </main>
     </div>
   );

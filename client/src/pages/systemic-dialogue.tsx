@@ -96,77 +96,137 @@ export default function SystemicDialogue() {
         <div className="w-20" />
       </header>
 
-      {/* Messages */}
-      <main className="flex-1 p-6 overflow-y-auto">
-        <div className="max-w-4xl mx-auto space-y-6">
-          {messages.map((message, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
-            >
-              <DialogueBubble 
-                className={message.role === 'user' 
-                  ? 'bg-gray-700 max-w-md' 
-                  : `bg-gradient-to-br from-${philosopher.color}-900/20 to-${philosopher.color}-800/20 border border-${philosopher.color}-500/20 max-w-2xl`
-                }
-              >
-                <p className="text-gray-100 leading-relaxed" data-testid={`message-${message.role}-${index}`}>
-                  {message.content}
+      {/* Dialogue Area */}
+      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6 p-6">
+        {/* Initial philosopher message */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <DialogueBubble>
+            <div className="flex items-start space-x-4">
+              <div className={`w-12 h-12 bg-gradient-to-br from-${philosopher.color}-500 to-${philosopher.color}-600 rounded-full flex-shrink-0 flex items-center justify-center`}>
+                <span className="text-white font-bold text-sm">{philosopher.initial}</span>
+              </div>
+              <div className="flex-1">
+                <h4 className={`font-semibold text-${philosopher.color}-500 mb-2`} data-testid={`text-${philosopherId}-label`}>
+                  {philosopher.name}
+                </h4>
+                <p className="text-gray-300 leading-relaxed" data-testid={`text-${philosopherId}-opening`}>
+                  {philosopher.openingMessage}
                 </p>
-              </DialogueBubble>
-            </motion.div>
-          ))}
-          
-          {isLoading && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex justify-start"
-            >
-              <DialogueBubble className={`bg-gradient-to-br from-${philosopher.color}-900/20 to-${philosopher.color}-800/20 border border-${philosopher.color}-500/20 max-w-2xl`}>
-                <div className="flex items-center space-x-2">
-                  <div className="flex space-x-1">
-                    <div className={`w-2 h-2 bg-${philosopher.color}-400 rounded-full animate-bounce`} />
-                    <div className={`w-2 h-2 bg-${philosopher.color}-400 rounded-full animate-bounce`} style={{animationDelay: '0.1s'}} />
-                    <div className={`w-2 h-2 bg-${philosopher.color}-400 rounded-full animate-bounce`} style={{animationDelay: '0.2s'}} />
-                  </div>
-                  <span className="text-gray-400 text-sm">Thinking...</span>
-                </div>
-              </DialogueBubble>
-            </motion.div>
-          )}
-
-        </div>
-      </main>
-
-      {/* Input */}
-      <footer className="p-6 border-t border-gray-800">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-end space-x-4">
-            <div className="flex-1">
-              <Textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder={`Share your thoughts with ${philosopher.name}...`}
-                className="min-h-[100px] bg-gray-800/50 border-gray-700 text-white placeholder:text-gray-400 resize-none"
-                data-testid="input-message"
-              />
+              </div>
             </div>
+          </DialogueBubble>
+        </motion.div>
+
+        {/* Dialogue History */}
+        {messages.map((message, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <DialogueBubble>
+              <div className="flex items-start space-x-4">
+                <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
+                  message.role === 'user' 
+                    ? 'bg-gradient-to-br from-gray-600 to-gray-700' 
+                    : `bg-gradient-to-br from-${philosopher.color}-500 to-${philosopher.color}-600`
+                }`}>
+                  <span className="text-white font-bold text-sm">
+                    {message.role === 'user' ? 'Y' : philosopher.initial}
+                  </span>
+                </div>
+                <div className="flex-1">
+                  <h4 className={`font-semibold mb-2 ${
+                    message.role === 'user' ? 'text-gray-300' : `text-${philosopher.color}-500`
+                  }`}>
+                    {message.role === 'user' ? 'You' : philosopher.name}
+                  </h4>
+                  <div className="text-gray-300 leading-relaxed space-y-4" data-testid={`text-message-${index}`}>
+                    {message.content.split('\n\n').map((paragraph, pIndex) => (
+                      <p key={pIndex} className="mb-3 last:mb-0">
+                        {paragraph.split('\n').map((line, lIndex) => (
+                          <span key={lIndex}>
+                            {line}
+                            {lIndex < paragraph.split('\n').length - 1 && <br />}
+                          </span>
+                        ))}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </DialogueBubble>
+          </motion.div>
+        ))}
+
+        {/* Loading State */}
+        {isLoading && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <DialogueBubble>
+              <div className="flex items-start space-x-4">
+                <div className={`w-12 h-12 bg-gradient-to-br from-${philosopher.color}-500 to-${philosopher.color}-600 rounded-full flex-shrink-0 flex items-center justify-center`}>
+                  <span className="text-white font-bold text-sm">{philosopher.initial}</span>
+                </div>
+                <div className="flex-1">
+                  <h4 className={`font-semibold text-${philosopher.color}-500 mb-2`}>
+                    {philosopher.name}
+                  </h4>
+                  <div className="flex items-center space-x-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-gray-400 border-t-transparent"></div>
+                    <span className="text-gray-400 text-sm">Thinking...</span>
+                  </div>
+                </div>
+              </div>
+            </DialogueBubble>
+          </motion.div>
+        )}
+
+        {/* User Input Area */}
+        <DialogueBubble>
+          <h4 className="font-semibold text-blue-500 mb-4" data-testid="text-your-response">
+            Your Response
+          </h4>
+          <Textarea 
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyPress={handleKeyPress}
+            className="w-full bg-transparent border border-cyan-500/30 rounded-lg p-4 text-white placeholder-gray-500 focus:border-cyan-500 focus:outline-none resize-none min-h-[100px]"
+            placeholder="Share your thoughts and continue the philosophical dialogue..."
+            disabled={isLoading}
+            data-testid="input-user-response"
+          />
+          
+          <div className="flex justify-end mt-4">
             <Button 
               onClick={handleSend}
               disabled={!input.trim() || isLoading}
-              className={`bg-gradient-to-r from-${philosopher.color}-600 to-${philosopher.color}-500 hover:from-${philosopher.color}-500 hover:to-${philosopher.color}-400 text-white px-6 py-3 h-12`}
-              data-testid="button-send"
+              className={`bg-gradient-to-r from-${philosopher.color}-500 to-${philosopher.color}-600 text-black px-6 py-2 rounded-full font-medium hover:shadow-lg hover:shadow-${philosopher.color}-500/30 transition-all duration-300 disabled:opacity-50`}
+              data-testid="button-continue-dialogue"
             >
-              <Send className="w-5 h-5" />
+              {isLoading ? (
+                <div className="flex items-center space-x-2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent"></div>
+                  <span>Thinking...</span>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Send className="w-4 h-4" />
+                  <span>Continue Dialogue</span>
+                </div>
+              )}
             </Button>
           </div>
-        </div>
-      </footer>
+        </DialogueBubble>
+      </div>
     </div>
   );
 }
