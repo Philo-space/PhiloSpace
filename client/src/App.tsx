@@ -19,6 +19,11 @@ import ScientificLens from "@/pages/scientific-lens";
 import ScientificDialogue from "@/pages/scientific-dialogue";
 import MysteryExploration from "@/pages/mystery-exploration";
 import ArchitectureInquiry from "@/pages/architecture-inquiry";
+import ArchitectureExploration from "@/pages/architecture-exploration";
+import ArchitectureCategory from "@/pages/architecture-category";
+import SystemicDesign from "@/pages/systemic-design";
+import DeeperThinking from "@/pages/deeper-thinking";
+import SystemicDialogue from "@/pages/systemic-dialogue";
 import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
@@ -42,6 +47,11 @@ function Router() {
       <Route path="/scientific-dialogue/:scientist" component={ScientificDialogue} />
       <Route path="/mystery-exploration" component={MysteryExploration} />
       <Route path="/architecture-inquiry" component={ArchitectureInquiry} />
+      <Route path="/architecture-exploration" component={ArchitectureExploration} />
+      <Route path="/architecture-category/:category" component={ArchitectureCategory} />
+      <Route path="/systemic-design" component={SystemicDesign} />
+      <Route path="/deeper-thinking" component={DeeperThinking} />
+      <Route path="/systemic-dialogue/:philosopher" component={SystemicDialogue} />
       <Route path="/dialogue/:philosopher" component={Dialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />

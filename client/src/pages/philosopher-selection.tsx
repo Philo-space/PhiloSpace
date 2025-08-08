@@ -5,7 +5,15 @@ import { ArrowLeft } from "lucide-react";
 export default function PhilosopherSelection() {
   const [, setLocation] = useLocation();
 
-  const handleDotClick = () => {
+  const handleArchitectureSearch = () => {
+    setLocation("/architecture-exploration");
+  };
+
+  const handleSystemicDesign = () => {
+    setLocation("/systemic-design");
+  };
+
+  const handleCriticalInvestigation = () => {
     setLocation("/mystery-exploration");
   };
 
@@ -27,65 +35,63 @@ export default function PhilosopherSelection() {
         <div className="w-16"></div>
       </header>
 
-      {/* Cosmic Background Particles */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-cyan-300 rounded-full animate-pulse"></div>
-        <div className="absolute top-1/3 right-1/3 w-1 h-1 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
-        <div className="absolute bottom-1/3 left-1/5 w-1 h-1 bg-cyan-200 rounded-full animate-pulse" style={{animationDelay: '2s'}}></div>
-        <div className="absolute top-1/2 right-1/4 w-1 h-1 bg-blue-300 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
-        <div className="absolute bottom-1/4 right-1/5 w-1 h-1 bg-cyan-400 rounded-full animate-pulse" style={{animationDelay: '1.5s'}}></div>
-      </div>
-
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-3xl font-bold text-white mb-6" data-testid="title-mystery">
-            The universe is full of mystery.
-          </h2>
-          <p className="text-xl text-gray-300" data-testid="text-ready-deeper">
-            Ready to go deeper?
-          </p>
-        </motion.div>
-
-        {/* Glowing Blue Dot */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="relative"
-        >
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24">
+        <div className="max-w-2xl w-full space-y-8">
+          {/* Option 1: In search for architecture of all things */}
           <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={handleDotClick}
-            className="relative w-24 h-24 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full shadow-2xl"
-            data-testid="button-mystery-dot"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            whileHover={{ scale: 1.02 }}
+            onClick={handleArchitectureSearch}
+            className="w-full p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-cyan-500/30 rounded-xl hover:border-cyan-400/50 transition-all duration-300 text-left group"
+            data-testid="button-architecture-search"
           >
-            {/* Glowing effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full animate-pulse opacity-75"></div>
-            <div className="absolute inset-2 bg-gradient-to-br from-cyan-300 to-blue-400 rounded-full"></div>
-            
-            {/* Pulsing rings */}
-            <div className="absolute inset-0 rounded-full border-2 border-cyan-400/30 animate-ping"></div>
-            <div className="absolute -inset-4 rounded-full border border-cyan-300/20 animate-ping" style={{animationDelay: '0.5s'}}></div>
-            <div className="absolute -inset-8 rounded-full border border-cyan-200/10 animate-ping" style={{animationDelay: '1s'}}></div>
+            <h3 className="text-2xl font-bold text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">
+              In search for architecture of all things
+            </h3>
+            <p className="text-gray-400 text-base">
+              Explore the structure and inner workings of everything from the universe to consciousness
+            </p>
           </motion.button>
-          
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1 }}
-            className="text-gray-400 text-center mt-6"
-            data-testid="text-click-here"
+
+          {/* Option 2: Getting to know the systemic design */}
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            whileHover={{ scale: 1.02 }}
+            onClick={handleSystemicDesign}
+            className="w-full p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-blue-500/30 rounded-xl hover:border-blue-400/50 transition-all duration-300 text-left group"
+            data-testid="button-systemic-design"
           >
-            Please click here
-          </motion.p>
-        </motion.div>
+            <h3 className="text-2xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors">
+              Getting to know the systemic design
+            </h3>
+            <p className="text-gray-400 text-base">
+              Dive into deeper thinking with critical philosophers and systemic analysis
+            </p>
+          </motion.button>
+
+          {/* Option 3: Critical way of investigating */}
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            whileHover={{ scale: 1.02 }}
+            onClick={handleCriticalInvestigation}
+            className="w-full p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-purple-500/30 rounded-xl hover:border-purple-400/50 transition-all duration-300 text-left group"
+            data-testid="button-critical-investigation"
+          >
+            <h3 className="text-2xl font-bold text-purple-400 mb-2 group-hover:text-purple-300 transition-colors">
+              Critical way of investigating
+            </h3>
+            <p className="text-gray-400 text-base">
+              Investigate the mysteries through critical examination and questioning
+            </p>
+          </motion.button>
+        </div>
       </main>
     </div>
   );
