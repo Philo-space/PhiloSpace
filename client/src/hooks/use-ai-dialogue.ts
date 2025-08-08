@@ -27,7 +27,10 @@ export function useAiDialogue(philosopher: string) {
     if (philosopherId.startsWith('architecture-')) return 'How';
     if (philosopherId.startsWith('systemic-')) return 'How';
     if (philosopherId.startsWith('critical-')) return 'How';
-    if (philosopherId.includes('socrates') || philosopherId.includes('buddha') || philosopherId.includes('descartes')) return 'Why';
+    if (philosopherId.includes('socrates') || philosopherId.includes('buddha') || philosopherId.includes('descartes') || 
+        philosopherId.includes('bodhidharma') || philosopherId.includes('heraclitus') || philosopherId.includes('zhuangzi') ||
+        philosopherId.includes('plato') || philosopherId.includes('rumi') || philosopherId.includes('laotzu') ||
+        philosopherId.includes('aristotle') || philosopherId.includes('nagarjuna') || philosopherId.includes('alfarabi')) return 'Why';
     return 'Other';
   };
 
@@ -70,43 +73,51 @@ export function useAiDialogue(philosopher: string) {
     return names[philosopherId] || philosopherId;
   };
 
-  // Save dialogue to localStorage
+  // Save dialogue to localStorage - only when there are actual messages
   const saveDialogue = (updatedMessages: Message[]) => {
     if (updatedMessages.length === 0) return;
     
-    const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
-    const existingIndex = savedDialogues.findIndex((d: SavedDialogue) => d.philosopherId === philosopher);
-    
-    const dialogueData: SavedDialogue = {
-      id: existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString(),
-      philosopherName: getPhilosopherName(philosopher),
-      philosopherId: philosopher,
-      section: getSection(philosopher),
-      messages: updatedMessages,
-      createdAt: existingIndex >= 0 ? new Date(savedDialogues[existingIndex].createdAt) : new Date(),
-      updatedAt: new Date()
-    };
-    
-    if (existingIndex >= 0) {
-      savedDialogues[existingIndex] = dialogueData;
-    } else {
-      savedDialogues.unshift(dialogueData);
+    try {
+      const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
+      const existingIndex = savedDialogues.findIndex((d: SavedDialogue) => d.philosopherId === philosopher);
+      
+      const dialogueData: SavedDialogue = {
+        id: existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString(),
+        philosopherName: getPhilosopherName(philosopher),
+        philosopherId: philosopher,
+        section: getSection(philosopher),
+        messages: updatedMessages,
+        createdAt: existingIndex >= 0 ? new Date(savedDialogues[existingIndex].createdAt) : new Date(),
+        updatedAt: new Date()
+      };
+      
+      if (existingIndex >= 0) {
+        savedDialogues[existingIndex] = dialogueData;
+      } else {
+        savedDialogues.unshift(dialogueData);
+      }
+      
+      localStorage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
+    } catch (error) {
+      console.error('Failed to save dialogue:', error);
     }
-    
-    localStorage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
   };
 
   // Load existing dialogue on mount
   useEffect(() => {
-    const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
-    const existingDialogue = savedDialogues.find((d: SavedDialogue) => d.philosopherId === philosopher);
-    if (existingDialogue) {
-      // Ensure proper typing for messages
-      const typedMessages: Message[] = existingDialogue.messages.map((msg: any) => ({
-        role: msg.role as "user" | "assistant",
-        content: msg.content
-      }));
-      setMessages(typedMessages);
+    try {
+      const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
+      const existingDialogue = savedDialogues.find((d: SavedDialogue) => d.philosopherId === philosopher);
+      if (existingDialogue && existingDialogue.messages) {
+        // Ensure proper typing for messages
+        const typedMessages: Message[] = existingDialogue.messages.map((msg: any) => ({
+          role: msg.role as "user" | "assistant",
+          content: msg.content
+        }));
+        setMessages(typedMessages);
+      }
+    } catch (error) {
+      console.error('Failed to load dialogue:', error);
     }
   }, [philosopher]);
 
