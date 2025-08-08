@@ -41,15 +41,15 @@ export default function PhilosophersNone() {
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
         <button 
-          onClick={() => setLocation("/philosophers")}
+          onClick={() => setLocation("/why-inquiry")}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to How
+          Back to Why
         </button>
         <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-not-sure">
-          Not Sure - Explore All Philosophers
+          Why? - Not Sure
         </h1>
         <div className="w-16"></div>
       </header>

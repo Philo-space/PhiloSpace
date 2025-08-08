@@ -42,7 +42,7 @@ export default function Foundations() {
     if (selectedSection) {
       setSelectedSection(null);
     } else {
-      setLocation("/universe");
+      setLocation("/");
     }
   };
 

@@ -14,12 +14,12 @@ export default function MysteryExploration() {
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
         <button 
-          onClick={() => setLocation("/philosophers")}
+          onClick={() => setLocation("/")}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to How
+          Back to Home
         </button>
         <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-mystery">
           Mystery Exploration
