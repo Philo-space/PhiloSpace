@@ -28,8 +28,7 @@ export default function Home() {
         setLocation("/philosophers");
         break;
       case 'dot':
-        setShowUniverse(false);
-        setShowOptions(false);
+        setLocation("/dot");
         break;
     }
   };
