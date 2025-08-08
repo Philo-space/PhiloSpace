@@ -24,6 +24,9 @@ import ArchitectureCategory from "@/pages/architecture-category";
 import SystemicDesign from "@/pages/systemic-design";
 import DeeperThinking from "@/pages/deeper-thinking";
 import SystemicDialogue from "@/pages/systemic-dialogue";
+import CriticalFoundation from "@/pages/critical-foundation";
+import CriticalThinkers from "@/pages/critical-thinkers";
+import CriticalDialogue from "@/pages/critical-dialogue";
 import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
@@ -52,6 +55,9 @@ function Router() {
       <Route path="/systemic-design" component={SystemicDesign} />
       <Route path="/deeper-thinking" component={DeeperThinking} />
       <Route path="/systemic-dialogue/:philosopher" component={SystemicDialogue} />
+      <Route path="/critical-foundation" component={CriticalFoundation} />
+      <Route path="/critical-thinkers" component={CriticalThinkers} />
+      <Route path="/critical-dialogue/:id" component={CriticalDialogue} />
       <Route path="/dialogue/:philosopher" component={Dialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />

@@ -14,7 +14,7 @@ export default function PhilosopherSelection() {
   };
 
   const handleCriticalInvestigation = () => {
-    setLocation("/mystery-exploration");
+    setLocation("/critical-foundation");
   };
 
   return (
