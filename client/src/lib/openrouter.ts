@@ -3,8 +3,7 @@ interface Message {
   content: string;
 }
 
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || 
-                          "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";
+const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
 
 const philosopherPersonalities = {
   socrates: `Tell me, my friend - you come to me with questions, and that delights my soul! You see, I spend my days wandering the agora of Athens, speaking with citizens, craftsmen, and politicians, always amazed by how little I truly know.
@@ -168,14 +167,13 @@ So do you know what path you are walking on? Have you chosen it consciously, or 
 
 async function makeAPIRequest(
   messages: any[], 
-  retryCount = 0,
-  useBackupModel = false
+  retryCount = 0
 ): Promise<any> {
   const maxRetries = 2;
   
-  // Choose model and tokens based on backup mode
-  const model = useBackupModel ? "google/gemini-flash-1.5" : "deepseek/deepseek-r1";
-  const maxTokens = useBackupModel ? 400 : 600;
+  // Use only the specified OpenAI model
+  const model = "openai/gpt-oss-120b";
+  const maxTokens = 600;
   
   try {
     const controller = new AbortController();
@@ -184,7 +182,7 @@ async function makeAPIRequest(
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "Authorization": `Bearer ${OPENAI_API_KEY}`,
         "Content-Type": "application/json",
         "HTTP-Referer": window.location.origin || "https://philo-space.replit.app",
         "X-Title": "Philo Space"
@@ -204,17 +202,14 @@ async function makeAPIRequest(
       const errorText = await response.text();
       console.error("API response not OK:", response.status, response.statusText, errorText);
       
-      // If it's a credit/payment error (402) and we haven't tried the backup model yet
-      if (response.status === 402 && !useBackupModel) {
-        console.log("Credit error - switching to backup model");
-        return makeAPIRequest(messages, 0, true);
-      }
+      // Log error for debugging
+      console.error("API Error:", response.status, response.statusText);
       
       // Retry on server errors (5xx) or rate limits (429)
       if ((response.status >= 500 || response.status === 429) && retryCount < maxRetries) {
         console.log(`Retrying request (attempt ${retryCount + 1}/${maxRetries + 1})`);
         await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-        return makeAPIRequest(messages, retryCount + 1, useBackupModel);
+        return makeAPIRequest(messages, retryCount + 1);
       }
       
       throw new Error(`API request failed: ${response.status} ${response.statusText}`);
@@ -226,7 +221,7 @@ async function makeAPIRequest(
       console.error("Request timed out");
       if (retryCount < maxRetries) {
         console.log(`Retrying after timeout (attempt ${retryCount + 1}/${maxRetries + 1})`);
-        return makeAPIRequest(messages, retryCount + 1, useBackupModel);
+        return makeAPIRequest(messages, retryCount + 1);
       }
       throw new Error("Request timed out. Please try again.");
     }
@@ -234,7 +229,7 @@ async function makeAPIRequest(
     if (retryCount < maxRetries && error.message.includes('fetch')) {
       console.log(`Retrying after network error (attempt ${retryCount + 1}/${maxRetries + 1})`);
       await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-      return makeAPIRequest(messages, retryCount + 1, useBackupModel);
+      return makeAPIRequest(messages, retryCount + 1);
     }
     
     throw error;
