@@ -3,7 +3,29 @@ interface Message {
   content: string;
 }
 
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
+// Fetch API key from backend
+let OPENROUTER_API_KEY: string | null = null;
+
+async function getApiKey(): Promise<string> {
+  if (OPENROUTER_API_KEY) {
+    return OPENROUTER_API_KEY;
+  }
+  
+  try {
+    const response = await fetch('/api/config');
+    const config = await response.json();
+    OPENROUTER_API_KEY = config.openaiApiKey;
+    
+    if (!OPENROUTER_API_KEY) {
+      throw new Error('No API key configured');
+    }
+    
+    return OPENROUTER_API_KEY;
+  } catch (error) {
+    console.error('Failed to get API key:', error);
+    throw new Error('API key not available');
+  }
+}
 
 const philosopherPersonalities = {
   socrates: `Tell me, my friend - you come to me with questions, and that delights my soul! You see, I spend my days wandering the agora of Athens, speaking with citizens, craftsmen, and politicians, always amazed by how little I truly know.
@@ -176,13 +198,16 @@ async function makeAPIRequest(
   const maxTokens = 600;
   
   try {
+    // Get API key from backend
+    const apiKey = await getApiKey();
+    
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": window.location.origin || "https://philo-space.replit.app",
         "X-Title": "Philo Space"
