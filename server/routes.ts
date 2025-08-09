@@ -10,7 +10,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API key endpoint for frontend
   app.get("/api/config", (req, res) => {
     res.json({ 
-      openaiApiKey: process.env.OPENAI_API_KEY 
+      openaiApiKey: process.env.OPENAI_API_KEY,
+      openrouterApiKey: process.env.OPENROUTER_API_KEY
     });
   });
 

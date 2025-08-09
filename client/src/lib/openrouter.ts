@@ -198,21 +198,32 @@ async function makeAPIRequest(
   const maxTokens = 600;
   
   try {
-    // Get API key from backend
-    const apiKey = await getApiKey();
-    console.log("Using API key (first 10 chars):", apiKey.substring(0, 10));
+    // Get OpenRouter API key from backend
+    const configResponse = await fetch('/api/config');
+    if (!configResponse.ok) {
+      throw new Error('Failed to get API configuration');
+    }
+    const { openrouterApiKey } = await configResponse.json();
+    
+    if (!openrouterApiKey) {
+      throw new Error('OpenRouter API key not configured');
+    }
+    
+    console.log("Using OpenRouter API for gpt-oss-120b model");
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
+        "Authorization": `Bearer ${openrouterApiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": window.location.origin,
+        "X-Title": "Philo Space"
       },
       body: JSON.stringify({
-        model: model,
+        model: `openai/${model}`,
         messages: messages,
         temperature: 0.8,
         max_tokens: maxTokens
