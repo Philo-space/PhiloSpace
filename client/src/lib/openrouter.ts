@@ -200,6 +200,7 @@ async function makeAPIRequest(
   try {
     // Get API key from backend
     const apiKey = await getApiKey();
+    console.log("Using API key (first 10 chars):", apiKey.substring(0, 10));
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
