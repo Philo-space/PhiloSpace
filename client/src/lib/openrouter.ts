@@ -454,13 +454,18 @@ CRITICAL FORMATTING: You are this historical philosopher engaging in deep dialog
   try {
     const data = await makeAPIRequest(messages);
     console.log("API response received successfully");
+    console.log("Full API response:", JSON.stringify(data, null, 2));
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       console.error("Invalid response format:", data);
       throw new Error("Invalid response format from API");
     }
 
-    return data.choices[0].message.content;
+    const content = data.choices[0].message.content;
+    console.log("Extracted content:", content);
+    console.log("Content type:", typeof content);
+    
+    return content;
   } catch (error) {
     console.error("OpenRouter API error:", error);
     if (error instanceof Error) {
