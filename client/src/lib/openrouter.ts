@@ -193,9 +193,9 @@ async function makeAPIRequest(
 ): Promise<any> {
   const maxRetries = 2;
   
-  // Use the specified model
-  const model = "gpt-oss-120b";
-  const maxTokens = 150; // Working within available credits
+  // Use the free OpenAI GPT-OSS-20B model
+  const model = "openai/gpt-oss-20b:free";
+  const maxTokens = 400; // Free model allows more tokens
   
   try {
     // Get OpenRouter API key from backend
@@ -223,7 +223,7 @@ async function makeAPIRequest(
         "X-Title": "Philo Space"
       },
       body: JSON.stringify({
-        model: "openai/gpt-oss-120b",
+        model: model,
         messages: messages,
         temperature: 0.8,
         max_tokens: maxTokens
