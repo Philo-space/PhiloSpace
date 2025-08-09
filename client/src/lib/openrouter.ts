@@ -3,7 +3,7 @@ interface Message {
   content: string;
 }
 
-const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
+const OPENROUTER_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
 
 const philosopherPersonalities = {
   socrates: `Tell me, my friend - you come to me with questions, and that delights my soul! You see, I spend my days wandering the agora of Athens, speaking with citizens, craftsmen, and politicians, always amazed by how little I truly know.
@@ -182,7 +182,7 @@ async function makeAPIRequest(
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${OPENAI_API_KEY}`,
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
         "HTTP-Referer": window.location.origin || "https://philo-space.replit.app",
         "X-Title": "Philo Space"
