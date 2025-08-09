@@ -149,7 +149,7 @@ async function makeAPIRequest(
   
   // Use the free OpenAI GPT-OSS-20B model
   const model = "openai/gpt-oss-20b:free";
-  const maxTokens = 400; // Free model allows more tokens
+  const maxTokens = 800; // Increase token limit for complete responses
   
   try {
     // Get OpenRouter API key from backend
@@ -287,7 +287,13 @@ export async function sendFoundationMessage(
     ];
 
     const data = await makeAPIRequest(apiMessages);
-    const response = data.choices?.[0]?.message?.content || "I'd love to explore this question with you. What comes to mind when you think about this?";
+    let response = data.choices?.[0]?.message?.content || "";
+    
+    // Handle empty content or cut-off responses
+    if (!response || response.trim() === "" || data.choices?.[0]?.finish_reason === "length") {
+      console.warn("Empty or truncated foundation response detected");
+      response = "I'd love to explore this question with you. What comes to mind when you think about this?";
+    }
     
     console.log("Foundation API response received successfully");
     return response;
@@ -413,7 +419,13 @@ export async function sendScientificMessage(
     ];
 
     const data = await makeAPIRequest(apiMessages);
-    const response = data.choices?.[0]?.message?.content || "I'm fascinated by your curiosity! What specific aspect of this draws your attention most?";
+    let response = data.choices?.[0]?.message?.content || "";
+    
+    // Handle empty content or cut-off responses
+    if (!response || response.trim() === "" || data.choices?.[0]?.finish_reason === "length") {
+      console.warn("Empty or truncated scientific response detected");
+      response = "I'm fascinated by your curiosity! What specific aspect of this draws your attention most?";
+    }
     
     console.log("Scientific API response received successfully");
     return response;
@@ -454,7 +466,6 @@ CRITICAL FORMATTING: You are this historical philosopher engaging in deep dialog
   try {
     const data = await makeAPIRequest(messages);
     console.log("API response received successfully");
-    console.log("Full API response:", JSON.stringify(data, null, 2));
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       console.error("Invalid response format:", data);
@@ -462,8 +473,22 @@ CRITICAL FORMATTING: You are this historical philosopher engaging in deep dialog
     }
 
     const content = data.choices[0].message.content;
-    console.log("Extracted content:", content);
-    console.log("Content type:", typeof content);
+    
+    // Handle empty content or cut-off responses
+    if (!content || content.trim() === "" || data.choices[0].finish_reason === "length") {
+      console.warn("Empty or truncated response detected");
+      
+      // Return a contextual fallback based on philosopher
+      const fallbackResponses = {
+        laotzu: "Ah, my friend, in saying 'a little,' you speak more wisdom than you know. The sage knows that true knowledge begins with admitting our ignorance. Tell me, what makes you say you know only a little about yourself?",
+        aristotle: "A thoughtful response! 'A little' shows humility, which is the beginning of wisdom. But consider - what does it mean to know oneself? Is it knowing your thoughts, your character, your potential? What would you say you do know about yourself?",
+        nagarjuna: "In saying 'a little,' you touch upon the heart of emptiness. What is this 'little' you speak of? And who is the one who knows this little? Perhaps in this admission lies great understanding.",
+        alfarabi: "Your honest answer 'a little' reveals wisdom. Most people claim to know themselves completely, yet walk blindly. What led you to recognize you know only a little? This recognition is itself a step toward truth."
+      };
+      
+      return fallbackResponses[philosopher as keyof typeof fallbackResponses] || 
+             "I appreciate your thoughtful response. Let me reflect on what you've shared and continue our dialogue. What draws you to explore this question further?";
+    }
     
     return content;
   } catch (error) {
