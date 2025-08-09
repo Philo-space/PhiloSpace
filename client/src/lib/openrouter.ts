@@ -193,8 +193,8 @@ async function makeAPIRequest(
 ): Promise<any> {
   const maxRetries = 2;
   
-  // Use only the specified OpenAI model
-  const model = "openai/gpt-oss-120b";
+  // Use OpenAI's latest model - gpt-4o is most capable
+  const model = "gpt-4o";
   const maxTokens = 600;
   
   try {
@@ -205,13 +205,11 @@ async function makeAPIRequest(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": window.location.origin || "https://philo-space.replit.app",
-        "X-Title": "Philo Space"
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         model: model,
