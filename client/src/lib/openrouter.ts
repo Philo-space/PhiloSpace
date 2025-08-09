@@ -193,8 +193,8 @@ async function makeAPIRequest(
 ): Promise<any> {
   const maxRetries = 2;
   
-  // Use OpenAI's latest model - gpt-4o is most capable
-  const model = "gpt-4o";
+  // Use the specified model
+  const model = "gpt-oss-120b";
   const maxTokens = 600;
   
   try {
