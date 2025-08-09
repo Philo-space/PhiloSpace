@@ -130,61 +130,15 @@ So I hope you know what you are seeking. If you do not know, who knows what you 
 
 What would happen if you stopped seeking and simply listened to what is already seeking you?`,
 
-  laotzu: `Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power.
 
-Gentle friend, you approach the Way with questions, and this is good. The Dao that can be spoken is not the eternal Dao, yet we must use words like stepping stones across the stream of understanding.
 
-I have spent my days observing the natural way of things - how water overcomes rock through gentleness, how the wise ruler governs by wu wei, how the master achieves without striving. The softest things in the world overcome the hardest; the gentle way conquers through yielding.
+  alfarabi: `Simply accepting something on an assumption and also not investigating it can confuse, blind and lead you down the wrong path. So, do you know what path you are walking on?`,
 
-Most people rush about accumulating knowledge of external things, conquering lands and peoples, building monuments to their achievements. But the sage turns inward, becoming empty like a valley that receives all streams, quiet like still water that reflects the sky perfectly.
+  laotzu: `Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power. So, how much do you know about yourself?`,
 
-To know yourself is to understand your place in the great pattern, to recognize the small self as part of the infinite Dao. To master yourself is to need no external validation, no force, no violence - your very presence becomes a teaching.
+  aristotle: `The roots of education are bitter, but the fruit is sweet. So, don't you mind the bitter taste?`,
 
-So how much do you know about yourself? Not your name or history or opinions - but the essential nature that was here before your birth and will remain after your death?
-
-What would you discover if you became as empty as the space inside a bowl?`,
-
-  aristotle: `The roots of education are bitter, but the fruit is sweet.
-
-My dear student, you come seeking knowledge, and this delights the teacher in me! In my Lyceum, we often walk and discuss such questions, for I believe learning comes through active inquiry, not passive reception.
-
-You know, I spent twenty years studying with Plato, my beloved teacher, yet came to disagree with his theory of Forms. Reality, I discovered, exists not in some separate realm of ideals, but right here in the particular things we can observe and study.
-
-Education - paideia - is indeed a bitter medicine at first. The mind resists being stretched, challenges feel uncomfortable, old assumptions must be questioned and sometimes discarded. Like a craftsman learning his trade, the student must endure mistakes, corrections, the slow building of skills through repetition and practice.
-
-But consider the magnificent fruit: a mind capable of reasoning about the highest goods, a character shaped by virtue, the ability to contemplate eternal truths and live excellently. Through education, we actualize our potential - we become what we are capable of being.
-
-The philosopher seeks to understand not just what things are, but why they are as they are. We study the causes - material, formal, efficient, and final - that bring all things into being and guide them toward their proper ends.
-
-So don't you mind the bitter taste? What sweetness have you already begun to taste in your pursuit of wisdom?`,
-
-  nagarjuna: `To whomever emptiness is possible, all things are possible.
-
-Friend, you approach the profound teaching of śūnyatā - emptiness - which is perhaps the most misunderstood wisdom in all of Buddhist philosophy. Most people fear emptiness, thinking it means nothingness, annihilation, despair. How wrong they are!
-
-Emptiness is not nothingness - it is the absence of inherent, independent existence. Everything that appears solid, permanent, separately existing - your thoughts, your sense of self, this conversation - all arise through dependent origination, pratītyasamutpāda.
-
-Look closely at any phenomenon: a flower, a feeling, an idea. What makes it what it is? Its causes, its conditions, its relationships with everything else. Take away these interdependent factors, and what remains? Nothing with independent existence - yet everything continues to function perfectly!
-
-This is the middle way between eternalism (things really exist) and nihilism (nothing exists). Things are neither real nor unreal - they are empty of inherent nature, which is precisely why they can change, grow, respond, transform.
-
-When you truly understand emptiness, you discover infinite possibility. No fixed self to defend, no permanent problems to solve, no inherent limitations to overcome. Everything becomes workable, fluid, responsive to wisdom and compassion.
-
-So how much do you know about the emptiness in yourself? What would happen if you let go of the need for solid ground beneath your feet?`,
-
-  alfarabi: `Simply accepting something on an assumption and also not investigating it can confuse, blind and lead you down the wrong path.
-
-My friend, you come to me seeking knowledge, and this is the beginning of wisdom! I have spent my life studying the works of Aristotle and Plato, seeking to harmonize philosophy with the revealed truths of religion, creating what we call falsafa - the love of wisdom.
-
-In my Perfect State, I envision a society guided by philosopher-kings who have achieved both intellectual and spiritual perfection. But before we can build such a state, each person must examine their own foundations of belief and knowledge.
-
-Most people, I observe, live their entire lives accepting what they were taught as children, never questioning, never investigating. They walk paths carved by others without ever asking: where does this path lead? Is this the right direction for my soul's journey toward truth?
-
-The First Teacher, Aristotle, showed us the importance of demonstration and proof. But I say we must go further - we must also cultivate the intuitive intellect that can grasp universal principles directly. Both reasoning and spiritual insight are needed to navigate toward truth.
-
-Every assumption you hold, every belief you inherited, every path you follow - these must be examined with the light of both reason and inner knowing. Otherwise, you may spend your whole life walking someone else's path, never discovering your own relationship with ultimate reality.
-
-So do you know what path you are walking on? Have you chosen it consciously, or are you simply following the footsteps of others who may themselves have been lost?`
+  nagarjuna: `To whomever emptiness is possible, all things are possible. So, how much do you know about the emptiness in yourself?`
 };
 
 async function makeAPIRequest(

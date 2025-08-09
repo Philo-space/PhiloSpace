@@ -39,16 +39,16 @@ export default function Journal() {
     }
   }, []);
 
-  // Auto-save functionality
+  // Auto-save functionality - debounced to prevent duplicates
   useEffect(() => {
-    if (noteContent.trim() && isWriting) {
+    if (noteContent.trim() && isWriting && !currentNote) {
       const saveTimeout = setTimeout(() => {
         handleSaveNote();
-      }, 2000); // Auto-save after 2 seconds of inactivity
+      }, 3000); // Auto-save after 3 seconds of inactivity for new notes only
 
       return () => clearTimeout(saveTimeout);
     }
-  }, [noteContent, noteTitle]);
+  }, [noteContent]);
 
   const generateNoteTitle = (content: string): string => {
     const firstLine = content.split('\n')[0].trim();
