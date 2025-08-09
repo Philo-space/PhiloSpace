@@ -195,7 +195,7 @@ async function makeAPIRequest(
   
   // Use the specified model
   const model = "gpt-oss-120b";
-  const maxTokens = 400; // Balanced for good responses
+  const maxTokens = 150; // Working within available credits
   
   try {
     // Get OpenRouter API key from backend
