@@ -115,7 +115,7 @@ export default function FoundationDialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col pb-32">
+    <div className="min-h-screen cosmic-bg flex flex-col pb-20">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
         <button 

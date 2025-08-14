@@ -97,7 +97,7 @@ export default function SystemicDialogue() {
       </header>
 
       {/* Dialogue Area */}
-      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6 p-6 pb-16">
+      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6 p-6">
         {/* Initial philosopher message */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

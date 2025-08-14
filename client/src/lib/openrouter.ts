@@ -191,15 +191,15 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Together AI models - using Llama 3.1 8B Turbo for fastest natural conversation
+// Together AI models - using Llama 3.3 70B Turbo Free for natural conversation
 const AI_MODELS = [
-  "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo" // Primary: Llama 3.1 8B Turbo (fastest, no rate limits)
+  "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free" // Primary: Llama 3.3 70B Turbo Free (conversational, no reasoning)
 ];
 
 import Together from "together-ai";
 
 const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
-const TOGETHER_MODEL = "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo";
+const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
 
 const together = new Together({
   apiKey: TOGETHER_API_KEY
@@ -244,20 +244,9 @@ async function makeAPIRequest(
     content = content.replace(/([a-z])([A-Z])/g, '$1 $2'); // Add spaces between words that run together
     content = content.replace(/\s+/g, ' '); // Clean up multiple spaces
     
-    // Ensure response ends with proper punctuation and complete sentences
-    if (content) {
-      content = content.trim();
-      
-      // Check if it ends with incomplete sentence (like "and.")
-      if (content.match(/\b(and|but|or|so|yet|for|nor|because|since|although|while|if|when|where|that|which|who)\.\s*$/i)) {
-        // Remove the incomplete conjunction ending
-        content = content.replace(/\s+(and|but|or|so|yet|for|nor|because|since|although|while|if|when|where|that|which|who)\.\s*$/i, '.');
-      }
-      
-      // Ensure proper punctuation
-      if (!content.match(/[.!?]$/)) {
-        content = content + '.';
-      }
+    // Ensure response ends with proper punctuation
+    if (content && !content.match(/[.!?]$/)) {
+      content = content + '.';
     }
     
     return {
@@ -692,9 +681,9 @@ Respond as ${philosopher} would naturally respond to: "${userMessage}"
 Keep your response:
 - Natural and conversational 
 - True to your historical perspective and wisdom
-- About 3-5 complete sentences
+- About 4-6 sentences (concise but complete)
 - Focused on the user's question
-- End each sentence properly, no incomplete thoughts
+- End with proper punctuation
 
 Just be ${philosopher} and speak naturally.`;
 
@@ -714,13 +703,13 @@ Just be ${philosopher} and speak naturally.`;
   console.log("User message:", userMessage);
   
   try {
-    // Use highly optimized parameters for fastest complete responses
+    // Use optimized parameters for fast, complete responses
     const data = await makeAPIRequest(messages, 0, {
-      temperature: 0.8, // Higher for faster generation
-      top_p: 0.85, // Optimized for speed
-      presence_penalty: 0.3, // Minimal processing overhead
-      frequency_penalty: 0.1, // Minimal for speed
-      max_tokens: 150 // Ensure complete sentences
+      temperature: 0.6, // Balanced for natural conversation
+      top_p: 0.95,
+      presence_penalty: 0.6, // Moderate to avoid repetition  
+      frequency_penalty: 0.3, // Lower for faster generation
+      max_tokens: 180 // Optimal for complete 5-8 sentence responses
     });
     console.log("API response received successfully");
     

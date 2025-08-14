@@ -111,7 +111,7 @@ export default function Dialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-32">
+    <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-24">
       {/* Header */}
       <header className="flex items-center justify-between py-4 mb-6">
         <Button
@@ -129,7 +129,7 @@ export default function Dialogue() {
       </header>
 
       {/* Dialogue Area */}
-      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6 pb-8">
+      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6">
         {/* Initial philosopher message */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
