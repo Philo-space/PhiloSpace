@@ -19,7 +19,6 @@ export default function CosmicDot({ onClick, size = "normal", className = "", ..
         whileTap={{ scale: 0.95 }}
         {...props}
       />
-      <div className={`absolute inset-0 ${dotSize} bg-cyan-500 rounded-full opacity-30 animate-ping`} />
     </div>
   );
 }
