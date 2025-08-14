@@ -199,7 +199,7 @@ export default function SystemicDialogue() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            className="w-full bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-lg p-4 text-soft-white placeholder-soft-white/50 focus:border-cosmic-cyan focus:outline-none resize-none min-h-[100px]"
+            className="w-full bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-lg p-4 text-white placeholder-gray-400 focus:border-cosmic-cyan focus:outline-none resize-none min-h-[100px] focus:ring-0 focus-visible:ring-0"
             placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
             data-testid="input-user-response"

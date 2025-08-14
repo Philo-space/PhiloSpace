@@ -212,7 +212,7 @@ export default function UncertaintyDialogue() {
                   onChange={(e) => setUserInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Share your thoughts and continue the philosophical dialogue..."
-                  className="flex-1 bg-cosmic-blue/20 border-cosmic-cyan/30 text-soft-white placeholder-soft-white/50 min-h-[80px] resize-none"
+                  className="flex-1 bg-cosmic-blue/20 border-cosmic-cyan/30 text-white placeholder-gray-400 min-h-[80px] resize-none focus:ring-0 focus-visible:ring-0"
                   disabled={isLoading}
                   data-testid="input-user-message"
                 />
