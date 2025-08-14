@@ -204,15 +204,16 @@ export default function UncertaintyDialogue() {
           </div>
 
           {/* Input Area */}
-          <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
-            <CardContent className="p-4">
+          <Card className="bg-gradient-to-r from-cosmic-blue/30 to-cosmic-blue/20 border-cosmic-cyan/40 backdrop-blur-sm shadow-lg shadow-cosmic-cyan/10">
+            <CardContent className="p-5">
+              <h4 className="font-semibold text-cosmic-cyan mb-3 text-sm uppercase tracking-wide">Your Response</h4>
               <div className="flex space-x-4">
                 <Textarea
                   value={userInput}
                   onChange={(e) => setUserInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Share your thoughts and continue the philosophical dialogue..."
-                  className="flex-1 bg-cosmic-blue/20 border-cosmic-cyan/30 text-white placeholder-gray-400 min-h-[80px] resize-none focus:ring-0 focus-visible:ring-0"
+                  className="flex-1 bg-cosmic-blue/30 border-cosmic-cyan/50 text-white placeholder-gray-400 min-h-[90px] resize-none focus:ring-0 focus-visible:ring-0 focus:border-cosmic-cyan focus:shadow-lg focus:shadow-cosmic-cyan/20 transition-all duration-300 rounded-lg"
                   disabled={isLoading}
                   data-testid="input-user-message"
                 />
@@ -220,15 +221,15 @@ export default function UncertaintyDialogue() {
                   onClick={handleSendMessage}
                   disabled={!userInput.trim() || isLoading}
                   size="lg"
-                  className="bg-cosmic-cyan hover:bg-cosmic-teal text-cosmic-blue self-end"
+                  className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal hover:from-cosmic-teal hover:to-cosmic-cyan text-cosmic-blue font-semibold self-end px-6 py-3 rounded-lg shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 transform hover:scale-105"
                   data-testid="button-send-message"
                 >
                   <Send className="w-5 h-5" />
                 </Button>
               </div>
               
-              <div className="mt-3 text-sm text-soft-white/60">
-                Press Enter to send, Shift+Enter for new line
+              <div className="mt-3 text-xs text-cosmic-cyan/70 font-medium">
+                Press Enter to send • Shift+Enter for new line
               </div>
             </CardContent>
           </Card>
