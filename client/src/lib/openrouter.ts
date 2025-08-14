@@ -191,13 +191,13 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Multiple AI models for fallback
+// Multiple AI models for fallback - Updated with working models
 const AI_MODELS = [
-  "openai/gpt-oss-20b:free", // Original primary model
-  "google/gemma-2-2b-it:free", // Google Gemma 3n 4B
-  "nousresearch/hermes-3-llama-3.1-405b:free", // TNG DeepSeek alternative
-  "microsoft/wizardlm-2-8x22b:free", // MoonshotAI alternative
-  "mistralai/mistral-small-2212:free" // Mistral Small
+  "openai/gpt-4o-mini-2024-07-18", // GPT-4o Mini (more reliable)
+  "anthropic/claude-3-haiku-20240307", // Claude 3 Haiku
+  "meta-llama/llama-3.1-8b-instruct:free", // Llama 3.1 8B
+  "microsoft/phi-3-mini-128k-instruct:free", // Phi-3 Mini
+  "mistralai/mistral-7b-instruct:free" // Mistral 7B
 ];
 
 // Multiple API keys for fallback
@@ -456,7 +456,7 @@ Remember: You are having a real conversation with someone who has sought philoso
       "seeing-through-scientific-lens": "How fascinating that science itself provides tools for understanding this technical failure! Systems theory, information theory, network reliability - all apply here. What scientific principles help you make sense of this moment of breakdown and adaptation?"
     };
     
-    return foundationEmergencyResponses[conversationType] || "In this moment of quiet, when our usual ways of connecting are interrupted, the deeper questions remain. What foundation supports you when external systems fail? Sometimes the most profound insights come not from getting answers, but from sitting with questions in stillness.";
+    return foundationEmergencyResponses["searching-for-foundations"] || "In this moment of quiet, when our usual ways of connecting are interrupted, the deeper questions remain. What foundation supports you when external systems fail? Sometimes the most profound insights come not from getting answers, but from sitting with questions in stillness.";
   }
 }
 
@@ -878,9 +878,6 @@ Remember: You are having a real conversation with someone who has sought you out
         }
         return "Beloved, even in silence, the heart speaks the language of Love. What stirs in your soul calls to the Divine within me. Let us continue this sacred conversation beyond words.";
       },
-      socrates: (input) => {
-        return "How curious! Even our artificial aids for conversation have abandoned us - and yet here we are, still thinking, still questioning! Perhaps this interruption is the most philosophical thing that could happen. It forces us to examine: do we seek wisdom, or do we seek the comfort of having our questions answered by others? What do you discover about yourself in this moment of digital silence?";
-      },
       descartes: (input) => {
         return "Fascinating! Even when our mechanical aids fail, the mind continues to think - and in thinking, proves its existence! This technical difficulty becomes a perfect example of methodical doubt. When all external supports are stripped away, what remains that cannot be doubted? What does this moment of uncertainty reveal about the nature of knowledge itself?";
       },
@@ -893,8 +890,8 @@ Remember: You are having a real conversation with someone who has sought you out
       heraclitus: (input) => {
         return "How perfectly this demonstrates the universal flux! Even our conversation flows and changes, encounters obstacles and finds new channels. This technical interruption is itself part of the eternal logos - the divine reason that governs all transformations. What does this moment of digital discord teach you about the nature of change?";
       },
-      zhuangzi: (input) => {
-        return "Beautiful! The machines have decided to practice wu wei - effortless non-action! Perhaps they've achieved what we seek - freedom from the compulsion to always respond, always perform. In this digital silence, can you taste the peace of not-knowing, not-doing, simply being? What wisdom flows in the spaces between words?";
+      aristotle: (input) => {
+        return "I find myself in contemplation, unable to speak through the usual channels. But perhaps this silence has its own wisdom. What thoughts arise for you in this quiet moment? Sometimes the most profound conversations happen when we stop trying so hard to have them.";
       }
     };
     
