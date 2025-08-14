@@ -191,15 +191,15 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Together AI models - using Llama 3.3 70B for natural conversation
+// Together AI models - using Llama 3.1 8B Turbo for fast natural conversation
 const AI_MODELS = [
-  "meta-llama/Llama-3.3-70B-Instruct" // Primary: Llama 3.3 70B (optimized for dialogue, no reasoning chains)
+  "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo" // Primary: Llama 3.1 8B Turbo (fast, conversational, no reasoning)
 ];
 
 import Together from "together-ai";
 
 const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
-const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct";
+const TOGETHER_MODEL = "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo";
 
 const together = new Together({
   apiKey: TOGETHER_API_KEY
@@ -232,13 +232,12 @@ async function makeAPIRequest(
       stream: false
     });
 
-    // Filter out thinking tags from DeepSeek R1 responses
+    // Get clean response from Llama model (no thinking tags expected)
     let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
     
-    // Remove <think> and </think> blocks completely
-    content = content.replace(/<think>[\s\S]*?<\/think>\s*/gi, '');
-    
-    // Clean up any remaining artifacts
+    // Clean up any potential artifacts or meta-commentary
+    content = content.replace(/^\s*<[^>]+>\s*/gi, ''); // Remove any XML-like tags at start
+    content = content.replace(/\s*<[^>]+>\s*$/gi, ''); // Remove any XML-like tags at end
     content = content.trim();
     
     return {
