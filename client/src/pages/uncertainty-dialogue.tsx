@@ -104,111 +104,115 @@ export default function UncertaintyDialogue() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-4 min-h-screen cosmic-bg">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <Link href="/uncertainty">
-            <Button variant="ghost" size="sm" className="text-purple-300 hover:text-purple-200">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-          </Link>
-          
-          <h1 className="text-2xl font-bold text-white text-center">
-            Dialogue with {philosopher.name}
-          </h1>
-          
-          <div className="w-20"></div> {/* Spacer for centering */}
-        </div>
+    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
+      {/* Header */}
+      <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+        <Link href="/uncertainty">
+          <Button variant="ghost" size="sm" className="text-cosmic-cyan hover:text-cosmic-teal transition-colors">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+        </Link>
+        
+        <h1 className="text-xl font-semibold text-cosmic-cyan text-center">
+          Dialogue with {philosopher.name}
+        </h1>
+        
+        <div className="w-20"></div> {/* Spacer for centering */}
+      </header>
 
-        {/* Messages */}
-        <div className="space-y-4 mb-6 max-h-[60vh] overflow-y-auto">
-          {messages.map((message: any, index: number) => (
-            <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <Card className={`max-w-[80%] ${
-                message.role === 'user' 
-                  ? 'bg-purple-600/20 border-purple-500/30' 
-                  : 'bg-black/20 border-gray-500/30'
-              }`}>
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col px-4 py-4">
+        <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col">
+
+          {/* Messages */}
+          <div className="space-y-4 mb-6 max-h-[60vh] overflow-y-auto flex-1">
+            {messages.map((message: any, index: number) => (
+              <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <Card className={`max-w-[80%] ${
+                  message.role === 'user' 
+                    ? 'bg-cosmic-cyan/20 border-cosmic-cyan/30' 
+                    : 'bg-cosmic-blue/20 border-cosmic-blue/30'
+                }`}>
                 <CardContent className="p-4">
-                  {message.role === 'assistant' && (
-                    <div className="flex items-center mb-2">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold text-sm mr-3">
-                        {philosopher.name.charAt(0)}
+                    {message.role === 'assistant' && (
+                      <div className="flex items-center mb-2">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center text-cosmic-blue font-semibold text-sm mr-3">
+                          {philosopher.name.charAt(0)}
+                        </div>
+                        <span className="font-medium text-cosmic-cyan">{philosopher.name}</span>
                       </div>
-                      <span className="font-medium text-purple-300">{philosopher.name}</span>
-                    </div>
-                  )}
-                  
-                  {message.role === 'user' && (
-                    <div className="flex items-center justify-end mb-2">
-                      <span className="font-medium text-blue-300 mr-3">You</span>
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-semibold text-sm">
-                        Y
+                    )}
+                    
+                    {message.role === 'user' && (
+                      <div className="flex items-center justify-end mb-2">
+                        <span className="font-medium text-cosmic-teal mr-3">You</span>
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-teal to-cosmic-cyan flex items-center justify-center text-cosmic-blue font-semibold text-sm">
+                          Y
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  
-                  <p className="text-gray-200 whitespace-pre-wrap leading-relaxed">
-                    {message.content}
-                  </p>
+                    )}
+                    
+                    <p className="text-soft-white/90 whitespace-pre-wrap leading-relaxed">
+                      {message.content}
+                    </p>
                 </CardContent>
               </Card>
             </div>
           ))}
           
-          {isLoading && (
-            <div className="flex justify-start">
-              <Card className="max-w-[80%] bg-black/20 border-gray-500/30">
-                <CardContent className="p-4">
-                  <div className="flex items-center mb-2">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold text-sm mr-3">
-                      {philosopher.name.charAt(0)}
+            {isLoading && (
+              <div className="flex justify-start">
+                <Card className="max-w-[80%] bg-cosmic-blue/20 border-cosmic-blue/30">
+                  <CardContent className="p-4">
+                    <div className="flex items-center mb-2">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center text-cosmic-blue font-semibold text-sm mr-3">
+                        {philosopher.name.charAt(0)}
+                      </div>
+                      <span className="font-medium text-cosmic-cyan">{philosopher.name}</span>
                     </div>
-                    <span className="font-medium text-purple-300">{philosopher.name}</span>
-                  </div>
-                  <div className="flex space-x-1">
-                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-100"></div>
-                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-200"></div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-        </div>
+                    <div className="flex space-x-1">
+                      <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce delay-100"></div>
+                      <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce delay-200"></div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </div>
 
-        {/* Input Area */}
-        <Card className="bg-black/20 border-purple-500/30 backdrop-blur-sm">
-          <CardContent className="p-4">
-            <div className="flex space-x-4">
-              <Textarea
-                value={userInput}
-                onChange={(e) => setUserInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Share your thoughts and continue the philosophical dialogue..."
-                className="flex-1 bg-black/20 border-gray-600 text-white placeholder-gray-400 min-h-[80px] resize-none"
-                disabled={isLoading}
-                data-testid="input-user-message"
-              />
-              <Button
-                onClick={handleSendMessage}
-                disabled={!userInput.trim() || isLoading}
-                size="lg"
-                className="bg-purple-600 hover:bg-purple-700 text-white self-end"
-                data-testid="button-send-message"
-              >
-                <Send className="w-5 h-5" />
-              </Button>
-            </div>
-            
-            <div className="mt-3 text-sm text-gray-400">
-              Press Enter to send, Shift+Enter for new line
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          {/* Input Area */}
+          <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
+            <CardContent className="p-4">
+              <div className="flex space-x-4">
+                <Textarea
+                  value={userInput}
+                  onChange={(e) => setUserInput(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Share your thoughts and continue the philosophical dialogue..."
+                  className="flex-1 bg-cosmic-blue/20 border-cosmic-cyan/30 text-soft-white placeholder-soft-white/50 min-h-[80px] resize-none"
+                  disabled={isLoading}
+                  data-testid="input-user-message"
+                />
+                <Button
+                  onClick={handleSendMessage}
+                  disabled={!userInput.trim() || isLoading}
+                  size="lg"
+                  className="bg-cosmic-cyan hover:bg-cosmic-teal text-cosmic-blue self-end"
+                  data-testid="button-send-message"
+                >
+                  <Send className="w-5 h-5" />
+                </Button>
+              </div>
+              
+              <div className="mt-3 text-sm text-soft-white/60">
+                Press Enter to send, Shift+Enter for new line
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
     </div>
   );
 }
