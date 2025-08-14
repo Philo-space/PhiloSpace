@@ -11,7 +11,7 @@ export default function WhyInquiry() {
   };
 
   const handleNotSure = () => {
-    setLocation("/philosophers-none");
+    setLocation("/uncertainty");
   };
 
   const handleSure = () => {

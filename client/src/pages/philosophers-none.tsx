@@ -11,27 +11,27 @@ export default function PhilosophersNone() {
 
   const philosophers = [
     {
-      id: "socrates",
-      name: "Socrates",
-      description: "The father of Western philosophy. Question everything through the Socratic method.",
+      id: "nietzsche",
+      name: "Nietzsche",
+      description: "Challenge all values and embrace the will to power. God is dead, what now?",
       image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
     },
     {
-      id: "descartes",
-      name: "Descartes",
-      description: "Explore rational doubt and the foundations of knowledge. \"I think, therefore I am.\"",
+      id: "kant",
+      name: "Kant",
+      description: "Explore the limits of reason and the categorical imperative.",
       image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
     },
     {
-      id: "buddha",
-      name: "Buddha",
-      description: "Journey through the path of enlightenment and the nature of suffering.",
+      id: "heidegger", 
+      name: "Heidegger",
+      description: "Investigate Being and Time, authenticity and thrownness.",
       image: "https://images.unsplash.com/photo-1545224144-b38cd309ef69?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
     },
     {
-      id: "bodhidharma",
-      name: "Bodhidharma",
-      description: "Discover Zen wisdom and the direct pointing to mind essence.",
+      id: "wittgenstein",
+      name: "Wittgenstein",
+      description: "Examine language games and the limits of what can be said.",
       image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
     }
   ];
