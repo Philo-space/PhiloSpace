@@ -1,73 +1,91 @@
-import { Link } from "wouter";
-import BackButton from "@/components/back-button";
+import { useLocation } from "wouter";
+import { motion } from "framer-motion";
+import DialogueBubble from "@/components/dialogue-bubble";
+
+const philosophers = [
+  {
+    id: "heraclitus",
+    name: "Heraclitus",
+    color: "orange",
+    description: "The philosopher of flux and change"
+  },
+  {
+    id: "zhuangzi", 
+    name: "Zhuangzi",
+    color: "green",
+    description: "The Daoist master of transformation"
+  },
+  {
+    id: "plato",
+    name: "Plato",
+    color: "purple", 
+    description: "The philosopher of eternal forms"
+  },
+  {
+    id: "rumi",
+    name: "Rumi",
+    color: "rose",
+    description: "The mystic poet of divine love"
+  }
+];
 
 export default function PhilosophersSure() {
-  const philosophers = [
-    { 
-      id: "socrates", 
-      name: "Socrates", 
-      era: "469-399 BCE", 
-      domain: "Classical Philosophy",
-      question: "You know, that you know nothing. But how do you know that?"
-    },
-    { 
-      id: "descartes", 
-      name: "René Descartes", 
-      era: "1596-1650", 
-      domain: "Modern Philosophy",
-      question: "I think, therefore I am. But do you really think that you think, therefore you are?"
-    },
-    { 
-      id: "buddha", 
-      name: "Buddha", 
-      era: "563-483 BCE", 
-      domain: "Buddhist Philosophy",
-      question: "The mind is everything. What you think you become. However, have you ever been observing what you are becoming?"
-    },
-    { 
-      id: "bodhidharma", 
-      name: "Bodhidharma", 
-      era: "5th-6th century", 
-      domain: "Zen Buddhism",
-      question: "Freeing oneself from words is liberation. Are you really free or living in the bubble of reality?"
-    }
-  ];
+  const [, setLocation] = useLocation();
+
+  const handlePhilosopherSelect = (philosopherId: string) => {
+    setLocation(`/dialogue/${philosopherId}`);
+  };
 
   return (
-    <div className="min-h-screen cosmic-bg p-6">
-      <BackButton />
-      
-      <div className="max-w-2xl mx-auto pt-20">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-soft-white mb-4">
-            Choose Your Philosopher
-          </h1>
-          <p className="text-lg text-soft-white/80">
-            Select a philosopher to begin your dialogue
+    <div className="min-h-screen cosmic-bg flex flex-col items-center justify-center p-6 pb-24">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-4xl"
+      >
+        <DialogueBubble className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-cyan-500 mb-4" data-testid="title-philosophers">
+            Choose Your Philosophical Guide
+          </h2>
+          <p className="text-gray-300" data-testid="text-philosopher-instruction">
+            Select a philosopher to begin your dialogue about awareness and understanding
           </p>
-        </div>
+        </DialogueBubble>
 
-        <div className="grid gap-4">
-          {philosophers.map((philosopher) => (
-            <Link
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {philosophers.map((philosopher, index) => (
+            <motion.div
               key={philosopher.id}
-              href={`/sure-dialogue/${philosopher.id}`}
-              className="block"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
             >
-              <div className="glass-card p-6 hover:scale-[1.02] transition-transform cursor-pointer">
-                <h3 className="text-xl font-semibold text-soft-white mb-2">
-                  {philosopher.name}
-                </h3>
-                <p className="text-cosmic-blue text-sm mb-1">{philosopher.era}</p>
-                <p className="text-soft-white/70 text-sm mb-3">{philosopher.domain}</p>
-                <p className="text-soft-white/90 text-sm italic border-l-2 border-cosmic-purple pl-3">
-                  "{philosopher.question}"
-                </p>
-              </div>
-            </Link>
+              <button
+                onClick={() => handlePhilosopherSelect(philosopher.id)}
+                className={`w-full p-6 rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border-2 border-${philosopher.color}-500/30 hover:border-${philosopher.color}-500 transition-all duration-300 hover:scale-105 text-left`}
+                data-testid={`button-philosopher-${philosopher.id}`}
+              >
+                <div className="flex items-center space-x-4">
+                  <div className={`w-16 h-16 bg-gradient-to-br from-${philosopher.color}-500 to-${philosopher.color}-600 rounded-full flex items-center justify-center`}>
+                    <span className="text-white font-bold text-xl">
+                      {philosopher.name.charAt(0)}
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className={`text-xl font-semibold text-${philosopher.color}-500 mb-2`}>
+                      {philosopher.name}
+                    </h3>
+                    <p className="text-gray-400 text-sm">
+                      {philosopher.description}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </motion.div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
