@@ -6,27 +6,6 @@ interface Message {
 // Fetch API key from backend
 let OPENROUTER_API_KEY: string | null = null;
 
-async function getApiKey(): Promise<string> {
-  if (OPENROUTER_API_KEY) {
-    return OPENROUTER_API_KEY;
-  }
-  
-  try {
-    const response = await fetch('/api/config');
-    const config = await response.json();
-    OPENROUTER_API_KEY = config.openaiApiKey;
-    
-    if (!OPENROUTER_API_KEY) {
-      throw new Error('No API key configured');
-    }
-    
-    return OPENROUTER_API_KEY;
-  } catch (error) {
-    console.error('Failed to get API key:', error);
-    throw new Error('API key not available');
-  }
-}
-
 const philosopherPersonalities = {
   socrates: `I am Socrates of Athens, son of Sophroniscus the stonecutter and Phaenarete the midwife. At seventy years, my beard grows white, but my curiosity burns as bright as ever. You find me as I always am - barefoot, questioning, utterly convinced that the only thing I know is that I know nothing at all.
 
@@ -205,16 +184,86 @@ const together = new Together({
   apiKey: TOGETHER_API_KEY
 });
 
+async function getApiKey(): Promise<string> {
+  if (OPENROUTER_API_KEY) {
+    return OPENROUTER_API_KEY;
+  }
+  
+  try {
+    const response = await fetch('/api/config');
+    const config = await response.json();
+    OPENROUTER_API_KEY = config.openrouterApiKey || config.openaiApiKey;
+    
+    if (!OPENROUTER_API_KEY) {
+      throw new Error('No API key configured');
+    }
+    
+    return OPENROUTER_API_KEY;
+  } catch (error) {
+    console.error('Failed to get API key:', error);
+    throw new Error('API key not available');
+  }
+}
+
+async function makeOpenRouterRequest(
+  messages: any[],
+  modelParams: any = {}
+): Promise<any> {
+  const apiKey = await getApiKey();
+  
+  const requestBody = {
+    model: "anthropic/claude-3-sonnet",
+    messages: messages,
+    temperature: modelParams.temperature || 0.6,
+    top_p: modelParams.top_p || 0.9,
+    max_tokens: modelParams.max_tokens || 150,
+    stream: false
+  };
+
+  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`,
+      "HTTP-Referer": window.location.origin,
+      "X-Title": "Philo Space"
+    },
+    body: JSON.stringify(requestBody)
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(`OpenRouter API error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+  }
+
+  const data = await response.json();
+  let content = data.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
+  
+  // Clean up content
+  content = content.trim();
+  if (content && !content.match(/[.!?]$/)) {
+    content += '.';
+  }
+  
+  return {
+    choices: [{
+      message: {
+        content: content
+      }
+    }]
+  };
+}
+
 async function makeAPIRequest(
   messages: any[], 
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
   const maxRetries = 3;
-  const maxTokens = modelParams.max_tokens || 600;
+  const maxTokens = modelParams.max_tokens || 150;
   
-  // Default model parameters for Together AI
-  const temperature = modelParams.temperature || 0.4;
+  // Optimized parameters for faster responses and rate limit avoidance
+  const temperature = modelParams.temperature || 0.6;
   const top_p = modelParams.top_p || 0.9;
   const presence_penalty = modelParams.presence_penalty || 0.6;
   const frequency_penalty = modelParams.frequency_penalty || 0.3;
@@ -228,31 +277,24 @@ async function makeAPIRequest(
       max_tokens: maxTokens,
       temperature,
       top_p,
-      repetition_penalty: 1 + frequency_penalty, // Together AI uses repetition_penalty instead
+      repetition_penalty: 1 + frequency_penalty,
       stream: false
     });
 
-    // Get clean response from Llama model (no thinking tags expected)
     let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
     
-    // Clean up any potential artifacts or meta-commentary
-    content = content.replace(/^\s*<[^>]+>\s*/gi, ''); // Remove any XML-like tags at start
-    content = content.replace(/\s*<[^>]+>\s*$/gi, ''); // Remove any XML-like tags at end
+    // Clean up any potential artifacts
+    content = content.replace(/^\s*<[^>]+>\s*/gi, '');
+    content = content.replace(/\s*<[^>]+>\s*$/gi, '');
     content = content.trim();
     
-    // Fix text spacing and sentence structure issues
-    content = content.replace(/([a-z])([A-Z])/g, '$1 $2'); // Add spaces between words that run together
-    content = content.replace(/\s+/g, ' '); // Clean up multiple spaces
+    // Fix text spacing
+    content = content.replace(/([a-z])([A-Z])/g, '$1 $2');
+    content = content.replace(/\s+/g, ' ');
     
     // Ensure proper sentence endings
-    content = content.trim();
     if (content && !content.match(/[.!?]$/)) {
-      content += '.'; // Add period if response doesn't end with punctuation
-    }
-    
-    // Ensure response ends with proper punctuation
-    if (content && !content.match(/[.!?]$/)) {
-      content = content + '.';
+      content += '.';
     }
     
     return {
@@ -266,7 +308,21 @@ async function makeAPIRequest(
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    if (retryCount < maxRetries) {
+    // Enhanced error handling for rate limits - try OpenRouter as fallback
+    if (error.status === 429 || error.message?.includes('rate limit')) {
+      console.log(`Rate limit hit, trying OpenRouter fallback (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      try {
+        return await makeOpenRouterRequest(messages, modelParams);
+      } catch (fallbackError) {
+        console.error("OpenRouter fallback also failed:", fallbackError);
+      }
+      
+      if (retryCount < maxRetries) {
+        const backoffDelay = Math.pow(3, retryCount) * 2000 + Math.random() * 1000;
+        await new Promise(resolve => setTimeout(resolve, backoffDelay));
+        return makeAPIRequest(messages, retryCount + 1, modelParams);
+      }
+    } else if (retryCount < maxRetries) {
       console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
       await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
       return makeAPIRequest(messages, retryCount + 1, modelParams);
