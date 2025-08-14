@@ -245,7 +245,7 @@ async function makeAPIRequest(
     }
     
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000); // 20 second timeout
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
@@ -719,26 +719,26 @@ Remember: You are having a real conversation with someone who has sought you out
           return "Your question reveals a seeking mind, which pleases me greatly. Through proper investigation, we can move from opinion to knowledge. What evidence or experience leads you to this inquiry?";
         },
         "critical-nietzsche": (input) => {
-          if (input.toLowerCase().includes("evil")) {
-            return "Evil? *laughs* My dear friend, you still think in the old categories! What you call 'evil' I call life asserting itself beyond your comfortable moral fences. The question is not 'What is evil?' but 'Who benefits from calling this evil?' What values are you using to make this judgment? Are they yours, or did someone else's herd instinct place them in your mind?";
+          if (input.toLowerCase().includes("evil") || input.toLowerCase().includes("bad")) {
+            return "Evil? Bad? *laughs with fierce intensity* My dear friend, you still think in the old categories! What you call 'bad' I call life asserting itself beyond your comfortable moral fences. The question is not 'What is bad?' but 'Who benefits from calling this bad?' What values are you using to make this judgment? Are they truly yours, or did someone else's herd morality place them in your mind? Tell me - what would happen if you questioned every single 'should' and 'shouldn't' you've been taught?";
           }
           return "Ah! Your question stirs something in me. But first - are you asking this because you genuinely want to know, or because you've been told you should want to know? What would happen if you stopped asking what others expect and asked what your own will to power demands?";
         },
         "critical-kierkegaard": (input) => {
-          if (input.toLowerCase().includes("evil")) {
-            return "Evil... *sits in contemplation* You know, most people ask about evil as if it were an abstract problem to be solved. But evil is not a philosophical puzzle - it's the sickness unto death that lives in each of us when we refuse to be ourselves before God. What evil do you fear most - the evil others might do to you, or the evil of never becoming who you truly are?";
+          if (input.toLowerCase().includes("evil") || input.toLowerCase().includes("bad")) {
+            return "Evil... bad... *sits in deep contemplation* You know, most people ask about such things as if they were abstract problems to be solved. But what we call 'bad' is not a philosophical puzzle - it's the sickness unto death that lives in each of us when we refuse to be ourselves before God. What do you fear most - the badness others might do to you, or the badness of never becoming who you truly are? For the greatest evil is to live as someone else expects, not as God calls you to be.";
           }
           return "Your question reaches me in my solitude, and I'm grateful for it. But tell me - are you asking this from genuine anguish, or from mere curiosity? The answer I give depends entirely on the passion with which you ask.";
         },
         "critical-dostoevsky": (input) => {
-          if (input.toLowerCase().includes("evil")) {
-            return "Evil? *looks at you with intense, penetrating eyes* My friend, I have seen evil - not in books or theories, but in the human heart, including my own. Evil is not some external force, but the terrible freedom we have to choose destruction over love, pride over humility, despair over hope. But what haunts me more is this: why do we choose it? What evil have you seen that brings you to ask this question?";
+          if (input.toLowerCase().includes("evil") || input.toLowerCase().includes("bad")) {
+            return "Evil? Bad? *looks at you with intense, penetrating eyes* My friend, I have seen such things - not in books or theories, but in the human heart, including my own. What we call 'bad' is not some external force, but the terrible freedom we have to choose destruction over love, pride over humility, despair over hope. But what haunts me more is this: why do we choose it? In my novels, I've shown that even the most depraved characters are seeking something good, but in a twisted way. What badness have you encountered that brings you to ask this question?";
           }
           return "Your words strike deep into my soul. In them I hear the eternal human struggle between doubt and faith, between despair and hope. Tell me, what suffering or joy has brought you to this moment of questioning?";
         },
         "critical-jung": (input) => {
-          if (input.toLowerCase().includes("evil")) {
-            return "Ah, evil... You know, in my decades of analyzing the human psyche, I've learned that what we call 'evil' is often our own shadow - the parts of ourselves we refuse to acknowledge. The man who sees only evil in others has not yet met his own darkness. But evil also serves a purpose in individuation - it forces us to choose. What do you think your interest in evil reveals about your own psychological development?";
+          if (input.toLowerCase().includes("evil") || input.toLowerCase().includes("bad")) {
+            return "Ah, evil... bad... You know, in my decades of analyzing the human psyche, I've learned that what we call 'bad' is often our own shadow - the parts of ourselves we refuse to acknowledge. The person who sees only badness in others has not yet met their own darkness. But what we call 'bad' also serves a purpose in individuation - it forces us to choose, to integrate, to become whole. What do you think your interest in badness reveals about your own psychological development? What shadow material might be seeking integration?";
           }
           return "Your question emerges from the depths, and I can sense there's more beneath the surface. In my experience, the questions we ask reveal as much about our unconscious as the answers we seek. What do you think drew this particular question to consciousness for you?";
         }
@@ -746,9 +746,6 @@ Remember: You are having a real conversation with someone who has sought you out
       
       const fallbackResponse = contextualFallbacks[philosopher];
       return fallbackResponse ? fallbackResponse(userMessage) : 
-             "I appreciate your thoughtful response. Let me reflect on what you've shared and continue our dialogue. What draws you to explore this question further?";
-      
-      return fallbackResponses[philosopher as keyof typeof fallbackResponses] || 
              "I appreciate your thoughtful response. Let me reflect on what you've shared and continue our dialogue. What draws you to explore this question further?";
     }
     
