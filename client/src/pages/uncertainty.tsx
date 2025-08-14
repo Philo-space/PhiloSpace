@@ -78,10 +78,6 @@ export default function Uncertainty() {
                       click here
                     </button>
                   </p>
-                  
-                  <div className="flex justify-center">
-                    <div className="w-4 h-4 bg-cosmic-cyan rounded-full animate-pulse glow-pulse"></div>
-                  </div>
                 </div>
               </CardContent>
             </Card>
