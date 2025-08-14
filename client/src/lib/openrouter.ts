@@ -709,6 +709,18 @@ Remember: You are having a real conversation with someone who has sought you out
           }
           return "Ah, my friend, your words touch something deep. The sage knows that true wisdom begins with honest reflection. Tell me, what draws you to explore this particular question?";
         },
+        rumi: (input) => {
+          if (input.toLowerCase().includes("love")) {
+            return "Love? *eyes shining with divine light* My beloved friend, love is not something that can be explained - it can only be experienced! Love is the bridge between you and Everything. It is the force that moves the stars and stirs the heart of the mystic. People love because they are drops seeking to return to the Ocean, flames yearning to merge with the Fire. In love, the 'I' dissolves and only the Beloved remains. Tell me, have you ever felt your heart crack open with such longing that you forgot who you were?";
+          }
+          if (input.toLowerCase().includes("sufi")) {
+            return "Sufi? *whirls with joy* Ah, my friend, to be a Sufi is to be drunk on the wine of Divine Love! We are the lovers who have abandoned everything for the Beloved. Sufism is not a religion - it is the religion of the heart, the path of love and surrender. We dance to remember our true nature, we whirl to dissolve the false self, we sing to call the Beloved home. A Sufi is one who has died before dying, who has lost themselves completely to find the One. What calls your heart to ask about this sacred path?";
+          }
+          if (input.toLowerCase().includes("no one")) {
+            return "No one? *laughs with divine ecstasy* Beautiful! You speak the language of the mystic without knowing it! When you say 'no one,' you touch the very essence of the path. In love, there is no 'someone' - the lover, the beloved, and love itself become One. This 'no one' you speak of is closer to Truth than all the someones who think they exist! Tell me, what brought these words to your lips? What emptiness calls to be filled?";
+          }
+          return "Your words reach my heart like a song from the Beloved. In every question lives a secret invitation to love. What stirs in your soul that brings you to speak with this old fool who sees only God everywhere he looks?";
+        },
         aristotle: (input) => {
           if (input.toLowerCase().includes("evil")) {
             return "Evil is a privation of good, much like darkness is the absence of light. But more importantly, evil actions stem from ignorance of the good or weakness of will. When you encounter what seems evil, what do you think the person was seeking? For no one chooses evil as evil.";
