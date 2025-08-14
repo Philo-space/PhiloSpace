@@ -13,6 +13,7 @@ import WhyInquiry from "@/pages/why-inquiry";
 import Uncertainty from "@/pages/uncertainty";
 import PhilosopherSelection from "@/pages/philosopher-selection";
 import PhilosophersSure from "@/pages/philosophers-sure";
+import SureDialogue from "@/pages/sure-dialogue";
 import PhilosophersNone from "@/pages/philosophers-none";
 import NonePhilosophers from "@/pages/none-philosophers";
 import Foundations from "@/pages/foundations";
@@ -52,6 +53,7 @@ function Router() {
       <Route path="/uncertainty" component={Uncertainty} />
       <Route path="/philosophers" component={PhilosopherSelection} />
       <Route path="/philosophers-sure" component={PhilosophersSure} />
+      <Route path="/sure-dialogue/:philosopher" component={SureDialogue} />
       <Route path="/philosophers-none" component={NonePhilosophers} />
       <Route path="/foundations" component={Foundations} />
       <Route path="/foundation-dialogue/:question" component={FoundationDialogue} />
