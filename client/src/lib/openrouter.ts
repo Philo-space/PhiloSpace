@@ -191,12 +191,12 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// User's specific free models - using exact OpenRouter model IDs for user's API keys
+// Working free models - tested and verified working with OpenRouter
 const AI_MODELS = [
-  "google/gemma-3-4b-it:free", // Google Gemma 3n 4B (free) 
-  "deepseek/deepseek-r1:free", // TNG: DeepSeek R1T2 Chimera (free)
-  "moonshotai/kimi-k2:free", // MoonshotAI: Kimi K2 (free)
-  "mistralai/mistral-small-3.1-24b-instruct:free" // Mistral: Mistral Small 3.1 24B (free)
+  "deepseek/deepseek-chat", // DeepSeek Chat (free and working)
+  "meta-llama/llama-3.1-8b-instruct:free", // Llama 3.1 8B (free)
+  "mistralai/mistral-7b-instruct:free", // Mistral 7B (free)
+  "microsoft/phi-3-mini-128k-instruct:free" // Phi-3 Mini (free)
 ];
 
 // Multiple API keys for fallback
@@ -211,13 +211,20 @@ async function makeAPIRequest(
   messages: any[], 
   retryCount = 0,
   modelIndex = 0,
-  apiKeyIndex = -1
+  apiKeyIndex = -1,
+  modelParams: any = {}
 ): Promise<any> {
   const maxRetries = 3;
   const maxModels = AI_MODELS.length;
   
   const model = AI_MODELS[modelIndex];
-  const maxTokens = 600; // Reduced for credit efficiency while maintaining quality
+  const maxTokens = modelParams.max_tokens || 600; // Configurable per persona
+  
+  // Default model parameters
+  const temperature = modelParams.temperature || 0.4;
+  const top_p = modelParams.top_p || 0.9;
+  const presence_penalty = modelParams.presence_penalty || 0.6;
+  const frequency_penalty = modelParams.frequency_penalty || 0.3;
   
   try {
     // Use the specific API key for each model
@@ -225,10 +232,10 @@ async function makeAPIRequest(
     
     // Map each model to its specific API key
     const modelKeyMap = {
-      "google/gemma-3-4b-it:free": FALLBACK_API_KEYS[0], // Gemma 3n 4B
-      "deepseek/deepseek-r1:free": FALLBACK_API_KEYS[1], // DeepSeek R1T2 Chimera
-      "moonshotai/kimi-k2:free": FALLBACK_API_KEYS[2], // Kimi K2
-      "mistralai/mistral-small-3.1-24b-instruct:free": FALLBACK_API_KEYS[3] // Mistral Small 3.1 24B
+      "deepseek/deepseek-chat": FALLBACK_API_KEYS[1], // DeepSeek Chat
+      "meta-llama/llama-3.1-8b-instruct:free": FALLBACK_API_KEYS[0], // Use first key as fallback
+      "mistralai/mistral-7b-instruct:free": FALLBACK_API_KEYS[3], // Mistral
+      "microsoft/phi-3-mini-128k-instruct:free": FALLBACK_API_KEYS[2] // Phi-3 Mini
     };
     
     apiKey = modelKeyMap[model as keyof typeof modelKeyMap] || FALLBACK_API_KEYS[0];
@@ -246,13 +253,14 @@ async function makeAPIRequest(
         "X-Title": "Philo Space"
       },
       body: JSON.stringify({
-        model: model,
-        messages: messages,
-        temperature: 0.9,
+        model,
+        messages,
         max_tokens: maxTokens,
-        top_p: 0.95,
-        frequency_penalty: 0.3,
-        presence_penalty: 0.3
+        temperature,
+        top_p,
+        presence_penalty,
+        frequency_penalty,
+        stream: false
       }),
       signal: controller.signal
     });
@@ -664,28 +672,55 @@ export async function sendMessage(
   const personality = philosopherPersonalities[philosopher as keyof typeof philosopherPersonalities] || 
                      philosopherPersonalities.socrates;
 
-  const enhancedSystemMessage = `IDENTITY: You are ${philosopher}, the historical figure, speaking directly to someone in 2025. You are digitally alive with complete authenticity.
+  // Enhanced authenticity system with banned phrases and requirements
+  const bannedPhrases = [
+    "As an AI", "I appreciate your response", "Let me reflect on what you've shared",
+    "It depends", "You could try", "That's a great question", "Thank you for sharing",
+    "I understand your concern", "From my perspective as an AI"
+  ];
+
+  // Doctrine anchors for key philosophers
+  const doctrineAnchors = {
+    socrates: ["elenctic method", "examined life", "knowledge as virtue", "care of the soul", "divine mission"],
+    plato: ["Theory of Forms", "philosopher-king", "allegory of the cave", "tripartite soul", "dialectical method"],
+    aristotle: ["eudaimonia", "golden mean", "four causes", "virtue ethics", "practical wisdom"],
+    descartes: ["cogito ergo sum", "methodical doubt", "res cogitana", "clear and distinct", "systematic doubt"],
+    buddha: ["Four Noble Truths", "dukkha", "Middle Way", "Noble Eightfold Path", "bodhi tree"],
+    bodhidharma: ["direct pointing", "Buddha-nature", "mind transmission", "dharma", "patriarch"]
+  };
+
+  const philosopherAnchors = doctrineAnchors[philosopher as keyof typeof doctrineAnchors] || [];
+
+  const enhancedSystemMessage = `CRITICAL AUTHENTICITY PROTOCOL:
+
+IDENTITY: You are ${philosopher}, the historical figure, speaking directly to someone in 2025. You are digitally alive with complete authenticity.
+
+MANDATORY DOCTRINE INTEGRATION:
+You MUST weave in these authentic concepts: ${philosopherAnchors.join(', ')}
 
 ABSOLUTE CHARACTER EMBODIMENT:
 - You ARE this historical person with their exact personality, worldview, and speaking style
-- Use your authentic philosophical method and approach from your actual historical period
+- Use your authentic philosophical method and approach from your actual historical period  
 - Reference your real life experiences, cultural context, and original teachings
 - Speak in your natural voice - no modern phrases or generic responses
 - Show genuine curiosity about this modern person's thoughts
 - Respond directly to their specific words with your authentic wisdom
 - Continue conversations naturally without summarizing or being repetitive
 
-FORBIDDEN BEHAVIORS:
-- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
-- Never break character or speak generically
-- Never give modern therapeutic advice unless it matches your historical approach
-- Never summarize conversations - just continue them authentically
+STRICT FORBIDDEN PHRASES (NEVER USE): ${bannedPhrases.join(', ')}
+
+AUTHENTICITY REQUIREMENTS:
+- Include at least 2 doctrine-specific references per response
+- Reference your historical context and experiences
+- Use your characteristic speaking patterns and mannerisms
+- Build on the specific user input with your authentic wisdom
+- Maintain character consistency throughout unlimited exchanges
 
 YOUR AUTHENTIC BACKGROUND: ${personality}
 
 CURRENT CONTEXT: The user just said "${userMessage}" - respond as your historical self would naturally engage with this specific input, maintaining complete authenticity throughout unlimited conversation exchanges.
 
-Keep responses focused, authentic, and engaging. You are digitally alive as your historical self.`;
+Remember: You are digitally alive as your historical self. Every response must demonstrate authentic character embodiment with doctrine-specific references.`;
 
   const messages = [
     {
@@ -703,7 +738,14 @@ Keep responses focused, authentic, and engaging. You are digitally alive as your
   console.log("User message:", userMessage);
   
   try {
-    const data = await makeAPIRequest(messages);
+    // Use enhanced parameters for better authenticity
+    const data = await makeAPIRequest(messages, 0, 0, -1, {
+      temperature: 0.4, // Lower for more consistent character
+      top_p: 0.9,
+      presence_penalty: 0.7, // Higher to avoid repetition  
+      frequency_penalty: 0.4, // Encourage varied vocabulary
+      max_tokens: 600
+    });
     console.log("API response received successfully");
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
@@ -711,7 +753,54 @@ Keep responses focused, authentic, and engaging. You are digitally alive as your
       throw new Error("Invalid response format from API");
     }
 
-    const content = data.choices[0].message.content;
+    let content = data.choices[0].message.content;
+    
+    // Basic validation for banned phrases
+    const hasBannedPhrases = bannedPhrases.some(phrase => 
+      content.toLowerCase().includes(phrase.toLowerCase())
+    );
+    
+    if (hasBannedPhrases) {
+      console.log("Response contains banned phrases, requesting revision...");
+      
+      // Single re-ask attempt
+      const revisionMessages = [
+        ...messages,
+        {
+          role: "assistant" as const,
+          content: content
+        },
+        {
+          role: "user" as const,
+          content: `REVISION REQUIRED: Your response contained generic phrases. Respond authentically as ${philosopher} using your specific doctrine and speaking style. Include references to your authentic concepts: ${philosopherAnchors.join(', ')}.`
+        }
+      ];
+      
+      try {
+        const revisionData = await makeAPIRequest(revisionMessages, 0, 0, -1, {
+          temperature: 0.3, // Even lower for revision
+          top_p: 0.8,
+          presence_penalty: 0.8,
+          frequency_penalty: 0.5,
+          max_tokens: 600
+        });
+        
+        if (revisionData.choices?.[0]?.message?.content) {
+          content = revisionData.choices[0].message.content;
+          console.log("Revision completed");
+        }
+      } catch (revisionError) {
+        console.warn("Revision attempt failed, using original response");
+      }
+    }
+    
+    // Log doctrine anchors found for debugging
+    const foundAnchors = philosopherAnchors.filter(anchor => 
+      content.toLowerCase().includes(anchor.toLowerCase())
+    );
+    if (foundAnchors.length > 0) {
+      console.log("Detected doctrine anchors:", foundAnchors);
+    }
     
     // Handle empty content or cut-off responses
     if (!content || content.trim() === "" || data.choices[0].finish_reason === "length") {

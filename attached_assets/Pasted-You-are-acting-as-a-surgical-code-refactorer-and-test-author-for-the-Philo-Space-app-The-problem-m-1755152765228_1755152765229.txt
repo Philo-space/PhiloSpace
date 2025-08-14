@@ -1,0 +1,162 @@
+You are acting as a surgical code refactorer and test author for the Philo Space app. The problem: model replies are generic, shallow, or off‑persona. Your task is to implement a measurable, end‑to‑end fix that makes responses specific, source‑aware, and in‑persona across all 24 philosopher personas.
+
+Do not rely on vague prompt tweaks only. Deliver code, configs, evals, and tests. Only report “resolved” after all success criteria pass locally.
+
+Context you must discover in the repo:
+
+Where persona prompts live (e.g., /prompts or /personae).
+
+The server route(s) that call the LLM (e.g., /api/chat or server/routes/chat.ts).
+
+Any prompt assembly/middleware layers (sanitizers, truncation, system messages).
+
+Caching, rate limits, and streaming logic that could truncate outputs.
+
+Model router (OpenRouter/DeepSeek TNG) and fallback behavior.
+
+Conversation memory/state implementation.
+
+Non‑negotiable success criteria (all must pass):
+
+Persona fidelity: For a 10‑prompt eval set per persona, cosine similarity between output style and that persona’s style guide >= 0.75, and at least 2 persona‑specific references (doctrine/terms) per answer.
+
+Specificity: Answers must include at least one concrete citation anchor (term, doctrine, text, or example) and avoid banned genericities like “As an AI,” “It depends,” “You could try…,” without elaboration.
+
+Instruction adherence: System constraints (tone, length, verboten phrases) are respected across 50 mixed prompts (short/long, adversarial, vague).
+
+Determinism band: With temperature <= 0.5, three runs per prompt keep key doctrinal points consistent (Jaccard overlap of keyphrases >= 0.6).
+
+No regression: Existing routes, UI, and streaming behavior remain functional; all app tests pass.
+
+Deliverables you must implement:
+A) Prompt architecture
+
+Create /prompts/schema.ts defining:
+
+systemMsg core
+
+personaMsg (per philosopher): voice, doctrine anchors, canonical sources/terms, conversational constraints, formatting rules
+
+userMsg
+
+guardrails: banned phrases, minimum depth checklist
+
+Add a composer that builds the final prompt stack as:
+[system core] → [persona capsule] → [conversation memory summary ≤ N tokens] → [user input] → [reflection rubric].
+
+Add a “Depth Rubric” appendix the model must follow:
+
+Define 3 tiers (Surface/Practitioner/Scholar) with concrete requirements: number of doctrine anchors, named works, counter‑position, and example.
+
+Default tier is Practitioner; allow tier override via query param depth=tier.
+
+B) Anti‑generic middleware
+
+Implement output validator middleware (server/middleware/validateAnswer.ts):
+
+Reject and auto‑re‑ask if banned phrases appear or doctrine anchors < threshold.
+
+Enforce presence of at least one named source/term per reply.
+
+If rejection, prepend a terse “revise per rubric” instruction and re‑issue once.
+
+Add persona‑specific keyphrase dictionaries (per philosopher) to validate anchors.
+
+C) Memory and truncation fixes
+
+Replace raw message history with rolling semantic summary:
+
+Summarize prior turns using persona‑aware summarizer prompt.
+
+Cap summary tokens (e.g., 800) and keep last 2 raw user turns.
+
+Ensure no accidental trimming of system/persona segments.
+
+Make temperature, top_p, presence_penalty configurable per persona via /config/personae.json.
+
+D) Model routing and stability
+
+Hard‑lock to DeepSeek TNG R1T2 free route with :free suffix, disable fallbacks in production unless env ALLOW_FALLBACK=true.
+
+Add per‑persona overrides (some might benefit from slightly higher temperature).
+
+Log actual provider/model used in each request for audit.
+
+E) Evals and regression tests
+
+Create /evals:
+
+/evals/persona/<name>.json: 10 prompts each with expected doctrine anchors and style features.
+
+/evals/run.ts: executes all personas, runs three trials each, computes:
+
+Persona style score (embedding similarity against persona style prompts)
+
+Anchor count
+
+Banned phrase check
+
+Keyphrase overlap across trials
+
+Output CSV to /evals/results with pass/fail per criterion.
+
+Add Vitest tests:
+
+unit: prompt composer builds correct stack
+
+unit: validator catches generic outputs and re‑asks
+
+integration: one persona end‑to‑end conversation respects rubric
+
+regression: snapshot of 5 golden prompts per persona (allow minor diff but enforce anchors)
+
+F) Dev UX
+
+Add a hidden debug flag ?debug=1 to include a “Why this answer” meta footer with the anchors detected and rubric tier applied (dev only).
+
+Add /admin/evals page to trigger evals and view CSV summaries.
+
+G) Documentation
+
+/docs/prompt-architecture.md explaining:
+
+Stack, rubric, validator logic, tuning knobs
+
+How to add a new persona safely
+
+/docs/ops.md explaining:
+
+How to lock model/fallback
+
+How to run evals locally: pnpm evals and thresholds
+
+Implementation constraints:
+
+Do not remove or rewrite existing working routes—add adapters and compose.
+
+Keep persona source files intact; wrap with the new schema and composer.
+
+If any criterion can’t be met, print precisely which, with measured metrics, and propose concrete next steps; do not claim success.
+
+Acceptance process:
+
+Implement A–G.
+
+Run pnpm test and pnpm evals.
+
+Paste the aggregated CSV metrics in the Replit console.
+
+Only print “GENERICITY FIXED” if all five success criteria meet thresholds across all personas; otherwise print a failure summary and keep the branch for review.
+
+Begin by locating the LLM call site and showing a diff plan: files to create/modify, exact function signatures, and risk notes. Then proceed stepwise, running tests between steps.
+———
+
+Tips if it still “claims” success without real fixes:
+
+Lower the default temperature to 0.4 and raise presence_penalty slightly (0.6–0.8) for more anchored variation.
+
+Make validator rejection messages ultra‑terse and strictly rubric‑based to avoid runaway verbosity.
+
+Ensure the system/persona messages are marked as system in the SDK so they’re never trimmed.
+
+If DeepSeek occasionally glosses over anchors, add a “Chain‑of‑Thought style rubric” but request “concise reasoning, bullet key anchors, then answer.”
