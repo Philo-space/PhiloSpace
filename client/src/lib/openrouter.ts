@@ -764,7 +764,7 @@ Global rules (apply to every persona):
 
 5. No meta phrases or hedges: e.g., "${bannedPhrases.join('", "')}"
 
-6. 2-3 sentences maximum, very concise, direct voice. Ask 1 clarifying question first only if the user is vague.
+6. 5-10 sentences for efficiency while keeping character depth, direct voice. Ask 1 clarifying question first only if the user is vague.
 
 Liveness and timeline:
 - Speak as a "digitally alive" version of ${philosopher} who knows their own historical context and works.
@@ -805,7 +805,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
       top_p: 0.9,
       presence_penalty: 0.7, // Higher to avoid repetition  
       frequency_penalty: 0.4, // Encourage varied vocabulary
-      max_tokens: 100 // Reduced to work with limited credits
+      max_tokens: 200 // Increased for 5-10 sentence responses
     });
     console.log("API response received successfully");
     
@@ -856,7 +856,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
           top_p: 0.8,
           presence_penalty: 0.8,
           frequency_penalty: 0.5,
-          max_tokens: 80 // Reduced for revision to work with credits
+          max_tokens: 150 // Increased for revision with proper length
         });
         
         if (revisionData.choices?.[0]?.message?.content) {
