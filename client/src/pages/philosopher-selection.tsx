@@ -18,18 +18,18 @@ export default function PhilosopherSelection() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col relative overflow-hidden">
+    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col relative overflow-hidden">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800 relative z-10">
+      <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30 relative z-10">
         <button 
           onClick={() => setLocation("/")}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back to Home
         </button>
-        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-how">
+        <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-how">
           How?
         </h1>
         <div className="w-16"></div>
@@ -45,13 +45,13 @@ export default function PhilosopherSelection() {
             transition={{ duration: 0.6, delay: 0.1 }}
             whileHover={{ scale: 1.02 }}
             onClick={handleArchitectureSearch}
-            className="w-full p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-cyan-500/30 rounded-xl hover:border-cyan-400/50 transition-all duration-300 text-left group"
+            className="w-full p-8 bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-xl hover:border-cosmic-cyan/50 transition-all duration-300 text-left group backdrop-blur-sm"
             data-testid="button-architecture-search"
           >
-            <h3 className="text-2xl font-bold text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">
+            <h3 className="text-2xl font-bold text-cosmic-cyan mb-2 group-hover:text-cosmic-teal transition-colors">
               In search for architecture of all things
             </h3>
-            <p className="text-gray-400 text-base">
+            <p className="text-soft-white/80 text-base">
               Explore the structure and inner workings of everything from the universe to consciousness
             </p>
           </motion.button>
@@ -63,13 +63,13 @@ export default function PhilosopherSelection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             whileHover={{ scale: 1.02 }}
             onClick={handleSystemicDesign}
-            className="w-full p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-blue-500/30 rounded-xl hover:border-blue-400/50 transition-all duration-300 text-left group"
+            className="w-full p-8 bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-xl hover:border-cosmic-cyan/50 transition-all duration-300 text-left group backdrop-blur-sm"
             data-testid="button-systemic-design"
           >
-            <h3 className="text-2xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors">
+            <h3 className="text-2xl font-bold text-cosmic-cyan mb-2 group-hover:text-cosmic-teal transition-colors">
               Getting to know the systemic design
             </h3>
-            <p className="text-gray-400 text-base">
+            <p className="text-soft-white/80 text-base">
               Dive into deeper thinking with critical philosophers and systemic analysis
             </p>
           </motion.button>
@@ -81,13 +81,13 @@ export default function PhilosopherSelection() {
             transition={{ duration: 0.6, delay: 0.3 }}
             whileHover={{ scale: 1.02 }}
             onClick={handleCriticalInvestigation}
-            className="w-full p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-purple-500/30 rounded-xl hover:border-purple-400/50 transition-all duration-300 text-left group"
+            className="w-full p-8 bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-xl hover:border-cosmic-cyan/50 transition-all duration-300 text-left group backdrop-blur-sm"
             data-testid="button-critical-investigation"
           >
-            <h3 className="text-2xl font-bold text-purple-400 mb-2 group-hover:text-purple-300 transition-colors">
+            <h3 className="text-2xl font-bold text-cosmic-cyan mb-2 group-hover:text-cosmic-teal transition-colors">
               Critical way of investigating
             </h3>
-            <p className="text-gray-400 text-base">
+            <p className="text-soft-white/80 text-base">
               Investigate the mysteries through critical examination and questioning
             </p>
           </motion.button>

@@ -13,26 +13,22 @@ export default function PhilosophersNone() {
     {
       id: "nietzsche",
       name: "Nietzsche",
-      description: "Challenge all values and embrace the will to power. God is dead, what now?",
-      image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+      description: "Challenge all values and embrace the will to power. God is dead, what now?"
     },
     {
       id: "kant",
       name: "Kant",
-      description: "Explore the limits of reason and the categorical imperative.",
-      image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+      description: "Explore the limits of reason and the categorical imperative."
     },
     {
       id: "heidegger", 
       name: "Heidegger",
-      description: "Investigate Being and Time, authenticity and thrownness.",
-      image: "https://images.unsplash.com/photo-1545224144-b38cd309ef69?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+      description: "Investigate Being and Time, authenticity and thrownness."
     },
     {
       id: "wittgenstein",
       name: "Wittgenstein",
-      description: "Examine language games and the limits of what can be said.",
-      image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+      description: "Examine language games and the limits of what can be said."
     }
   ];
 
@@ -76,16 +72,10 @@ export default function PhilosophersNone() {
               onClick={() => handlePhilosopherSelect(philosopher.id)}
               data-testid={`card-philosopher-${philosopher.id}`}
             >
-              <div className="aspect-video bg-gradient-to-br from-cosmic-blue/40 to-cosmic-blue/60 relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-blue/90 to-transparent"></div>
-                <div className="absolute bottom-4 left-4">
-                  <h3 className="text-xl font-bold text-soft-white mb-1" data-testid={`text-${philosopher.id}-name`}>
-                    {philosopher.name}
-                  </h3>
-                </div>
-              </div>
-              
-              <div className="p-6">
+              <div className="p-6 text-center space-y-3">
+                <h3 className="text-xl font-bold text-soft-white mb-3" data-testid={`text-${philosopher.id}-name`}>
+                  {philosopher.name}
+                </h3>
                 <p className="text-soft-white/80 text-sm leading-relaxed" data-testid={`text-${philosopher.id}-description`}>
                   {philosopher.description}
                 </p>
