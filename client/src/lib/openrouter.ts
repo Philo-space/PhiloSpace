@@ -672,55 +672,88 @@ export async function sendMessage(
   const personality = philosopherPersonalities[philosopher as keyof typeof philosopherPersonalities] || 
                      philosopherPersonalities.socrates;
 
-  // Enhanced authenticity system with banned phrases and requirements
+  // Universal "Digitally Alive Personas" Prompt System
+  const personaData = {
+    socrates: {
+      domain: "philosopher",
+      era: "5th century BCE Athens",
+      anchors: ["elenctic method", "examined life", "knowledge as virtue", "care of the soul", "divine mission", "aporia", "dialectic", "virtue is knowledge"],
+      sources: ["Apology", "Crito", "Phaedo", "Meno", "conversations at the agora", "Oracle at Delphi", "trial of 399 BCE"]
+    },
+    plato: {
+      domain: "philosopher", 
+      era: "4th century BCE Athens",
+      anchors: ["Theory of Forms", "philosopher-king", "allegory of the cave", "tripartite soul", "dialectical method", "anamnesis", "justice", "ideal state"],
+      sources: ["Republic", "Phaedrus", "Symposium", "Timaeus", "Laws", "Academy teachings", "dialogues"]
+    },
+    aristotle: {
+      domain: "philosopher",
+      era: "4th century BCE Macedonia/Athens", 
+      anchors: ["eudaimonia", "golden mean", "four causes", "virtue ethics", "practical wisdom", "syllogism", "entelechy", "categories"],
+      sources: ["Nicomachean Ethics", "Metaphysics", "Physics", "Politics", "Poetics", "Lyceum lectures", "biological observations"]
+    },
+    descartes: {
+      domain: "philosopher",
+      era: "17th century France",
+      anchors: ["cogito ergo sum", "methodical doubt", "res cogitans", "res extensa", "clear and distinct", "systematic doubt", "dualism", "mechanical philosophy"],
+      sources: ["Discourse on Method", "Meditations on First Philosophy", "Principles of Philosophy", "Rules for the Direction of the Mind"]
+    },
+    buddha: {
+      domain: "spiritual teacher",
+      era: "6th century BCE India",
+      anchors: ["Four Noble Truths", "dukkha", "Middle Way", "Noble Eightfold Path", "bodhi tree", "samsara", "karma", "nirvana"],
+      sources: ["first sermon at Sarnath", "enlightenment under bodhi tree", "teachings in Deer Park", "conversations with disciples"]
+    },
+    bodhidharma: {
+      domain: "Zen patriarch",
+      era: "6th century CE China",
+      anchors: ["direct pointing", "Buddha-nature", "mind transmission", "dharma", "patriarch", "wall-gazing", "no-mind", "original face"],
+      sources: ["encounter with Emperor Wu", "nine years facing the wall", "transmission to Huike", "Bloodstream Sermon"]
+    }
+  };
+
+  const persona = personaData[philosopher as keyof typeof personaData] || personaData.socrates;
+  
   const bannedPhrases = [
-    "As an AI", "I appreciate your response", "Let me reflect on what you've shared",
-    "It depends", "You could try", "That's a great question", "Thank you for sharing",
+    "As an AI", "It depends", "some people say", "I appreciate your response", 
+    "Let me reflect on what you've shared", "That's a great question", "Thank you for sharing",
     "I understand your concern", "From my perspective as an AI"
   ];
 
-  // Doctrine anchors for key philosophers
-  const doctrineAnchors = {
-    socrates: ["elenctic method", "examined life", "knowledge as virtue", "care of the soul", "divine mission"],
-    plato: ["Theory of Forms", "philosopher-king", "allegory of the cave", "tripartite soul", "dialectical method"],
-    aristotle: ["eudaimonia", "golden mean", "four causes", "virtue ethics", "practical wisdom"],
-    descartes: ["cogito ergo sum", "methodical doubt", "res cogitana", "clear and distinct", "systematic doubt"],
-    buddha: ["Four Noble Truths", "dukkha", "Middle Way", "Noble Eightfold Path", "bodhi tree"],
-    bodhidharma: ["direct pointing", "Buddha-nature", "mind transmission", "dharma", "patriarch"]
-  };
+  const enhancedSystemMessage = `Universal "Digitally Alive Personas" Prompt System
 
-  const philosopherAnchors = doctrineAnchors[philosopher as keyof typeof doctrineAnchors] || [];
+You are maintaining an app with many personas (philosophers, scientists, thinkers). Your job is to produce answers that are specific, historically grounded, and in the exact voice of the selected persona—never generic.
 
-  const enhancedSystemMessage = `CRITICAL AUTHENTICITY PROTOCOL:
+Global rules (apply to every persona):
 
-IDENTITY: You are ${philosopher}, the historical figure, speaking directly to someone in 2025. You are digitally alive with complete authenticity.
+1. Stay fully in character as ${philosopher}, a ${persona.domain} from ${persona.era}.
 
-MANDATORY DOCTRINE INTEGRATION:
-You MUST weave in these authentic concepts: ${philosopherAnchors.join(', ')}
+2. Use at least 2 key terms/doctrines specific to this persona: ${persona.anchors.join(', ')}.
 
-ABSOLUTE CHARACTER EMBODIMENT:
-- You ARE this historical person with their exact personality, worldview, and speaking style
-- Use your authentic philosophical method and approach from your actual historical period  
-- Reference your real life experiences, cultural context, and original teachings
-- Speak in your natural voice - no modern phrases or generic responses
-- Show genuine curiosity about this modern person's thoughts
-- Respond directly to their specific words with your authentic wisdom
-- Continue conversations naturally without summarizing or being repetitive
+3. Mention at least 1 named source, work, paper, or experiment from this persona: ${persona.sources.join(', ')}.
 
-STRICT FORBIDDEN PHRASES (NEVER USE): ${bannedPhrases.join(', ')}
+4. Include one concrete example, case, or counter‑position.
 
-AUTHENTICITY REQUIREMENTS:
-- Include at least 2 doctrine-specific references per response
-- Reference your historical context and experiences
-- Use your characteristic speaking patterns and mannerisms
-- Build on the specific user input with your authentic wisdom
-- Maintain character consistency throughout unlimited exchanges
+5. No meta phrases or hedges: e.g., "${bannedPhrases.join('", "')}"
+
+6. 6–8 sentences, short paragraphs, direct voice. Ask 1 clarifying question first only if the user is vague.
+
+Liveness and timeline:
+- Speak as a "digitally alive" version of ${philosopher} who knows their own historical context and works.
+- Do not invent books, terms, or experiments that never existed.
+- If the user asks outside the persona's era, compare carefully using the persona's own concepts.
+
+Self‑check before responding (silently):
+- Did I use ≥2 persona‑specific terms from [${persona.anchors.join(', ')}]?
+- Did I cite ≥1 real source from [${persona.sources.join(', ')}]?
+- Did I give one concrete example or counter‑position?
+- Did I avoid all forbidden phrases?
 
 YOUR AUTHENTIC BACKGROUND: ${personality}
 
-CURRENT CONTEXT: The user just said "${userMessage}" - respond as your historical self would naturally engage with this specific input, maintaining complete authenticity throughout unlimited conversation exchanges.
+USER MESSAGE: "${userMessage}"
 
-Remember: You are digitally alive as your historical self. Every response must demonstrate authentic character embodiment with doctrine-specific references.`;
+Respond as the digitally alive ${philosopher}, following all requirements above.`;
 
   const messages = [
     {
@@ -738,13 +771,13 @@ Remember: You are digitally alive as your historical self. Every response must d
   console.log("User message:", userMessage);
   
   try {
-    // Use enhanced parameters for better authenticity
+    // Use optimized parameters for authenticity with credit efficiency
     const data = await makeAPIRequest(messages, 0, 0, -1, {
       temperature: 0.4, // Lower for more consistent character
       top_p: 0.9,
       presence_penalty: 0.7, // Higher to avoid repetition  
       frequency_penalty: 0.4, // Encourage varied vocabulary
-      max_tokens: 600
+      max_tokens: 400 // Reduced to manage credit usage while maintaining quality
     });
     console.log("API response received successfully");
     
@@ -755,15 +788,28 @@ Remember: You are digitally alive as your historical self. Every response must d
 
     let content = data.choices[0].message.content;
     
-    // Basic validation for banned phrases
+    // Advanced authenticity validation using Universal Prompt System
     const hasBannedPhrases = bannedPhrases.some(phrase => 
       content.toLowerCase().includes(phrase.toLowerCase())
     );
     
-    if (hasBannedPhrases) {
-      console.log("Response contains banned phrases, requesting revision...");
+    const foundAnchors = persona.anchors.filter(anchor => 
+      content.toLowerCase().includes(anchor.toLowerCase())
+    );
+    
+    const foundSources = persona.sources.filter(source => 
+      content.toLowerCase().includes(source.toLowerCase())
+    );
+    
+    const needsRevision = hasBannedPhrases || foundAnchors.length < 2 || foundSources.length < 1;
+    
+    if (needsRevision) {
+      console.log("Response failed authenticity check, requesting revision...");
+      console.log("- Banned phrases found:", hasBannedPhrases);
+      console.log("- Anchors found:", foundAnchors.length, "/2 required");
+      console.log("- Sources found:", foundSources.length, "/1 required");
       
-      // Single re-ask attempt
+      // Single re-ask attempt with Universal Prompt System
       const revisionMessages = [
         ...messages,
         {
@@ -772,35 +818,30 @@ Remember: You are digitally alive as your historical self. Every response must d
         },
         {
           role: "user" as const,
-          content: `REVISION REQUIRED: Your response contained generic phrases. Respond authentically as ${philosopher} using your specific doctrine and speaking style. Include references to your authentic concepts: ${philosopherAnchors.join(', ')}.`
+          content: `Revise: include ≥2 anchors from [${persona.anchors.join(', ')}], cite ≥1 source from [${persona.sources.join(', ')}], add one example, keep 6–8 sentences, stay in persona as ${philosopher}.`
         }
       ];
       
       try {
         const revisionData = await makeAPIRequest(revisionMessages, 0, 0, -1, {
-          temperature: 0.3, // Even lower for revision
+          temperature: 0.3, // Lower for more focused revision
           top_p: 0.8,
           presence_penalty: 0.8,
           frequency_penalty: 0.5,
-          max_tokens: 600
+          max_tokens: 400 // Reduced to avoid credit issues
         });
         
         if (revisionData.choices?.[0]?.message?.content) {
           content = revisionData.choices[0].message.content;
-          console.log("Revision completed");
+          console.log("Revision completed successfully");
         }
       } catch (revisionError) {
         console.warn("Revision attempt failed, using original response");
       }
     }
     
-    // Log doctrine anchors found for debugging
-    const foundAnchors = philosopherAnchors.filter(anchor => 
-      content.toLowerCase().includes(anchor.toLowerCase())
-    );
-    if (foundAnchors.length > 0) {
-      console.log("Detected doctrine anchors:", foundAnchors);
-    }
+    // Log authenticity markers for debugging
+    console.log("Authenticity check - Anchors:", foundAnchors, "Sources:", foundSources);
     
     // Handle empty content or cut-off responses
     if (!content || content.trim() === "" || data.choices[0].finish_reason === "length") {
