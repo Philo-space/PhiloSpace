@@ -73,13 +73,36 @@
     background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
   }
   
-  /* Force text visibility in textareas */
+  /* Force text visibility and cosmic background in textareas */
   textarea {
     color: white !important;
+    background-color: hsla(210, 100%, 7%, 0.3) !important;
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(210, 100%, 7%, 0.3) 100%) !important;
   }
   
   textarea::placeholder {
     color: rgba(156, 163, 175, 1) !important;
+  }
+  
+  /* Override any specific textarea background classes */
+  .bg-cosmic-blue\/20,
+  .bg-cosmic-blue\/30,
+  textarea[class*="bg-cosmic"],
+  textarea[class*="bg-white"],
+  textarea[class*="bg-gray"] {
+    background-color: hsla(210, 100%, 7%, 0.3) !important;
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(210, 100%, 7%, 0.3) 100%) !important;
+  }
+  
+  /* Universal textarea override to eliminate any white background */
+  textarea,
+  textarea:focus,
+  textarea:active,
+  textarea:hover {
+    background-color: hsla(210, 100%, 7%, 0.3) !important;
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(210, 100%, 7%, 0.3) 100%) !important;
+    color: white !important;
+    border-color: hsla(180, 100%, 50%, 0.5) !important;
   }
   
   .philosopher-card {
