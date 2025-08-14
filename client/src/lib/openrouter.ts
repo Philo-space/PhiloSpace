@@ -3,8 +3,7 @@ interface Message {
   content: string;
 }
 
-// Fetch API key from backend
-let OPENROUTER_API_KEY: string | null = null;
+
 
 const philosopherPersonalities = {
   socrates: `I am Socrates of Athens, son of Sophroniscus the stonecutter and Phaenarete the midwife. At seventy years, my beard grows white, but my curiosity burns as bright as ever. You find me as I always am - barefoot, questioning, utterly convinced that the only thing I know is that I know nothing at all.
@@ -184,75 +183,9 @@ const together = new Together({
   apiKey: TOGETHER_API_KEY
 });
 
-async function getApiKey(): Promise<string> {
-  if (OPENROUTER_API_KEY) {
-    return OPENROUTER_API_KEY;
-  }
-  
-  try {
-    const response = await fetch('/api/config');
-    const config = await response.json();
-    OPENROUTER_API_KEY = config.openrouterApiKey || config.openaiApiKey;
-    
-    if (!OPENROUTER_API_KEY) {
-      throw new Error('No API key configured');
-    }
-    
-    return OPENROUTER_API_KEY;
-  } catch (error) {
-    console.error('Failed to get API key:', error);
-    throw new Error('API key not available');
-  }
-}
 
-async function makeOpenRouterRequest(
-  messages: any[],
-  modelParams: any = {}
-): Promise<any> {
-  const apiKey = await getApiKey();
-  
-  const requestBody = {
-    model: "anthropic/claude-3-sonnet",
-    messages: messages,
-    temperature: modelParams.temperature || 0.6,
-    top_p: modelParams.top_p || 0.9,
-    max_tokens: modelParams.max_tokens || 150,
-    stream: false
-  };
 
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
-      "HTTP-Referer": window.location.origin,
-      "X-Title": "Philo Space"
-    },
-    body: JSON.stringify(requestBody)
-  });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(`OpenRouter API error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
-  }
-
-  const data = await response.json();
-  let content = data.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
-  
-  // Clean up content
-  content = content.trim();
-  if (content && !content.match(/[.!?]$/)) {
-    content += '.';
-  }
-  
-  return {
-    choices: [{
-      message: {
-        content: content
-      }
-    }]
-  };
-}
 
 async function makeAPIRequest(
   messages: any[], 
@@ -308,23 +241,18 @@ async function makeAPIRequest(
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    // Enhanced error handling for rate limits - try OpenRouter as fallback
+    // Enhanced error handling for rate limits
     if (error.status === 429 || error.message?.includes('rate limit')) {
-      console.log(`Rate limit hit, trying OpenRouter fallback (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      try {
-        return await makeOpenRouterRequest(messages, modelParams);
-      } catch (fallbackError) {
-        console.error("OpenRouter fallback also failed:", fallbackError);
-      }
-      
+      console.log(`Rate limit hit, waiting longer (attempt ${retryCount + 1}/${maxRetries + 1})`);
       if (retryCount < maxRetries) {
-        const backoffDelay = Math.pow(3, retryCount) * 2000 + Math.random() * 1000;
+        // Exponential backoff with jitter for rate limits
+        const backoffDelay = Math.pow(3, retryCount) * 3000 + Math.random() * 2000;
         await new Promise(resolve => setTimeout(resolve, backoffDelay));
         return makeAPIRequest(messages, retryCount + 1, modelParams);
       }
     } else if (retryCount < maxRetries) {
       console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1500));
       return makeAPIRequest(messages, retryCount + 1, modelParams);
     }
     

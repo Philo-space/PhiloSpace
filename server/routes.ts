@@ -9,12 +9,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
 
-  // API key endpoint for frontend
+  // API key endpoint for frontend (no longer needed since using Together AI directly)
   app.get("/api/config", (req, res) => {
-    res.json({ 
-      openaiApiKey: process.env.OPENAI_API_KEY,
-      openrouterApiKey: process.env.OPENROUTER_API_KEY
-    });
+    res.json({ status: "together-ai-only" });
   });
 
   // Dialogue session endpoints
