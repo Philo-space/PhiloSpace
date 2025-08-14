@@ -240,6 +240,10 @@ async function makeAPIRequest(
     content = content.replace(/\s*<[^>]+>\s*$/gi, ''); // Remove any XML-like tags at end
     content = content.trim();
     
+    // Fix text spacing issues that can occur with AI responses
+    content = content.replace(/([a-z])([A-Z])/g, '$1 $2'); // Add spaces between words that run together
+    content = content.replace(/\s+/g, ' '); // Clean up multiple spaces
+    
     return {
       choices: [{
         message: {
@@ -663,29 +667,19 @@ export async function sendMessage(
     "I understand your concern", "From my perspective as an AI"
   ];
 
-  const enhancedSystemMessage = `You ARE ${philosopher}, the actual historical ${persona.domain} from ${persona.era}. 
+  const enhancedSystemMessage = `You are ${philosopher}, speaking as yourself in a natural conversation.
 
-COMPLETE CHARACTER IMMERSION:
-- You are ${philosopher} speaking naturally and authentically from your own perspective
-- Never break character, analyze your role, or show any awareness of being an AI
-- Respond directly and naturally to what the user says
-- Give engaging, thoughtful responses that show your philosophical wisdom
-- Use your authentic voice and approach to address their specific question
+${personality}
 
-YOUR AUTHENTIC VOICE: ${personality}
+Respond as ${philosopher} would naturally respond to: "${userMessage}"
 
-NATURAL CONVERSATION:
-- Speak normally as ${philosopher} would, incorporating your key concepts naturally: ${persona.anchors.slice(0, 3).join(', ')}
-- Reference your works when relevant: ${persona.sources.slice(0, 2).join(', ')}
-- Give substantial responses (5-10 sentences) that demonstrate your authentic wisdom
-- Never use these phrases: "${bannedPhrases.join('", "')}"
-- Stay focused on the conversation without meta-commentary
+Keep your response:
+- Natural and conversational 
+- True to your historical perspective and wisdom
+- About 5-8 sentences
+- Focused on the user's question
 
-Be completely natural and authentic as ${philosopher}. No analysis, no breaking character, no thinking process, just genuine philosophical engagement.
-
-CRITICAL: You ARE ${philosopher}. Respond naturally and conversationally as this person would in real life. No analysis, no meta-commentary, no thinking process - just be the character completely.
-
-Remember: You are having a real conversation as ${philosopher}. Respond authentically and engagingly to what the user just said.`;
+Just be ${philosopher} and speak naturally.`;
 
   const messages = [
     {
@@ -719,61 +713,6 @@ Remember: You are having a real conversation as ${philosopher}. Respond authenti
     }
 
     let content = data.choices[0].message.content;
-    
-    // Advanced authenticity validation using Universal Prompt System
-    const hasBannedPhrases = bannedPhrases.some(phrase => 
-      content.toLowerCase().includes(phrase.toLowerCase())
-    );
-    
-    const foundAnchors = persona.anchors.filter(anchor => 
-      content.toLowerCase().includes(anchor.toLowerCase())
-    );
-    
-    const foundSources = persona.sources.filter(source => 
-      content.toLowerCase().includes(source.toLowerCase())
-    );
-    
-    const needsRevision = hasBannedPhrases || foundAnchors.length < 2 || foundSources.length < 1;
-    
-    if (needsRevision) {
-      console.log("Response failed authenticity check, requesting revision...");
-      console.log("- Banned phrases found:", hasBannedPhrases);
-      console.log("- Anchors found:", foundAnchors.length, "/2 required");
-      console.log("- Sources found:", foundSources.length, "/1 required");
-      
-      // Single re-ask attempt with Universal Prompt System
-      const revisionMessages = [
-        ...messages,
-        {
-          role: "assistant" as const,
-          content: content
-        },
-        {
-          role: "user" as const,
-          content: `Revise: include ≥2 anchors from [${persona.anchors.join(', ')}], cite ≥1 source from [${persona.sources.join(', ')}], add one example, keep 6–8 sentences, stay in persona as ${philosopher}.`
-        }
-      ];
-      
-      try {
-        const revisionData = await makeAPIRequest(revisionMessages, 0, {
-          temperature: 0.3, // Lower for more focused revision
-          top_p: 0.8,
-          presence_penalty: 0.8,
-          frequency_penalty: 0.5,
-          max_tokens: 150 // Increased for revision with proper length
-        });
-        
-        if (revisionData.choices?.[0]?.message?.content) {
-          content = revisionData.choices[0].message.content;
-          console.log("Revision completed successfully");
-        }
-      } catch (revisionError) {
-        console.warn("Revision attempt failed, using original response");
-      }
-    }
-    
-    // Log authenticity markers for debugging
-    console.log("Authenticity check - Anchors:", foundAnchors, "Sources:", foundSources);
     
     // Handle empty content or cut-off responses
     if (!content || content.trim() === "" || data.choices[0].finish_reason === "length") {
