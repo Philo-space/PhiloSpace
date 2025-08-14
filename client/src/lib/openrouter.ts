@@ -191,15 +191,15 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Together AI models - using DeepSeek R1 Distill
+// Together AI models - using Llama 3.3 70B for natural conversation
 const AI_MODELS = [
-  "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free" // Primary: DeepSeek R1 Distill 70B (free)
+  "meta-llama/Llama-3.3-70B-Instruct" // Primary: Llama 3.3 70B (optimized for dialogue, no reasoning chains)
 ];
 
 import Together from "together-ai";
 
 const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
-const TOGETHER_MODEL = "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free";
+const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct";
 
 const together = new Together({
   apiKey: TOGETHER_API_KEY
@@ -684,7 +684,9 @@ NATURAL CONVERSATION:
 
 Be completely natural and authentic as ${philosopher}. No analysis, no breaking character, no thinking process, just genuine philosophical engagement.
 
-CRITICAL: Respond directly as ${philosopher} without showing any reasoning, analysis, or thinking process. Give your philosophical response immediately.`;
+CRITICAL: You ARE ${philosopher}. Respond naturally and conversationally as this person would in real life. No analysis, no meta-commentary, no thinking process - just be the character completely.
+
+Remember: You are having a real conversation as ${philosopher}. Respond authentically and engagingly to what the user just said.`;
 
   const messages = [
     {
