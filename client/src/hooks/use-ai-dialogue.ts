@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { sendMessage as sendMessageToApi } from "@/lib/openrouter";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Message {
   role: "user" | "assistant";
@@ -19,6 +20,7 @@ interface SavedDialogue {
 
 export function useAiDialogue(philosopher: string) {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   // Determine section based on philosopher prefix
   const getSection = (philosopherId: string): string => {
@@ -73,16 +75,33 @@ export function useAiDialogue(philosopher: string) {
     return names[philosopherId] || philosopherId;
   };
 
-  // Save dialogue to localStorage - only when there are actual messages
-  const saveDialogue = (updatedMessages: Message[]) => {
+  // Save dialogue to database and localStorage - only when there are actual messages
+  const saveDialogue = async (updatedMessages: Message[]) => {
     if (updatedMessages.length === 0) return;
     
     try {
+      // Save to database for Library
+      const dialogueData = {
+        userId: null, // For now, no user authentication
+        philosopher: philosopher,
+        messages: updatedMessages
+      };
+      
+      const response = await apiRequest("/api/dialogues", {
+        method: "POST",
+        body: JSON.stringify(dialogueData)
+      });
+      
+      if (response && !sessionId) {
+        setSessionId(response.id);
+      }
+      
+      // Also save to localStorage for Library display
       const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
       const existingIndex = savedDialogues.findIndex((d: SavedDialogue) => d.philosopherId === philosopher);
       
-      const dialogueData: SavedDialogue = {
-        id: existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString(),
+      const localDialogueData: SavedDialogue = {
+        id: response?.id || (existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString()),
         philosopherName: getPhilosopherName(philosopher),
         philosopherId: philosopher,
         section: getSection(philosopher),
@@ -92,9 +111,9 @@ export function useAiDialogue(philosopher: string) {
       };
       
       if (existingIndex >= 0) {
-        savedDialogues[existingIndex] = dialogueData;
+        savedDialogues[existingIndex] = localDialogueData;
       } else {
-        savedDialogues.unshift(dialogueData);
+        savedDialogues.unshift(localDialogueData);
       }
       
       localStorage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
@@ -103,22 +122,11 @@ export function useAiDialogue(philosopher: string) {
     }
   };
 
-  // Load existing dialogue on mount
+  // Fresh dialogue start - clear current dialogue state on mount, don't load from localStorage
   useEffect(() => {
-    try {
-      const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
-      const existingDialogue = savedDialogues.find((d: SavedDialogue) => d.philosopherId === philosopher);
-      if (existingDialogue && existingDialogue.messages) {
-        // Ensure proper typing for messages
-        const typedMessages: Message[] = existingDialogue.messages.map((msg: any) => ({
-          role: msg.role as "user" | "assistant",
-          content: msg.content
-        }));
-        setMessages(typedMessages);
-      }
-    } catch (error) {
-      console.error('Failed to load dialogue:', error);
-    }
+    // Always start fresh - clear any existing dialogue state for current session
+    setMessages([]);
+    setSessionId(null);
   }, [philosopher]);
 
   const sendMessageMutation = useMutation({
@@ -133,7 +141,10 @@ export function useAiDialogue(philosopher: string) {
         { role: "assistant" as const, content: aiResponse }
       ];
       setMessages(updatedMessages);
-      saveDialogue(updatedMessages);
+      // Save dialogue asynchronously without blocking
+      saveDialogue(updatedMessages).catch(error => {
+        console.error('Failed to auto-save dialogue:', error);
+      });
     },
     onError: (error) => {
       console.error("Failed to send message:", error);

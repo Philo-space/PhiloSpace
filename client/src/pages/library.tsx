@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
 import { MoreVertical, Share, Trash2, MessageCircle, ArrowLeft } from "lucide-react";
 import DialogueBubble from "@/components/dialogue-bubble";
@@ -26,15 +28,23 @@ interface SavedDialogue {
 }
 
 export default function Library() {
-  const [dialogues, setDialogues] = useState<SavedDialogue[]>([]);
   const [selectedDialogue, setSelectedDialogue] = useState<SavedDialogue | null>(null);
+  const queryClient = useQueryClient();
 
-  // Load dialogues from localStorage on component mount
+  // Load dialogues from both database and localStorage
+  const { data: dbDialogues = [], isLoading } = useQuery({
+    queryKey: ['/api/dialogues'],
+    queryFn: () => apiRequest('/api/dialogues')
+  });
+
+  // Also get localStorage dialogues and merge them
+  const [localDialogues, setLocalDialogues] = useState<SavedDialogue[]>([]);
+
   useEffect(() => {
     const savedDialogues = localStorage.getItem('philoSpace_dialogues');
     if (savedDialogues) {
       const parsedDialogues = JSON.parse(savedDialogues);
-      setDialogues(parsedDialogues.map((dialogue: any) => ({
+      setLocalDialogues(parsedDialogues.map((dialogue: any) => ({
         ...dialogue,
         createdAt: new Date(dialogue.createdAt),
         updatedAt: new Date(dialogue.updatedAt)
@@ -42,10 +52,41 @@ export default function Library() {
     }
   }, []);
 
+  // Combine and deduplicate dialogues from both sources
+  const dialogues = [...dbDialogues, ...localDialogues].reduce((acc: SavedDialogue[], dialogue) => {
+    const existing = acc.find(d => d.id === dialogue.id);
+    if (!existing) {
+      acc.push({
+        id: dialogue.id,
+        philosopherName: dialogue.philosopherName || dialogue.philosopher,
+        philosopherId: dialogue.philosopherId || dialogue.philosopher,
+        section: dialogue.section || 'Other',
+        messages: dialogue.messages || [],
+        createdAt: new Date(dialogue.createdAt),
+        updatedAt: new Date(dialogue.updatedAt)
+      });
+    }
+    return acc;
+  }, []).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+
+  const deleteDialogueMutation = useMutation({
+    mutationFn: (dialogueId: string) => apiRequest(`/api/dialogues/${dialogueId}`, {
+      method: 'DELETE'
+    }),
+    onSuccess: (_, dialogueId) => {
+      // Update localStorage
+      const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
+      const updatedDialogues = savedDialogues.filter((d: any) => d.id !== dialogueId);
+      localStorage.setItem('philoSpace_dialogues', JSON.stringify(updatedDialogues));
+      setLocalDialogues(updatedDialogues);
+      
+      // Refresh database query
+      queryClient.invalidateQueries({ queryKey: ['/api/dialogues'] });
+    }
+  });
+
   const handleDeleteDialogue = (dialogueId: string) => {
-    const updatedDialogues = dialogues.filter(dialogue => dialogue.id !== dialogueId);
-    setDialogues(updatedDialogues);
-    localStorage.setItem('philoSpace_dialogues', JSON.stringify(updatedDialogues));
+    deleteDialogueMutation.mutate(dialogueId);
   };
 
   const handleShareDialogue = (dialogue: SavedDialogue) => {
