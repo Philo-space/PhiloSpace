@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft } from "lucide-react";
+import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save } from "lucide-react";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -25,30 +25,48 @@ export default function Journal() {
   const [currentNote, setCurrentNote] = useState<Note | null>(null);
   const [noteContent, setNoteContent] = useState("");
   const [noteTitle, setNoteTitle] = useState("");
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
-  // Load notes from localStorage on component mount
+  // Load notes from localStorage on component mount and remove duplicates
   useEffect(() => {
     const savedNotes = localStorage.getItem('philoSpace_notes');
     if (savedNotes) {
       const parsedNotes = JSON.parse(savedNotes);
-      setNotes(parsedNotes.map((note: any) => ({
+      
+      // Remove duplicate notes based on content
+      const uniqueNotes = parsedNotes.filter((note: any, index: number, arr: any[]) => 
+        arr.findIndex(n => n.content.trim() === note.content.trim()) === index
+      );
+      
+      const formattedNotes = uniqueNotes.map((note: any) => ({
         ...note,
         createdAt: new Date(note.createdAt),
         updatedAt: new Date(note.updatedAt)
-      })));
+      }));
+      
+      setNotes(formattedNotes);
+      
+      // Save cleaned notes back to localStorage if duplicates were found
+      if (uniqueNotes.length !== parsedNotes.length) {
+        localStorage.setItem('philoSpace_notes', JSON.stringify(uniqueNotes));
+      }
     }
   }, []);
 
-  // Auto-save functionality - debounced to prevent duplicates
+  // Keyboard shortcut for saving
   useEffect(() => {
-    if (noteContent.trim() && isWriting && !currentNote) {
-      const saveTimeout = setTimeout(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's' && isWriting) {
+        e.preventDefault();
         handleSaveNote();
-      }, 3000); // Auto-save after 3 seconds of inactivity for new notes only
+      }
+    };
 
-      return () => clearTimeout(saveTimeout);
+    if (isWriting) {
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
     }
-  }, [noteContent]);
+  }, [isWriting, noteContent, noteTitle, currentNote]);
 
   const generateNoteTitle = (content: string): string => {
     const firstLine = content.split('\n')[0].trim();
@@ -80,8 +98,16 @@ export default function Journal() {
       );
       setNotes(updatedNotes);
       localStorage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
+      setCurrentNote({ ...currentNote, content: noteContent, title, updatedAt: now });
+      setSaveMessage("Note updated successfully!");
     } else {
-      // Create new note
+      // Create new note - check for duplicates by content
+      const isDuplicate = notes.some(note => note.content.trim() === noteContent.trim());
+      if (isDuplicate) {
+        setSaveMessage("This note already exists!");
+        return;
+      }
+      
       const newNote: Note = {
         id: Date.now().toString(),
         content: noteContent,
@@ -92,13 +118,15 @@ export default function Journal() {
       const updatedNotes = [newNote, ...notes];
       setNotes(updatedNotes);
       localStorage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
+      setCurrentNote(newNote);
+      setSaveMessage("Note saved successfully!");
     }
+    
+    // Clear save message after 3 seconds
+    setTimeout(() => setSaveMessage(null), 3000);
   };
 
   const handleCloseEditor = () => {
-    if (noteContent.trim()) {
-      handleSaveNote();
-    }
     setIsWriting(false);
     setCurrentNote(null);
     setNoteContent("");
@@ -133,9 +161,9 @@ export default function Journal() {
   // Full-page note editor
   if (isWriting) {
     return (
-      <div className="min-h-screen cosmic-bg flex flex-col">
+      <div className="fixed inset-0 cosmic-bg flex flex-col z-50">
         {/* Header */}
-        <header className="flex items-center justify-between p-6 border-b border-gray-800">
+        <header className="flex items-center justify-between p-6 border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm">
           <Button
             variant="ghost"
             onClick={handleCloseEditor}
@@ -147,30 +175,53 @@ export default function Journal() {
           <h2 className="text-lg font-semibold text-cyan-500" data-testid="title-note-editor">
             {currentNote ? 'Edit Note' : 'New Note'}
           </h2>
-          <div className="w-8"></div>
+          <Button
+            onClick={handleSaveNote}
+            disabled={!noteContent.trim()}
+            className="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            data-testid="button-save-note"
+          >
+            <Save className="w-4 h-4" />
+            Save
+          </Button>
         </header>
 
         {/* Editor */}
-        <main className="flex-1 p-6 pb-24">
-          <div className="max-w-4xl mx-auto space-y-4">
+        <main className="flex-1 p-6 overflow-hidden">
+          <div className="h-full max-w-5xl mx-auto flex flex-col space-y-6">
             {/* Title input */}
             <input
               type="text"
               value={noteTitle}
               onChange={(e) => setNoteTitle(e.target.value)}
               placeholder="Note title (optional)"
-              className="w-full bg-transparent border-b border-gray-700 text-xl font-semibold text-white placeholder:text-gray-500 focus:border-cyan-500 focus:outline-none py-3"
+              className="w-full bg-transparent border-b border-gray-700 text-2xl font-semibold text-white placeholder:text-gray-500 focus:border-cyan-500 focus:outline-none py-4"
               data-testid="input-note-title"
             />
 
             {/* Content textarea */}
-            <Textarea
-              value={noteContent}
-              onChange={(e) => setNoteContent(e.target.value)}
-              placeholder="Write your philosophical speculation, insights, or notes here..."
-              className="min-h-[500px] bg-transparent border-gray-700 text-white placeholder:text-gray-400 text-lg leading-relaxed resize-none focus:border-cyan-500"
-              data-testid="input-note-content"
-            />
+            <div className="flex-1 flex flex-col">
+              <Textarea
+                value={noteContent}
+                onChange={(e) => setNoteContent(e.target.value)}
+                placeholder="Write your philosophical insights, reflections, questions, and discoveries here..."
+                className="flex-1 bg-transparent border-gray-700 text-white placeholder:text-gray-400 text-lg leading-relaxed resize-none focus:border-cyan-500 p-4 rounded-lg"
+                data-testid="input-note-content"
+                style={{ minHeight: 'calc(100vh - 250px)' }}
+              />
+            </div>
+            
+            {/* Save shortcut hint and status */}
+            <div className="text-center space-y-2">
+              {saveMessage && (
+                <div className="text-green-400 text-sm font-medium">
+                  {saveMessage}
+                </div>
+              )}
+              <div className="text-gray-500 text-sm">
+                Press Ctrl+S to save quickly
+              </div>
+            </div>
           </div>
         </main>
       </div>
