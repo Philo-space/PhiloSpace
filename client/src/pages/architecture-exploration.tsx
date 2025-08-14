@@ -37,18 +37,18 @@ export default function ArchitectureExploration() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col">
+    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800">
+      <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
         <button 
           onClick={handleBack}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back to How
         </button>
-        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-architecture">
+        <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-architecture">
           In search for architecture of all things
         </h1>
         <div className="w-16"></div>
@@ -61,7 +61,7 @@ export default function ArchitectureExploration() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="text-3xl font-bold text-cyan-400 mb-8"
+            className="text-3xl font-bold text-cosmic-cyan mb-8"
             data-testid="title-enjoy-mystery"
           >
             Enjoy the mystery.

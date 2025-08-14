@@ -14,18 +14,18 @@ export default function SystemicDesign() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col relative overflow-hidden">
+    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col relative overflow-hidden">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800 relative z-10">
+      <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30 relative z-10">
         <button 
           onClick={handleBack}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back to How
         </button>
-        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-systemic">
+        <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-systemic">
           Getting to know the systemic design
         </h1>
         <div className="w-16"></div>
@@ -39,7 +39,7 @@ export default function SystemicDesign() {
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl font-bold text-white mb-6" data-testid="title-land-thinking">
+          <h2 className="text-3xl font-bold text-soft-white mb-6" data-testid="title-land-thinking">
             Land of deeper thinking
           </h2>
         </motion.div>
