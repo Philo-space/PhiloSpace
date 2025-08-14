@@ -246,7 +246,7 @@ async function makeAPIRequest(
     console.log(`Using specific API key for model ${model}`);
     
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000); // 20 second timeout
+    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
@@ -279,19 +279,19 @@ async function makeAPIRequest(
       console.error("API Error:", response.status, response.statusText);
       
       // Try fallback strategies on errors
-      if (response.status >= 500 || response.status === 429) {
-        // Try next API key if available
-        if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
-          console.log(`Trying next API key (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
-          return makeAPIRequest(messages, 0, modelIndex, apiKeyIndex + 1);
-        }
-        // Try next model if available
-        else if (modelIndex < maxModels - 1) {
-          console.log(`Trying next model (${modelIndex + 2}/${maxModels})`);
+      if (response.status >= 500 || response.status === 429 || response.status === 402) {
+        // For rate limit (429) or credit issues (402), immediately try next model
+        if (modelIndex < maxModels - 1) {
+          console.log(`Trying next model after ${response.status} error (${modelIndex + 2}/${maxModels})`);
           return makeAPIRequest(messages, 0, modelIndex + 1, -1);
         }
-        // Standard retry
-        else if (retryCount < maxRetries) {
+        // Try next API key if no more models
+        else if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
+          console.log(`Trying next API key after ${response.status} (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
+          return makeAPIRequest(messages, 0, 0, apiKeyIndex + 1); // Reset to first model
+        }
+        // Standard retry only for server errors (not rate limits)
+        else if (response.status >= 500 && retryCount < maxRetries) {
           console.log(`Retrying request (attempt ${retryCount + 1}/${maxRetries + 1})`);
           await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
           return makeAPIRequest(messages, retryCount + 1, modelIndex, apiKeyIndex);
@@ -327,13 +327,13 @@ async function makeAPIRequest(
     
     if (error.message.includes('fetch')) {
       // Try fallback strategies on network errors
-      if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
-        console.log(`Trying next API key after network error (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
-        return makeAPIRequest(messages, 0, modelIndex, apiKeyIndex + 1);
-      }
-      else if (modelIndex < maxModels - 1) {
+      if (modelIndex < maxModels - 1) {
         console.log(`Trying next model after network error (${modelIndex + 2}/${maxModels})`);
         return makeAPIRequest(messages, 0, modelIndex + 1, -1);
+      }
+      else if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
+        console.log(`Trying next API key after network error (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
+        return makeAPIRequest(messages, 0, 0, apiKeyIndex + 1); // Reset to first model
       }
       else if (retryCount < maxRetries) {
         console.log(`Retrying after network error (attempt ${retryCount + 1}/${maxRetries + 1})`);
