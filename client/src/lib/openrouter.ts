@@ -240,9 +240,15 @@ async function makeAPIRequest(
     content = content.replace(/\s*<[^>]+>\s*$/gi, ''); // Remove any XML-like tags at end
     content = content.trim();
     
-    // Fix text spacing issues that can occur with AI responses
+    // Fix text spacing and sentence structure issues
     content = content.replace(/([a-z])([A-Z])/g, '$1 $2'); // Add spaces between words that run together
     content = content.replace(/\s+/g, ' '); // Clean up multiple spaces
+    
+    // Ensure proper sentence endings
+    content = content.trim();
+    if (content && !content.match(/[.!?]$/)) {
+      content += '.'; // Add period if response doesn't end with punctuation
+    }
     
     // Ensure response ends with proper punctuation
     if (content && !content.match(/[.!?]$/)) {
@@ -709,7 +715,7 @@ Just be ${philosopher} and speak naturally.`;
       top_p: 0.95,
       presence_penalty: 0.6, // Moderate to avoid repetition  
       frequency_penalty: 0.3, // Lower for faster generation
-      max_tokens: 180 // Optimal for complete 5-8 sentence responses
+      max_tokens: 120 // Optimized for faster 4-6 sentence responses
     });
     console.log("API response received successfully");
     

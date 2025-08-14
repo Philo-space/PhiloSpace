@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
+import { WelcomeScreen } from "@/components/WelcomeScreen";
 
 import Home from "@/pages/home";
 
@@ -84,11 +85,22 @@ function Router() {
 
 function App() {
   const [isStandalone, setIsStandalone] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
 
   useEffect(() => {
     // Check if app is running as PWA
     setIsStandalone(window.matchMedia('(display-mode: standalone)').matches);
   }, []);
+
+  if (showWelcome) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WelcomeScreen onComplete={() => setShowWelcome(false)} />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
