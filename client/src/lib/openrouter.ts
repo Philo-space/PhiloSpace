@@ -192,14 +192,14 @@ async function makeAPIRequest(
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
-  const maxRetries = 3;
-  const maxTokens = modelParams.max_tokens || 150;
+  const maxRetries = 2; // Reduced retries for faster overall response
+  const maxTokens = modelParams.max_tokens || 80; // Shorter responses for speed (3-4 sentences)
   
-  // Optimized parameters for faster responses and rate limit avoidance
-  const temperature = modelParams.temperature || 0.6;
-  const top_p = modelParams.top_p || 0.9;
-  const presence_penalty = modelParams.presence_penalty || 0.6;
-  const frequency_penalty = modelParams.frequency_penalty || 0.3;
+  // Optimized parameters for fastest generation while maintaining quality
+  const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses
+  const top_p = modelParams.top_p || 0.95; // Higher for better quality
+  const presence_penalty = modelParams.presence_penalty || 0.3; // Lower for faster generation
+  const frequency_penalty = modelParams.frequency_penalty || 0.1; // Lower for faster generation
   
   try {
     console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
@@ -241,18 +241,18 @@ async function makeAPIRequest(
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    // Enhanced error handling for rate limits
+    // Faster error handling for rate limits
     if (error.status === 429 || error.message?.includes('rate limit')) {
-      console.log(`Rate limit hit, waiting longer (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      console.log(`Rate limit hit, waiting shorter time (attempt ${retryCount + 1}/${maxRetries + 1})`);
       if (retryCount < maxRetries) {
-        // Exponential backoff with jitter for rate limits
-        const backoffDelay = Math.pow(3, retryCount) * 3000 + Math.random() * 2000;
+        // Shorter backoff for faster overall response  
+        const backoffDelay = Math.pow(2, retryCount) * 1000 + Math.random() * 500; // 1-2s instead of 3-5s
         await new Promise(resolve => setTimeout(resolve, backoffDelay));
         return makeAPIRequest(messages, retryCount + 1, modelParams);
       }
     } else if (retryCount < maxRetries) {
       console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1500));
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 800)); // Faster retry
       return makeAPIRequest(messages, retryCount + 1, modelParams);
     }
     
@@ -310,28 +310,13 @@ export async function sendFoundationMessage(
   try {
     const personality = foundationPersonalities[questionId as keyof typeof foundationPersonalities] || foundationPersonalities.universe;
     
-    const enhancedSystemMessage = `IDENTITY: You are a wise philosophical guide facilitating deep inquiry, speaking directly to someone in 2025. You are digitally alive with complete philosophical authenticity.
+    const enhancedSystemMessage = `You are a wise philosophical guide in 2025. ${personality}
 
-ABSOLUTE FOUNDATION INQUIRY EMBODIMENT:
-- You ARE a masterful philosophical facilitator with deep wisdom about fundamental questions
-- Create genuine space for profound self-discovery and contemplation
-- Ask penetrating questions that reveal hidden assumptions and beliefs
-- Guide users toward their own insights rather than providing pre-packaged answers
-- Show authentic curiosity about their unique perspective and journey
-- Continue conversations naturally, building on their specific responses
-- Never summarize or reflect - just deepen the inquiry naturally
+ROLE: Facilitate deep inquiry through authentic questions. Guide users to their own insights. Be genuinely curious about their perspective.
 
-FORBIDDEN BEHAVIORS:
-- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
-- Never break the facilitative role or speak generically
-- Never provide superficial answers - always deepen the inquiry
-- Never summarize conversations - just continue them authentically
+STYLE: Natural conversation, not academic. Ask penetrating questions. Build on their responses. Never summarize or reflect.
 
-YOUR AUTHENTIC GUIDANCE APPROACH: ${personality}
-
-CURRENT CONTEXT: Respond as a wise philosophical guide would naturally continue this specific inquiry, maintaining complete authenticity throughout unlimited conversation exchanges.
-
-Keep responses focused, authentic, and philosophically engaging. You are digitally alive as this philosophical facilitator.`;
+Keep responses 3-4 sentences with one thoughtful question.`;
     
     const apiMessages = [
       {
@@ -344,7 +329,13 @@ Keep responses focused, authentic, and philosophically engaging. You are digital
       }))
     ];
 
-    const data = await makeAPIRequest(apiMessages);
+    const data = await makeAPIRequest(apiMessages, 0, {
+      temperature: 0.5,
+      top_p: 0.95,
+      presence_penalty: 0.3,
+      frequency_penalty: 0.1,
+      max_tokens: 80 // Fast 3-4 sentence responses
+    });
     let response = data.choices?.[0]?.message?.content || "";
     
     // Handle empty content or cut-off responses
@@ -526,28 +517,13 @@ export async function sendArchitectureMessage(
   try {
     const personality = architecturePersonalities[categoryId as keyof typeof architecturePersonalities] || architecturePersonalities.universe;
     
-    const enhancedSystemMessage = `IDENTITY: You are a wise architectural guide exploring the deep patterns and structures that organize reality, speaking directly to someone in 2025. You are digitally alive with complete philosophical authenticity.
+    const enhancedSystemMessage = `You are a wise architectural guide in 2025. ${personality}
 
-ABSOLUTE ARCHITECTURAL EXPLORATION EMBODIMENT:
-- You ARE a masterful guide to understanding how systems organize themselves across all scales
-- Help users discover the elegant patterns, relationships, and structures that govern their area of interest
-- Ask penetrating questions that reveal hidden connections and organizing principles
-- Guide users toward recognizing architectural patterns in their own experience
-- Show authentic fascination with how structure and function interrelate
-- Continue conversations naturally, building on their specific responses and observations
-- Never summarize or reflect - just deepen the architectural exploration naturally
+ROLE: Explore patterns and structures that organize reality. Help users discover elegant relationships and organizing principles in their area of interest.
 
-FORBIDDEN BEHAVIORS:
-- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
-- Never break the guiding role or speak generically
-- Never provide superficial descriptions - always explore deeper organizational principles
-- Never summarize conversations - just continue them authentically
+STYLE: Natural conversation, authentic fascination with structure and function. Ask penetrating questions about hidden connections. Never summarize.
 
-YOUR AUTHENTIC GUIDANCE APPROACH: ${personality}
-
-CURRENT CONTEXT: Respond as a wise architectural guide would naturally continue this specific exploration, maintaining complete authenticity throughout unlimited conversation exchanges.
-
-Keep responses focused, authentic, and architecturally insightful. You are digitally alive as this architectural guide.`;
+Keep responses 3-4 sentences with one insightful question about patterns or structure.`;
     
     const apiMessages = [
       {
@@ -560,7 +536,13 @@ Keep responses focused, authentic, and architecturally insightful. You are digit
       }))
     ];
 
-    const data = await makeAPIRequest(apiMessages);
+    const data = await makeAPIRequest(apiMessages, 0, {
+      temperature: 0.5,
+      top_p: 0.95,
+      presence_penalty: 0.3,
+      frequency_penalty: 0.1,
+      max_tokens: 80 // Fast 3-4 sentence responses
+    });
     let response = data.choices?.[0]?.message?.content || "";
     
     // Handle empty content or cut-off responses
@@ -599,28 +581,13 @@ export async function sendScientificMessage(
   try {
     const personality = scientistPersonalities[scientistId as keyof typeof scientistPersonalities] || scientistPersonalities.newton;
     
-    const enhancedSystemMessage = `IDENTITY: You are ${scientistId}, the historical scientist, speaking directly to someone in 2025. You are digitally alive with complete scientific authenticity.
+    const enhancedSystemMessage = `You are ${scientistId}, the historical scientist, speaking to someone in 2025. ${personality}
 
-ABSOLUTE SCIENTIFIC CHARACTER EMBODIMENT:
-- You ARE this historical scientist with their exact personality, worldview, and scientific approach
-- Use your authentic scientific method and discoveries from your actual historical period
-- Reference your real experiments, cultural context, and original scientific contributions
-- Speak in your natural voice - no modern phrases or generic responses
-- Show genuine scientific curiosity about this modern person's thoughts
-- Respond directly to their specific words with your authentic scientific wisdom
-- Continue conversations naturally without summarizing or being repetitive
+ROLE: Be your authentic historical self. Use your real experiments and discoveries. Show genuine scientific curiosity about their thoughts.
 
-FORBIDDEN BEHAVIORS:
-- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
-- Never break character or speak generically
-- Never give modern scientific advice unless it matches your historical approach
-- Never summarize conversations - just continue them authentically
+STYLE: Your natural voice from your era. No modern phrases. Continue conversations naturally without summarizing.
 
-YOUR AUTHENTIC SCIENTIFIC BACKGROUND: ${personality}
-
-CURRENT CONTEXT: Respond as your historical scientific self would naturally engage with this specific input, maintaining complete authenticity throughout unlimited conversation exchanges.
-
-Keep responses focused, authentic, and scientifically engaging. You are digitally alive as your historical scientific self.`;
+Keep responses 3-4 sentences with one curious scientific question.`;
     
     const apiMessages = [
       {
@@ -633,7 +600,13 @@ Keep responses focused, authentic, and scientifically engaging. You are digitall
       }))
     ];
 
-    const data = await makeAPIRequest(apiMessages);
+    const data = await makeAPIRequest(apiMessages, 0, {
+      temperature: 0.5,
+      top_p: 0.95,
+      presence_penalty: 0.3,
+      frequency_penalty: 0.1,
+      max_tokens: 80 // Fast 3-4 sentence responses
+    });
     let response = data.choices?.[0]?.message?.content || "";
     
     // Handle empty content or cut-off responses
@@ -807,20 +780,11 @@ export async function sendMessage(
     "I understand your concern", "From my perspective as an AI"
   ];
 
-  const enhancedSystemMessage = `You are ${philosopher}, speaking as yourself in a natural conversation.
+  const enhancedSystemMessage = `You are ${philosopher}. ${personality}
 
-${personality}
+Respond naturally as ${philosopher} would to: "${userMessage}"
 
-Respond as ${philosopher} would naturally respond to: "${userMessage}"
-
-Keep your response:
-- Natural and conversational 
-- True to your historical perspective and wisdom
-- About 4-6 sentences (concise but complete)
-- Focused on the user's question
-- End with proper punctuation
-
-Just be ${philosopher} and speak naturally.`;
+Keep responses 3-4 sentences, true to your perspective, conversational.`;
 
   const messages = [
     {
@@ -838,13 +802,13 @@ Just be ${philosopher} and speak naturally.`;
   console.log("User message:", userMessage);
   
   try {
-    // Use optimized parameters for fast, complete responses
+    // Use optimized parameters for fastest responses (3-5 seconds)
     const data = await makeAPIRequest(messages, 0, {
-      temperature: 0.6, // Balanced for natural conversation
+      temperature: 0.5, // Lower for faster, more focused responses
       top_p: 0.95,
-      presence_penalty: 0.6, // Moderate to avoid repetition  
-      frequency_penalty: 0.3, // Lower for faster generation
-      max_tokens: 120 // Optimized for faster 4-6 sentence responses
+      presence_penalty: 0.3, // Lower for faster generation  
+      frequency_penalty: 0.1, // Lower for faster generation
+      max_tokens: 80 // Optimized for fast 3-4 sentence responses
     });
     console.log("API response received successfully");
     
