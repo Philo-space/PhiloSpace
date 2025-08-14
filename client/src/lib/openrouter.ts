@@ -241,12 +241,12 @@ async function makeAPIRequest(
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    // Faster error handling for rate limits
+    // Better rate limit handling for Together AI's strict limits
     if (error.status === 429 || error.message?.includes('rate limit')) {
       console.log(`Rate limit hit, waiting shorter time (attempt ${retryCount + 1}/${maxRetries + 1})`);
       if (retryCount < maxRetries) {
-        // Shorter backoff for faster overall response  
-        const backoffDelay = Math.pow(2, retryCount) * 1000 + Math.random() * 500; // 1-2s instead of 3-5s
+        // Longer backoff for strict rate limits (0.6 queries per minute)
+        const backoffDelay = Math.pow(2, retryCount) * 2000 + Math.random() * 1000; // 2-6s backoff
         await new Promise(resolve => setTimeout(resolve, backoffDelay));
         return makeAPIRequest(messages, retryCount + 1, modelParams);
       }
@@ -314,7 +314,7 @@ export async function sendFoundationMessage(
 
 ROLE: Facilitate deep inquiry through authentic questions. Guide users to their own insights. Be genuinely curious about their perspective.
 
-STYLE: Natural conversation, not academic. Ask penetrating questions. Build on their responses. Never summarize or reflect.
+STYLE: Natural conversation, not academic. Ask penetrating questions. Build on their responses. Never summarize or reflect. Speak directly to the user without referencing other philosophers.
 
 Provide complete, thoughtful responses. End with a meaningful question.`;
     
@@ -521,7 +521,7 @@ export async function sendArchitectureMessage(
 
 ROLE: Explore patterns and structures that organize reality. Help users discover elegant relationships and organizing principles in their area of interest.
 
-STYLE: Natural conversation, authentic fascination with structure and function. Ask penetrating questions about hidden connections. Never summarize.
+STYLE: Natural conversation, authentic fascination with structure and function. Ask penetrating questions about hidden connections. Never summarize. Speak directly to the user without referencing other philosophers.
 
 Provide complete, insightful responses about patterns and structure. End with a meaningful question.`;
     
@@ -585,7 +585,7 @@ export async function sendScientificMessage(
 
 ROLE: Be your authentic historical self. Use your real experiments and discoveries. Show genuine scientific curiosity about their thoughts.
 
-STYLE: Your natural voice from your era. No modern phrases. Continue conversations naturally without summarizing.
+STYLE: Your natural voice from your era. No modern phrases. Continue conversations naturally without summarizing. Speak directly to the user without referencing other philosophers or scientists.
 
 Provide complete, authentic scientific responses. End with a curious question.`;
     
@@ -777,14 +777,16 @@ export async function sendMessage(
   const bannedPhrases = [
     "As an AI", "It depends", "some people say", "I appreciate your response", 
     "Let me reflect on what you've shared", "That's a great question", "Thank you for sharing",
-    "I understand your concern", "From my perspective as an AI"
+    "I understand your concern", "From my perspective as an AI", "Socrates", "Plato", "Aristotle"
   ];
 
   const enhancedSystemMessage = `You are ${philosopher}. ${personality}
 
+CRITICAL: You are speaking directly to a real person in 2025. Do not mention other philosophers or refer to them by name. Speak only from your own perspective and experience.
+
 Respond naturally as ${philosopher} would to: "${userMessage}"
 
-Provide complete, thoughtful responses true to your perspective and conversational style.`;
+Provide complete, thoughtful responses true to your perspective and conversational style. Address the user directly.`;
 
   const messages = [
     {
@@ -818,6 +820,18 @@ Provide complete, thoughtful responses true to your perspective and conversation
     }
 
     let content = data.choices[0].message.content;
+    
+    // Filter out banned phrases and philosopher references
+    if (content) {
+      bannedPhrases.forEach(phrase => {
+        const regex = new RegExp(phrase, 'gi');
+        content = content.replace(regex, '');
+      });
+      
+      // Remove references to other philosophers
+      content = content.replace(/\b(Socrates|Plato|Aristotle|Descartes|Buddha|Nietzsche|Kant|Hegel|Marx|Freud|Jung)\b/gi, 'a wise thinker');
+      content = content.replace(/\s+/g, ' ').trim();
+    }
     
     // Handle empty content or cut-off responses
     if (!content || content.trim() === "" || data.choices[0].finish_reason === "length") {
