@@ -191,13 +191,12 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Multiple FREE AI models for fallback - Only using free models with provided API keys
+// User's specific free models - using exact OpenRouter model IDs for user's API keys
 const AI_MODELS = [
-  "meta-llama/llama-3.1-8b-instruct:free", // Free Llama 3.1 8B
-  "microsoft/phi-3-mini-128k-instruct:free", // Free Phi-3 Mini
-  "mistralai/mistral-7b-instruct:free", // Free Mistral 7B
-  "google/gemma-2-2b-it:free", // Free Gemma 2 2B
-  "nousresearch/hermes-3-llama-3.1-405b:free" // Free Hermes 3
+  "google/gemma-3-4b-it:free", // Google Gemma 3n 4B (free) 
+  "deepseek/deepseek-r1:free", // TNG: DeepSeek R1T2 Chimera (free)
+  "moonshotai/kimi-k2:free", // MoonshotAI: Kimi K2 (free)
+  "mistralai/mistral-small-3.1-24b-instruct:free" // Mistral: Mistral Small 3.1 24B (free)
 ];
 
 // Multiple API keys for fallback
@@ -221,28 +220,19 @@ async function makeAPIRequest(
   const maxTokens = 600; // Reduced for credit efficiency while maintaining quality
   
   try {
-    // Determine which API key to use
+    // Use the specific API key for each model
     let apiKey: string;
     
-    if (apiKeyIndex >= 0 && apiKeyIndex < FALLBACK_API_KEYS.length) {
-      // Use fallback API key
-      apiKey = FALLBACK_API_KEYS[apiKeyIndex];
-      console.log(`Using fallback API key ${apiKeyIndex + 1} with model ${model}`);
-    } else {
-      // Get primary OpenRouter API key from backend
-      const configResponse = await fetch('/api/config');
-      if (!configResponse.ok) {
-        throw new Error('Failed to get API configuration');
-      }
-      const { openrouterApiKey } = await configResponse.json();
-      
-      if (!openrouterApiKey) {
-        throw new Error('OpenRouter API key not configured');
-      }
-      
-      apiKey = openrouterApiKey;
-      console.log(`Using primary API key with model ${model}`);
-    }
+    // Map each model to its specific API key
+    const modelKeyMap = {
+      "google/gemma-3-4b-it:free": FALLBACK_API_KEYS[0], // Gemma 3n 4B
+      "deepseek/deepseek-r1:free": FALLBACK_API_KEYS[1], // DeepSeek R1T2 Chimera
+      "moonshotai/kimi-k2:free": FALLBACK_API_KEYS[2], // Kimi K2
+      "mistralai/mistral-small-3.1-24b-instruct:free": FALLBACK_API_KEYS[3] // Mistral Small 3.1 24B
+    };
+    
+    apiKey = modelKeyMap[model as keyof typeof modelKeyMap] || FALLBACK_API_KEYS[0];
+    console.log(`Using specific API key for model ${model}`);
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 20000); // 20 second timeout
