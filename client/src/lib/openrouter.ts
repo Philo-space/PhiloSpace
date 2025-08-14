@@ -191,155 +191,62 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Working free models - using correct OpenRouter format
+// Together AI models - using DeepSeek R1 Distill
 const AI_MODELS = [
-  "openai/gpt-oss-20b:free", // Primary: correct OpenRouter format for gpt-oss-20b
-  "meta-llama/llama-3.1-8b-instruct:free", // Backup: Llama 3.1 8B (free)
-  "mistralai/mistral-7b-instruct:free", // Backup: Mistral 7B (free)
-  "microsoft/phi-3-mini-128k-instruct:free" // Backup: Phi-3 Mini (free)
+  "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free" // Primary: DeepSeek R1 Distill 70B (free)
 ];
 
-// Multiple API keys for fallback
-const FALLBACK_API_KEYS = [
-  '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', // Google Gemma 3n 4B
-  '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', // TNG DeepSeek R1T2 Chimera
-  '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', // MoonshotAI Kimi K2
-  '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'  // Mistral Small 3.1 24B
-];
+import Together from "together-ai";
+
+const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
+const TOGETHER_MODEL = "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free";
+
+const together = new Together({
+  apiKey: TOGETHER_API_KEY
+});
 
 async function makeAPIRequest(
   messages: any[], 
   retryCount = 0,
-  modelIndex = 0,
-  apiKeyIndex = -1,
   modelParams: any = {}
 ): Promise<any> {
   const maxRetries = 3;
-  const maxModels = AI_MODELS.length;
+  const maxTokens = modelParams.max_tokens || 600;
   
-  const model = AI_MODELS[modelIndex];
-  const maxTokens = modelParams.max_tokens || 600; // Configurable per persona
-  
-  // Default model parameters
+  // Default model parameters for Together AI
   const temperature = modelParams.temperature || 0.4;
   const top_p = modelParams.top_p || 0.9;
   const presence_penalty = modelParams.presence_penalty || 0.6;
   const frequency_penalty = modelParams.frequency_penalty || 0.3;
   
   try {
-    // Use the specific API key for each model
-    let apiKey: string;
+    console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
     
-    // Map each model to its specific API key - use OPENROUTER_API_KEY for all models
-    const openRouterApiKey = import.meta.env.VITE_OPENROUTER_API_KEY || 
-                            (typeof process !== 'undefined' && process.env?.OPENROUTER_API_KEY) ||
-                            FALLBACK_API_KEYS[0];
-    
-    const modelKeyMap = {
-      "openai/gpt-oss-20b:free": openRouterApiKey, // Use OPENROUTER_API_KEY
-      "meta-llama/llama-3.1-8b-instruct:free": openRouterApiKey,
-      "mistralai/mistral-7b-instruct:free": openRouterApiKey,
-      "microsoft/phi-3-mini-128k-instruct:free": openRouterApiKey
-    };
-    
-    apiKey = modelKeyMap[model as keyof typeof modelKeyMap] || FALLBACK_API_KEYS[0];
-    console.log(`Using specific API key for model ${model}`);
-    
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
-
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "Philo Space"
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        max_tokens: maxTokens,
-        temperature,
-        top_p,
-        presence_penalty,
-        frequency_penalty,
-        stream: false
-      }),
-      signal: controller.signal
+    const response = await together.chat.completions.create({
+      messages,
+      model: TOGETHER_MODEL,
+      max_tokens: maxTokens,
+      temperature,
+      top_p,
+      repetition_penalty: 1 + frequency_penalty, // Together AI uses repetition_penalty instead
+      stream: false
     });
 
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("API response not OK:", response.status, response.statusText, errorText);
-      
-      // Log error for debugging
-      console.error("API Error:", response.status, response.statusText);
-      
-      // Try fallback strategies on errors
-      if (response.status >= 500 || response.status === 429 || response.status === 402) {
-        // For rate limit (429) or credit issues (402), immediately try next model
-        if (modelIndex < maxModels - 1) {
-          console.log(`Trying next model after ${response.status} error (${modelIndex + 2}/${maxModels})`);
-          return makeAPIRequest(messages, 0, modelIndex + 1, -1);
+    return {
+      choices: [{
+        message: {
+          content: response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?"
         }
-        // Try next API key if no more models
-        else if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
-          console.log(`Trying next API key after ${response.status} (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
-          return makeAPIRequest(messages, 0, 0, apiKeyIndex + 1); // Reset to first model
-        }
-        // Standard retry only for server errors (not rate limits)
-        else if (response.status >= 500 && retryCount < maxRetries) {
-          console.log(`Retrying request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-          await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-          return makeAPIRequest(messages, retryCount + 1, modelIndex, apiKeyIndex);
-        }
-      }
-      
-      throw new Error(`API request failed: ${response.status} ${response.statusText}`);
-    }
-
-    return await response.json();
-  } catch (error: any) {
-    if (error.name === 'AbortError') {
-      console.error("Request timed out");
-      
-      // Try next API key if available
-      if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
-        console.log(`Trying next API key after timeout (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
-        return makeAPIRequest(messages, 0, modelIndex, apiKeyIndex + 1);
-      }
-      // Try next model if available
-      else if (modelIndex < maxModels - 1) {
-        console.log(`Trying next model after timeout (${modelIndex + 2}/${maxModels})`);
-        return makeAPIRequest(messages, 0, modelIndex + 1, -1);
-      }
-      // Standard retry
-      else if (retryCount < maxRetries) {
-        console.log(`Retrying after timeout (attempt ${retryCount + 1}/${maxRetries + 1})`);
-        return makeAPIRequest(messages, retryCount + 1, modelIndex, apiKeyIndex);
-      }
-      
-      throw new Error("Request timed out after trying all available options. Please try again.");
-    }
+      }]
+    };
     
-    if (error.message.includes('fetch')) {
-      // Try fallback strategies on network errors
-      if (modelIndex < maxModels - 1) {
-        console.log(`Trying next model after network error (${modelIndex + 2}/${maxModels})`);
-        return makeAPIRequest(messages, 0, modelIndex + 1, -1);
-      }
-      else if (apiKeyIndex < FALLBACK_API_KEYS.length - 1) {
-        console.log(`Trying next API key after network error (${apiKeyIndex + 2}/${FALLBACK_API_KEYS.length + 1})`);
-        return makeAPIRequest(messages, 0, 0, apiKeyIndex + 1); // Reset to first model
-      }
-      else if (retryCount < maxRetries) {
-        console.log(`Retrying after network error (attempt ${retryCount + 1}/${maxRetries + 1})`);
-        await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-        return makeAPIRequest(messages, retryCount + 1, modelIndex, apiKeyIndex);
-      }
+  } catch (error: any) {
+    console.error("Together AI API error:", error);
+    
+    if (retryCount < maxRetries) {
+      console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
+      return makeAPIRequest(messages, retryCount + 1, modelParams);
     }
     
     throw error;
@@ -800,7 +707,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
   
   try {
     // Use highly optimized parameters for credit efficiency
-    const data = await makeAPIRequest(messages, 0, 0, -1, {
+    const data = await makeAPIRequest(messages, 0, {
       temperature: 0.4, // Lower for more consistent character
       top_p: 0.9,
       presence_penalty: 0.7, // Higher to avoid repetition  
@@ -851,7 +758,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
       ];
       
       try {
-        const revisionData = await makeAPIRequest(revisionMessages, 0, 0, -1, {
+        const revisionData = await makeAPIRequest(revisionMessages, 0, {
           temperature: 0.3, // Lower for more focused revision
           top_p: 0.8,
           presence_penalty: 0.8,
