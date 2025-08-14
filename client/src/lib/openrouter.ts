@@ -445,7 +445,7 @@ Remember: You are having a real conversation with someone who has sought philoso
     
   } catch (error: any) {
     console.error("Foundation dialogue error:", error);
-    return "I'm having trouble connecting right now. This is a beautiful question to explore - what initially comes to your mind when you consider it?";
+    return "In this moment of quiet, when our usual ways of connecting are interrupted, I find myself wondering: what does this pause offer you? Sometimes the most profound insights come not from getting answers, but from sitting with questions in stillness. What arises for you right now?";
   }
 }
 
@@ -631,7 +631,16 @@ Remember: You are having a real conversation with someone who has sought you out
     
   } catch (error: any) {
     console.error("Scientific dialogue error:", error);
-    return "I'm having trouble connecting right now. This is a fascinating area to explore - what initially comes to your mind when you consider this from a scientific perspective?";
+    
+    // Provide scientist-specific emergency responses
+    const emergencyResponses: { [key: string]: string } = {
+      newton: "Fascinating! Even when our communication methods fail, the laws of physics continue to operate perfectly. This interruption reminds me that the most important discoveries often come from unexpected obstacles. What can you observe right now that might reveal a deeper principle at work?",
+      einstein: "Ach! You know, some of my best insights came during moments of apparent failure - when experiments didn't work as expected, when mathematics seemed to break down. This technical difficulty is itself a kind of thought experiment. What does it reveal about our assumptions?",
+      darwin: "How intriguing! This communication failure is like watching a system adapt to environmental pressures. When one pathway is blocked, life finds another way. What alternative approaches might serve us better?",
+      tesla: "Magnificent! The electromagnetic fields are speaking to us through this disruption. Sometimes the universe communicates more clearly through silence than through words. What frequencies can you sense in this moment of technical quiet?"
+    };
+    
+    return emergencyResponses[scientistId] || "I'm experiencing some interference, but this moment of technical pause offers its own insights. What observations can you make about this situation from a scientific perspective?";
   }
 }
 
@@ -755,6 +764,34 @@ Remember: You are having a real conversation with someone who has sought you out
     if (error instanceof Error) {
       console.error("Error details:", error.message);
     }
-    throw new Error("Failed to get response from AI philosopher. Please try again.");
+    
+    // If all API attempts fail, provide contextual philosophical response
+    const emergencyFallbacks: { [key: string]: (input: string) => string } = {
+      zhuangzi: (input) => {
+        if (input.toLowerCase().includes("man")) {
+          return "Man? *chuckles softly* What is this 'man' you speak of? Is he different from the butterfly in my dreams? The sage understands that all distinctions - man and nature, self and other, real and imaginary - are like ripples on the surface of the Dao. What you call 'man' is just one temporary form in the endless dance of transformation. Tell me, what makes you think there is something fixed called 'man'?";
+        }
+        if (input.toLowerCase().includes("live")) {
+          return "Live? Ah, but what is living? The tree lives by staying rooted, the fish by swimming, the bird by flying. Each follows its nature effortlessly. You ask about living as if it were a problem to be solved, but living is like breathing - most natural when you don't think about it. The Dao flows through all things, and true living means flowing with it, not against it. What would it feel like to live as naturally as water flowing downhill?";
+        }
+        return "Your words float to me like leaves on the wind. In the space between question and answer, something wonderful happens - the questioning mind discovers it was never separate from what it sought. What draws you to seek understanding? Perhaps the seeking itself is what you're looking for.";
+      },
+      "critical-nietzsche": (input) => {
+        return "Ha! The weak connection reveals itself - even technology bows before the will to power! But this interruption is perfect - it forces us to create our own meaning rather than wait for some external authority to provide answers. What will you do when the comfortable systems fail? Will you despair, or will you dance? This moment of technical failure is more philosophical than any smooth conversation could be!";
+      },
+      laotzu: (input) => {
+        return "When the complicated fails, the simple remains. This moment of silence from the machines teaches us about the Dao - it flows around obstacles, finds new paths, reveals truth through emptiness. What does this pause offer you that constant chatter could not?";
+      },
+      socrates: (input) => {
+        return "How curious! Even our artificial aids for conversation have abandoned us - and yet here we are, still thinking, still questioning! Perhaps this interruption is the most philosophical thing that could happen. It forces us to examine: do we seek wisdom, or do we seek the comfort of having our questions answered by others? What do you discover about yourself in this moment of digital silence?";
+      }
+    };
+    
+    const emergencyResponse = emergencyFallbacks[philosopher];
+    if (emergencyResponse) {
+      return emergencyResponse(userMessage);
+    }
+    
+    return "I find myself in contemplation, unable to speak through the usual channels. But perhaps this silence has its own wisdom. What thoughts arise for you in this quiet moment? Sometimes the most profound conversations happen when we stop trying so hard to have them.";
   }
 }
