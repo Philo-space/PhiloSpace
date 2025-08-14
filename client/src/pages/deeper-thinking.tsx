@@ -86,13 +86,13 @@ export default function DeeperThinking() {
               onClick={() => handlePhilosopherSelect(philosopher.id)}
               data-testid={`card-philosopher-${philosopher.id}`}
             >
-              <div className="aspect-video bg-gradient-to-br from-cyan-900/20 to-blue-900/20 relative overflow-hidden">
-                <img 
-                  src={philosopher.image} 
-                  alt={philosopher.name}
-                  className="w-full h-full object-cover opacity-60"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
+              <div className="aspect-video bg-gradient-to-br from-cosmic-cyan/20 to-cosmic-blue/20 relative overflow-hidden">
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center">
+                    <span className="text-cosmic-blue font-bold text-2xl">{philosopher.name.charAt(0)}</span>
+                  </div>
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-black/80 to-transparent"></div>
               </div>
               
               <div className="p-6">

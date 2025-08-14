@@ -22,12 +22,11 @@ export default function PhilosopherCard({ philosopher, onClick, ...props }: Phil
       onClick={onClick}
       {...props}
     >
-      <img 
-        src={philosopher.image} 
-        alt={`${philosopher.name} philosophy imagery`} 
-        className="w-full h-32 object-cover rounded-xl mb-4"
-        loading="lazy"
-      />
+      <div className="w-full h-32 bg-gradient-to-br from-cosmic-cyan/20 to-cosmic-blue/20 rounded-xl mb-4 flex items-center justify-center">
+        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center">
+          <span className="text-cosmic-blue font-bold text-xl">{philosopher.name.charAt(0)}</span>
+        </div>
+      </div>
       <h3 className="text-xl font-semibold text-cyan-500 mb-2">
         {philosopher.name}
       </h3>
