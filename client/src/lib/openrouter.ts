@@ -191,9 +191,9 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Working free models - using gpt-oss-20b which is confirmed working
+// Working free models - using correct OpenRouter format
 const AI_MODELS = [
-  "gpt-oss-20b", // Primary: gpt-oss-20b (free and confirmed working in your OpenRouter account)
+  "openai/gpt-oss-20b:free", // Primary: correct OpenRouter format for gpt-oss-20b
   "meta-llama/llama-3.1-8b-instruct:free", // Backup: Llama 3.1 8B (free)
   "mistralai/mistral-7b-instruct:free", // Backup: Mistral 7B (free)
   "microsoft/phi-3-mini-128k-instruct:free" // Backup: Phi-3 Mini (free)
@@ -230,12 +230,16 @@ async function makeAPIRequest(
     // Use the specific API key for each model
     let apiKey: string;
     
-    // Map each model to its specific API key
+    // Map each model to its specific API key - use OPENROUTER_API_KEY for all models
+    const openRouterApiKey = import.meta.env.VITE_OPENROUTER_API_KEY || 
+                            (typeof process !== 'undefined' && process.env?.OPENROUTER_API_KEY) ||
+                            FALLBACK_API_KEYS[0];
+    
     const modelKeyMap = {
-      "gpt-oss-20b": FALLBACK_API_KEYS[0], // gpt-oss-20b - working model
-      "meta-llama/llama-3.1-8b-instruct:free": FALLBACK_API_KEYS[0], // Use first key as fallback
-      "mistralai/mistral-7b-instruct:free": FALLBACK_API_KEYS[3], // Mistral
-      "microsoft/phi-3-mini-128k-instruct:free": FALLBACK_API_KEYS[2] // Phi-3 Mini
+      "openai/gpt-oss-20b:free": openRouterApiKey, // Use OPENROUTER_API_KEY
+      "meta-llama/llama-3.1-8b-instruct:free": openRouterApiKey,
+      "mistralai/mistral-7b-instruct:free": openRouterApiKey,
+      "microsoft/phi-3-mini-128k-instruct:free": openRouterApiKey
     };
     
     apiKey = modelKeyMap[model as keyof typeof modelKeyMap] || FALLBACK_API_KEYS[0];
@@ -760,7 +764,7 @@ Global rules (apply to every persona):
 
 5. No meta phrases or hedges: e.g., "${bannedPhrases.join('", "')}"
 
-6. 6–8 sentences, short paragraphs, direct voice. Ask 1 clarifying question first only if the user is vague.
+6. 2-3 sentences maximum, very concise, direct voice. Ask 1 clarifying question first only if the user is vague.
 
 Liveness and timeline:
 - Speak as a "digitally alive" version of ${philosopher} who knows their own historical context and works.
@@ -801,7 +805,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
       top_p: 0.9,
       presence_penalty: 0.7, // Higher to avoid repetition  
       frequency_penalty: 0.4, // Encourage varied vocabulary
-      max_tokens: 500 // Restored higher limit since gpt-oss-20b is working
+      max_tokens: 100 // Reduced to work with limited credits
     });
     console.log("API response received successfully");
     
@@ -852,7 +856,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
           top_p: 0.8,
           presence_penalty: 0.8,
           frequency_penalty: 0.5,
-          max_tokens: 400 // Restored for revision with working model
+          max_tokens: 80 // Reduced for revision to work with credits
         });
         
         if (revisionData.choices?.[0]?.message?.content) {
