@@ -62,14 +62,13 @@ export default function UncertaintyDialogue() {
   const [hasStarted, setHasStarted] = useState(false);
 
   const { messages, sendMessage, isLoading } = useAiDialogue(
-    id as string,
-    philosopher?.personality || ''
+    id as string
   );
 
   useEffect(() => {
     if (philosopher && !hasStarted && messages.length === 0) {
       // Add the initial question as the first AI message
-      sendMessage('Initial greeting', philosopher.initialQuestion);
+      sendMessage(philosopher.initialQuestion);
       setHasStarted(true);
     }
   }, [philosopher, hasStarted, messages.length, sendMessage]);
