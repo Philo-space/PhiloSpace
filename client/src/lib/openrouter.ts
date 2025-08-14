@@ -244,6 +244,11 @@ async function makeAPIRequest(
     content = content.replace(/([a-z])([A-Z])/g, '$1 $2'); // Add spaces between words that run together
     content = content.replace(/\s+/g, ' '); // Clean up multiple spaces
     
+    // Ensure response ends with proper punctuation
+    if (content && !content.match(/[.!?]$/)) {
+      content = content + '.';
+    }
+    
     return {
       choices: [{
         message: {
@@ -676,8 +681,9 @@ Respond as ${philosopher} would naturally respond to: "${userMessage}"
 Keep your response:
 - Natural and conversational 
 - True to your historical perspective and wisdom
-- About 5-8 sentences
+- About 4-6 sentences (concise but complete)
 - Focused on the user's question
+- End with proper punctuation
 
 Just be ${philosopher} and speak naturally.`;
 
@@ -697,13 +703,13 @@ Just be ${philosopher} and speak naturally.`;
   console.log("User message:", userMessage);
   
   try {
-    // Use highly optimized parameters for credit efficiency
+    // Use optimized parameters for fast, complete responses
     const data = await makeAPIRequest(messages, 0, {
-      temperature: 0.4, // Lower for more consistent character
-      top_p: 0.9,
-      presence_penalty: 0.7, // Higher to avoid repetition  
-      frequency_penalty: 0.4, // Encourage varied vocabulary
-      max_tokens: 200 // Increased for 5-10 sentence responses
+      temperature: 0.6, // Balanced for natural conversation
+      top_p: 0.95,
+      presence_penalty: 0.6, // Moderate to avoid repetition  
+      frequency_penalty: 0.3, // Lower for faster generation
+      max_tokens: 180 // Optimal for complete 5-8 sentence responses
     });
     console.log("API response received successfully");
     
