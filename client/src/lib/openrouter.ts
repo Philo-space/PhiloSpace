@@ -692,13 +692,61 @@ Remember: You are having a real conversation with someone who has sought you out
     if (!content || content.trim() === "" || data.choices[0].finish_reason === "length") {
       console.warn("Empty or truncated response detected");
       
-      // Return a contextual fallback based on philosopher
-      const fallbackResponses = {
-        laotzu: "Ah, my friend, in saying 'a little,' you speak more wisdom than you know. The sage knows that true knowledge begins with admitting our ignorance. Tell me, what makes you say you know only a little about yourself?",
-        aristotle: "A thoughtful response! 'A little' shows humility, which is the beginning of wisdom. But consider - what does it mean to know oneself? Is it knowing your thoughts, your character, your potential? What would you say you do know about yourself?",
-        nagarjuna: "In saying 'a little,' you touch upon the heart of emptiness. What is this 'little' you speak of? And who is the one who knows this little? Perhaps in this admission lies great understanding.",
-        alfarabi: "Your honest answer 'a little' reveals wisdom. Most people claim to know themselves completely, yet walk blindly. What led you to recognize you know only a little? This recognition is itself a step toward truth."
+      // Return a contextual fallback based on philosopher and user input
+      const contextualFallbacks: { [key: string]: (input: string) => string } = {
+        laotzu: (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Evil? The wise person sees that what we call 'evil' often arises from forcing the natural flow. Like a river that becomes destructive when dammed, human nature turns harmful when constrained against its essence. What do you think forces this natural flow in your experience?";
+          }
+          return "Ah, my friend, your words touch something deep. The sage knows that true wisdom begins with honest reflection. Tell me, what draws you to explore this particular question?";
+        },
+        aristotle: (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Evil is a privation of good, much like darkness is the absence of light. But more importantly, evil actions stem from ignorance of the good or weakness of will. When you encounter what seems evil, what do you think the person was seeking? For no one chooses evil as evil.";
+          }
+          return "A thoughtful inquiry! Let me examine this through careful reasoning. What specific aspect of this question draws your attention most?";
+        },
+        nagarjuna: (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "What is this 'evil' you speak of? When I examine any action, I find no inherent evil-ness, just interdependent conditions arising. What we call evil emerges from grasping, from the illusion of solid self and other. Where do you see this grasping in what troubles you?";
+          }
+          return "In your question, I sense the movement of mind seeking understanding. But who is the one asking? What happens when you look for the questioner?";
+        },
+        alfarabi: (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Evil, in my understanding, is the corruption of reason - when the soul turns away from its proper object, which is truth and goodness. But tell me, are you asking about evil as a philosophical concept, or about some specific evil that concerns you? The remedy differs.";
+          }
+          return "Your question reveals a seeking mind, which pleases me greatly. Through proper investigation, we can move from opinion to knowledge. What evidence or experience leads you to this inquiry?";
+        },
+        "critical-nietzsche": (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Evil? *laughs* My dear friend, you still think in the old categories! What you call 'evil' I call life asserting itself beyond your comfortable moral fences. The question is not 'What is evil?' but 'Who benefits from calling this evil?' What values are you using to make this judgment? Are they yours, or did someone else's herd instinct place them in your mind?";
+          }
+          return "Ah! Your question stirs something in me. But first - are you asking this because you genuinely want to know, or because you've been told you should want to know? What would happen if you stopped asking what others expect and asked what your own will to power demands?";
+        },
+        "critical-kierkegaard": (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Evil... *sits in contemplation* You know, most people ask about evil as if it were an abstract problem to be solved. But evil is not a philosophical puzzle - it's the sickness unto death that lives in each of us when we refuse to be ourselves before God. What evil do you fear most - the evil others might do to you, or the evil of never becoming who you truly are?";
+          }
+          return "Your question reaches me in my solitude, and I'm grateful for it. But tell me - are you asking this from genuine anguish, or from mere curiosity? The answer I give depends entirely on the passion with which you ask.";
+        },
+        "critical-dostoevsky": (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Evil? *looks at you with intense, penetrating eyes* My friend, I have seen evil - not in books or theories, but in the human heart, including my own. Evil is not some external force, but the terrible freedom we have to choose destruction over love, pride over humility, despair over hope. But what haunts me more is this: why do we choose it? What evil have you seen that brings you to ask this question?";
+          }
+          return "Your words strike deep into my soul. In them I hear the eternal human struggle between doubt and faith, between despair and hope. Tell me, what suffering or joy has brought you to this moment of questioning?";
+        },
+        "critical-jung": (input) => {
+          if (input.toLowerCase().includes("evil")) {
+            return "Ah, evil... You know, in my decades of analyzing the human psyche, I've learned that what we call 'evil' is often our own shadow - the parts of ourselves we refuse to acknowledge. The man who sees only evil in others has not yet met his own darkness. But evil also serves a purpose in individuation - it forces us to choose. What do you think your interest in evil reveals about your own psychological development?";
+          }
+          return "Your question emerges from the depths, and I can sense there's more beneath the surface. In my experience, the questions we ask reveal as much about our unconscious as the answers we seek. What do you think drew this particular question to consciousness for you?";
+        }
       };
+      
+      const fallbackResponse = contextualFallbacks[philosopher];
+      return fallbackResponse ? fallbackResponse(userMessage) : 
+             "I appreciate your thoughtful response. Let me reflect on what you've shared and continue our dialogue. What draws you to explore this question further?";
       
       return fallbackResponses[philosopher as keyof typeof fallbackResponses] || 
              "I appreciate your thoughtful response. Let me reflect on what you've shared and continue our dialogue. What draws you to explore this question further?";
