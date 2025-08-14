@@ -165,52 +165,54 @@ export default function ArchitectureCategory() {
       )}
 
       {/* Messages */}
-      <main className="flex-1 p-6 overflow-y-auto">
-        <div className="max-w-4xl mx-auto space-y-6">
-          {messages.map((message, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
-            >
-              <DialogueBubble 
-                className={message.role === 'user' 
-                  ? 'bg-gray-700 max-w-md' 
-                  : 'bg-gradient-to-br from-cyan-900/20 to-blue-800/20 border border-cyan-500/20 max-w-2xl'
-                }
+      <main className="flex-1 overflow-y-auto pb-20">
+        <div className="p-6 space-y-6">
+          <div className="max-w-4xl mx-auto space-y-6">
+            {messages.map((message, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
               >
-                <p className="text-gray-100 leading-relaxed" data-testid={`message-${message.role}-${index}`}>
-                  {message.content}
-                </p>
-              </DialogueBubble>
-            </motion.div>
-          ))}
-          
-          {isLoading && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex justify-start"
-            >
-              <DialogueBubble className="bg-gradient-to-br from-cyan-900/20 to-blue-800/20 border border-cyan-500/20 max-w-2xl">
-                <div className="flex items-center space-x-2">
-                  <div className="flex space-x-1">
-                    <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" />
-                    <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}} />
-                    <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}} />
+                <DialogueBubble 
+                  className={message.role === 'user' 
+                    ? 'bg-gray-700 max-w-md' 
+                    : 'bg-gradient-to-br from-cyan-900/20 to-blue-800/20 border border-cyan-500/20 max-w-2xl'
+                  }
+                >
+                  <p className="text-gray-100 leading-relaxed" data-testid={`message-${message.role}-${index}`}>
+                    {message.content}
+                  </p>
+                </DialogueBubble>
+              </motion.div>
+            ))}
+            
+            {isLoading && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex justify-start"
+              >
+                <DialogueBubble className="bg-gradient-to-br from-cyan-900/20 to-blue-800/20 border border-cyan-500/20 max-w-2xl">
+                  <div className="flex items-center space-x-2">
+                    <div className="flex space-x-1">
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}} />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}} />
+                    </div>
+                    <span className="text-gray-400 text-sm">Exploring...</span>
                   </div>
-                  <span className="text-gray-400 text-sm">Exploring...</span>
-                </div>
-              </DialogueBubble>
-            </motion.div>
-          )}
+                </DialogueBubble>
+              </motion.div>
+            )}
+          </div>
         </div>
       </main>
 
-      {/* Input */}
-      <footer className="p-6 border-t border-gray-800">
+      {/* Input - Fixed positioning */}
+      <footer className="fixed bottom-0 left-0 right-0 p-4 pb-20 bg-gradient-to-t from-gray-900 via-gray-900/95 to-gray-900/80 border-t border-gray-800 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-end space-x-4">
             <div className="flex-1">
