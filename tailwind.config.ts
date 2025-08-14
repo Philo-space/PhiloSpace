@@ -61,6 +61,13 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+        // Cosmic color palette
+        "cosmic-black": "var(--cosmic-black)",
+        "cosmic-blue": "var(--cosmic-blue)",
+        "cosmic-cyan": "var(--cyan-bright)",
+        "cosmic-teal": "var(--teal-deep)",
+        "electric-blue": "var(--electric-blue)",
+        "soft-white": "var(--soft-white)",
       },
       keyframes: {
         "accordion-down": {
