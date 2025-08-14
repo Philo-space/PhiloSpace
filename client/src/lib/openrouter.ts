@@ -191,13 +191,13 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Multiple AI models for fallback - Prioritizing free/low-cost models
+// Multiple FREE AI models for fallback - Only using free models with provided API keys
 const AI_MODELS = [
   "meta-llama/llama-3.1-8b-instruct:free", // Free Llama 3.1 8B
   "microsoft/phi-3-mini-128k-instruct:free", // Free Phi-3 Mini
   "mistralai/mistral-7b-instruct:free", // Free Mistral 7B
-  "openai/gpt-4o-mini-2024-07-18", // GPT-4o Mini (backup)
-  "anthropic/claude-3-haiku-20240307" // Claude 3 Haiku (backup)
+  "google/gemma-2-2b-it:free", // Free Gemma 2 2B
+  "nousresearch/hermes-3-llama-3.1-405b:free" // Free Hermes 3
 ];
 
 // Multiple API keys for fallback
