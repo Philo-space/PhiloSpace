@@ -42,6 +42,7 @@ import Library from "@/pages/library";
 import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 import BottomNavigation from "@/components/bottom-navigation";
+import UncertaintyDialogue from "@/pages/uncertainty-dialogue";
 
 function Router() {
   return (
@@ -75,6 +76,7 @@ function Router() {
       <Route path="/analyzing-dots" component={AnalyzingDots} />
       <Route path="/disagreeing-all" component={DisagreeingAll} />
       <Route path="/dialogue/:philosopher" component={Dialogue} />
+      <Route path="/uncertainty-dialogue/:id" component={UncertaintyDialogue} />
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />
       <Route path="/profile" component={Profile} />
