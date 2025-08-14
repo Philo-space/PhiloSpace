@@ -703,13 +703,13 @@ Just be ${philosopher} and speak naturally.`;
   console.log("User message:", userMessage);
   
   try {
-    // Use optimized parameters for fast, complete responses
+    // Use highly optimized parameters for fastest responses
     const data = await makeAPIRequest(messages, 0, {
-      temperature: 0.6, // Balanced for natural conversation
-      top_p: 0.95,
-      presence_penalty: 0.6, // Moderate to avoid repetition  
-      frequency_penalty: 0.3, // Lower for faster generation
-      max_tokens: 180 // Optimal for complete 5-8 sentence responses
+      temperature: 0.7, // Higher for faster generation
+      top_p: 0.9, // Reduced for faster sampling
+      presence_penalty: 0.4, // Lower to reduce processing time
+      frequency_penalty: 0.2, // Minimal for speed
+      max_tokens: 120 // Reduced for faster response time
     });
     console.log("API response received successfully");
     

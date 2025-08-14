@@ -74,7 +74,7 @@ export default function ScientificDialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col pb-20">
+    <div className="min-h-screen cosmic-bg flex flex-col pb-32">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
         <button 
@@ -106,7 +106,7 @@ export default function ScientificDialogue() {
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full mb-4">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full mb-4 pb-16">
         {/* Starting message */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
