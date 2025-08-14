@@ -73,6 +73,15 @@
     background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
   }
   
+  /* Force text visibility in textareas */
+  textarea {
+    color: white !important;
+  }
+  
+  textarea::placeholder {
+    color: rgba(156, 163, 175, 1) !important;
+  }
+  
   .philosopher-card {
     background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.1) 0%, hsla(207, 100%, 50%, 0.1) 100%);
     border: 1px solid hsla(180, 100%, 50%, 0.3);
