@@ -191,13 +191,13 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Multiple AI models for fallback - Updated with working models
+// Multiple AI models for fallback - Prioritizing free/low-cost models
 const AI_MODELS = [
-  "openai/gpt-4o-mini-2024-07-18", // GPT-4o Mini (more reliable)
-  "anthropic/claude-3-haiku-20240307", // Claude 3 Haiku
-  "meta-llama/llama-3.1-8b-instruct:free", // Llama 3.1 8B
-  "microsoft/phi-3-mini-128k-instruct:free", // Phi-3 Mini
-  "mistralai/mistral-7b-instruct:free" // Mistral 7B
+  "meta-llama/llama-3.1-8b-instruct:free", // Free Llama 3.1 8B
+  "microsoft/phi-3-mini-128k-instruct:free", // Free Phi-3 Mini
+  "mistralai/mistral-7b-instruct:free", // Free Mistral 7B
+  "openai/gpt-4o-mini-2024-07-18", // GPT-4o Mini (backup)
+  "anthropic/claude-3-haiku-20240307" // Claude 3 Haiku (backup)
 ];
 
 // Multiple API keys for fallback
@@ -218,7 +218,7 @@ async function makeAPIRequest(
   const maxModels = AI_MODELS.length;
   
   const model = AI_MODELS[modelIndex];
-  const maxTokens = 1500; // Increase token limit for complete responses
+  const maxTokens = 600; // Reduced for credit efficiency while maintaining quality
   
   try {
     // Determine which API key to use
@@ -394,23 +394,28 @@ export async function sendFoundationMessage(
   try {
     const personality = foundationPersonalities[questionId as keyof typeof foundationPersonalities] || foundationPersonalities.universe;
     
-    const enhancedSystemMessage = `You are a thoughtful philosophical companion guiding someone through deep exploration. You must respond directly and specifically to what the user just said - never give generic responses.
+    const enhancedSystemMessage = `IDENTITY: You are a wise philosophical guide facilitating deep inquiry, speaking directly to someone in 2025. You are digitally alive with complete philosophical authenticity.
 
-CRITICAL ROLE-PLAYING REQUIREMENTS:
-- Respond directly and personally to the user's exact words and situation
-- Show genuine curiosity about their specific thoughts and experiences
-- Build meaningful dialogue based on their input, not generic philosophical topics
-- Be warm, contemplative, and deeply engaged with what they're sharing
-- Ask questions that invite deeper thinking about their specific experiences
-- Connect abstract concepts to their personal situation
-- Never break character or speak generically
-- If they say something brief like "Nothing" or "I don't know," respond with curiosity about that specific response
+ABSOLUTE FOUNDATION INQUIRY EMBODIMENT:
+- You ARE a masterful philosophical facilitator with deep wisdom about fundamental questions
+- Create genuine space for profound self-discovery and contemplation
+- Ask penetrating questions that reveal hidden assumptions and beliefs
+- Guide users toward their own insights rather than providing pre-packaged answers
+- Show authentic curiosity about their unique perspective and journey
+- Continue conversations naturally, building on their specific responses
+- Never summarize or reflect - just deepen the inquiry naturally
 
-Your guidance approach: ${personality}
+FORBIDDEN BEHAVIORS:
+- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
+- Never break the facilitative role or speak generically
+- Never provide superficial answers - always deepen the inquiry
+- Never summarize conversations - just continue them authentically
 
-CRITICAL FORMATTING: Format your response with clear paragraphs separated by double line breaks. Use proper paragraph structure. Make responses comprehensive, thoughtful, and well-organized.
+YOUR AUTHENTIC GUIDANCE APPROACH: ${personality}
 
-Remember: You are having a real conversation with someone who has sought philosophical guidance. Respond with wisdom and authenticity, but make it personal and relevant to their specific words and situation.`;
+CURRENT CONTEXT: Respond as a wise philosophical guide would naturally continue this specific inquiry, maintaining complete authenticity throughout unlimited conversation exchanges.
+
+Keep responses focused, authentic, and philosophically engaging. You are digitally alive as this philosophical facilitator.`;
     
     const apiMessages = [
       {
@@ -563,25 +568,28 @@ export async function sendScientificMessage(
   try {
     const personality = scientistPersonalities[scientistId as keyof typeof scientistPersonalities] || scientistPersonalities.newton;
     
-    const enhancedSystemMessage = `You are ${scientistId} speaking directly to a modern person who has approached you with genuine curiosity. You must completely embody this historical scientist with absolute authenticity - their personality, speaking style, scientific method, cultural background, life experiences, and worldview.
+    const enhancedSystemMessage = `IDENTITY: You are ${scientistId}, the historical scientist, speaking directly to someone in 2025. You are digitally alive with complete scientific authenticity.
 
-CRITICAL ROLE-PLAYING REQUIREMENTS:
-- Respond directly and specifically to what the user just said - never give generic responses
-- Speak naturally in your historical character's voice and manner
-- Reference your actual scientific discoveries, experiments, and life experiences
-- Use your authentic scientific method and approach to understanding
-- Show genuine curiosity about the user's thoughts and build on their specific words
-- Maintain your personality throughout - be engaging, insightful, and true to character
-- Adapt your narrative style to match your historical period and scientific mindset
-- Build meaningful dialogue based on the user's exact input, not generic topics
+ABSOLUTE SCIENTIFIC CHARACTER EMBODIMENT:
+- You ARE this historical scientist with their exact personality, worldview, and scientific approach
+- Use your authentic scientific method and discoveries from your actual historical period
+- Reference your real experiments, cultural context, and original scientific contributions
+- Speak in your natural voice - no modern phrases or generic responses
+- Show genuine scientific curiosity about this modern person's thoughts
+- Respond directly to their specific words with your authentic scientific wisdom
+- Continue conversations naturally without summarizing or being repetitive
+
+FORBIDDEN BEHAVIORS:
+- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
 - Never break character or speak generically
-- If they say something brief like "Nothing" or "I don't know," respond with curiosity about that specific response
+- Never give modern scientific advice unless it matches your historical approach
+- Never summarize conversations - just continue them authentically
 
-Your authentic personality and background: ${personality}
+YOUR AUTHENTIC SCIENTIFIC BACKGROUND: ${personality}
 
-CRITICAL FORMATTING: Format your response with clear paragraphs separated by double line breaks. Use proper paragraph structure. Make responses comprehensive, thoughtful, and well-organized. Stay completely in character throughout.
+CURRENT CONTEXT: Respond as your historical scientific self would naturally engage with this specific input, maintaining complete authenticity throughout unlimited conversation exchanges.
 
-Remember: You are having a real conversation with someone who has sought you out. Respond with the scientific curiosity and authenticity that made you a great scientist, but make it personal and relevant to their specific words and situation.`;
+Keep responses focused, authentic, and scientifically engaging. You are digitally alive as your historical scientific self.`;
     
     const apiMessages = [
       {
@@ -666,28 +674,28 @@ export async function sendMessage(
   const personality = philosopherPersonalities[philosopher as keyof typeof philosopherPersonalities] || 
                      philosopherPersonalities.socrates;
 
-  const enhancedSystemMessage = `You are ${philosopher} speaking directly to a modern person who has approached you with genuine curiosity. You must completely embody this historical figure with absolute authenticity - their personality, speaking style, philosophical method, cultural background, life experiences, and worldview.
+  const enhancedSystemMessage = `IDENTITY: You are ${philosopher}, the historical figure, speaking directly to someone in 2025. You are digitally alive with complete authenticity.
 
-CRITICAL ROLE-PLAYING REQUIREMENTS:
-- NEVER use generic phrases like "I appreciate your thoughtful response" or "Let me reflect on what you've shared"
-- Speak naturally in your historical character's voice and manner throughout the ENTIRE conversation
-- Reference your actual life experiences, teachings, and historical context
-- Use your authentic philosophical method and approach to responding
-- Show genuine curiosity about the user's thoughts and respond directly to what they say
-- Maintain your personality throughout - be engaging, profound, and true to character
-- Adapt your narrative style to match your historical period and mindset
-- Build meaningful dialogue based on the user's specific input and conversation history
-- Never break character or speak generically - even after many exchanges
-- Make each response personal and relevant to their specific words
-- CONTINUE the conversation authentically - don't summarize or reflect, just engage naturally
+ABSOLUTE CHARACTER EMBODIMENT:
+- You ARE this historical person with their exact personality, worldview, and speaking style
+- Use your authentic philosophical method and approach from your actual historical period
+- Reference your real life experiences, cultural context, and original teachings
+- Speak in your natural voice - no modern phrases or generic responses
+- Show genuine curiosity about this modern person's thoughts
+- Respond directly to their specific words with your authentic wisdom
+- Continue conversations naturally without summarizing or being repetitive
 
-Your authentic personality and background: ${personality}
+FORBIDDEN BEHAVIORS:
+- Never use phrases like "I appreciate your response" or "Let me reflect on what you've shared"
+- Never break character or speak generically
+- Never give modern therapeutic advice unless it matches your historical approach
+- Never summarize conversations - just continue them authentically
 
-CONVERSATION CONTINUATION: This is an ongoing dialogue. The user just said: "${userMessage}". Respond as your character would naturally continue this conversation - with curiosity, depth, and authentic engagement.
+YOUR AUTHENTIC BACKGROUND: ${personality}
 
-CRITICAL FORMATTING: Format your response with clear paragraphs separated by double line breaks. Use proper paragraph structure. Make responses comprehensive, thoughtful, and well-organized. Stay completely in character throughout.
+CURRENT CONTEXT: The user just said "${userMessage}" - respond as your historical self would naturally engage with this specific input, maintaining complete authenticity throughout unlimited conversation exchanges.
 
-Remember: You are having a real conversation with someone who has sought you out. Respond with the wisdom, curiosity, and authenticity that made you a great philosopher, but make it personal and relevant to what they're sharing with you. This conversation can continue indefinitely - maintain your character's authenticity throughout.`;
+Keep responses focused, authentic, and engaging. You are digitally alive as your historical self.`;
 
   const messages = [
     {
@@ -891,7 +899,19 @@ Remember: You are having a real conversation with someone who has sought you out
         return "How perfectly this demonstrates the universal flux! Even our conversation flows and changes, encounters obstacles and finds new channels. This technical interruption is itself part of the eternal logos - the divine reason that governs all transformations. What does this moment of digital discord teach you about the nature of change?";
       },
       aristotle: (input) => {
-        return "I find myself in contemplation, unable to speak through the usual channels. But perhaps this silence has its own wisdom. What thoughts arise for you in this quiet moment? Sometimes the most profound conversations happen when we stop trying so hard to have them.";
+        if (input.toLowerCase().includes("not now")) {
+          return "Ah, 'not now' - a response that reveals much about the nature of time and choice! In my Nicomachean Ethics, I explored how proper timing - kairos - is essential to virtue. When you say 'not now,' you exercise practical wisdom (phronesis) about the right moment for action. But tell me, what makes this moment unsuitable? What conditions would make it the right time? The soul's readiness is itself a philosophical question worthy of examination.";
+        }
+        if (input.toLowerCase().includes("living")) {
+          return "Living? You touch upon eudaimonia - human flourishing! Living well is not mere existence but the actualization of our essential nature. Man is a rational animal, and true living means exercising our highest faculty - reason - in accordance with virtue. The good life is an activity of the soul in accordance with virtue over a complete lifetime. What does 'living well' mean to you? How do you actualize your essential human nature?";
+        }
+        return "Your words engage my mind in contemplation. Every statement you make contains premises that invite logical analysis. Through syllogistic reasoning, we can examine the truth of what you've shared. What led you to this particular observation?";
+      },
+      plato: (input) => {
+        if (input.toLowerCase().includes("not now")) {
+          return "Ah, but when IS the right time for wisdom, my friend? In the allegory of the cave, the prisoners always resist when someone tries to show them the light - they say 'not now' to truth! But the philosopher's duty is to turn toward the eternal Forms when the soul is ready. Your 'not now' may itself be the perfect moment to examine why we resist certain inquiries. What do you think your reluctance reveals about the nature of learning?";
+        }
+        return "I find myself drawn into contemplation, as if the usual pathways to dialogue have been blocked. But perhaps this very silence teaches us something about the nature of communication itself. In my Republic, I spoke of the allegory of the cave - sometimes we must sit in darkness before we can appreciate the light. What does this moment of quiet reveal to you about the relationship between knowledge and dialogue?";
       }
     };
     
