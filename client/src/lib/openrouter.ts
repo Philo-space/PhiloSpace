@@ -191,12 +191,12 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Working free models - tested and verified working with OpenRouter
+// Working free models - using gpt-oss-20b which is confirmed working
 const AI_MODELS = [
-  "deepseek/deepseek-chat", // DeepSeek Chat (free and working)
-  "meta-llama/llama-3.1-8b-instruct:free", // Llama 3.1 8B (free)
-  "mistralai/mistral-7b-instruct:free", // Mistral 7B (free)
-  "microsoft/phi-3-mini-128k-instruct:free" // Phi-3 Mini (free)
+  "gpt-oss-20b", // Primary: gpt-oss-20b (free and confirmed working in your OpenRouter account)
+  "meta-llama/llama-3.1-8b-instruct:free", // Backup: Llama 3.1 8B (free)
+  "mistralai/mistral-7b-instruct:free", // Backup: Mistral 7B (free)
+  "microsoft/phi-3-mini-128k-instruct:free" // Backup: Phi-3 Mini (free)
 ];
 
 // Multiple API keys for fallback
@@ -232,7 +232,7 @@ async function makeAPIRequest(
     
     // Map each model to its specific API key
     const modelKeyMap = {
-      "deepseek/deepseek-chat": FALLBACK_API_KEYS[1], // DeepSeek Chat
+      "gpt-oss-20b": FALLBACK_API_KEYS[0], // gpt-oss-20b - working model
       "meta-llama/llama-3.1-8b-instruct:free": FALLBACK_API_KEYS[0], // Use first key as fallback
       "mistralai/mistral-7b-instruct:free": FALLBACK_API_KEYS[3], // Mistral
       "microsoft/phi-3-mini-128k-instruct:free": FALLBACK_API_KEYS[2] // Phi-3 Mini
@@ -760,7 +760,7 @@ Global rules (apply to every persona):
 
 5. No meta phrases or hedges: e.g., "${bannedPhrases.join('", "')}"
 
-6. 3-4 sentences maximum, direct voice. Ask 1 clarifying question first only if the user is vague.
+6. 6–8 sentences, short paragraphs, direct voice. Ask 1 clarifying question first only if the user is vague.
 
 Liveness and timeline:
 - Speak as a "digitally alive" version of ${philosopher} who knows their own historical context and works.
@@ -801,7 +801,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
       top_p: 0.9,
       presence_penalty: 0.7, // Higher to avoid repetition  
       frequency_penalty: 0.4, // Encourage varied vocabulary
-      max_tokens: 150 // Drastically reduced to work with remaining credits
+      max_tokens: 500 // Restored higher limit since gpt-oss-20b is working
     });
     console.log("API response received successfully");
     
@@ -852,7 +852,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
           top_p: 0.8,
           presence_penalty: 0.8,
           frequency_penalty: 0.5,
-          max_tokens: 120 // Further reduced for revision
+          max_tokens: 400 // Restored for revision with working model
         });
         
         if (revisionData.choices?.[0]?.message?.content) {
