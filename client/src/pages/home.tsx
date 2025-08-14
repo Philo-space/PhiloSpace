@@ -139,12 +139,16 @@ export default function Home() {
       {/* Main Content Area */}
       <main className="flex-1 flex items-center justify-center px-6 pb-24">
         <div className="text-center">
-          <div className="relative mb-8">
-            <CosmicDot onClick={handleDotClick} data-testid="button-cosmic-dot" />
-          </div>
+          <button 
+            onClick={handleDotClick}
+            className="text-cyan-400 hover:text-cyan-300 underline text-lg transition-colors"
+            data-testid="button-cosmic-dot"
+          >
+            Begin your journey
+          </button>
           
-          <p className="text-gray-400 text-sm max-w-md mx-auto" data-testid="text-instruction">
-            Touch the cosmic dot to begin your journey into the depths of philosophical inquiry
+          <p className="text-gray-400 text-sm max-w-md mx-auto mt-4" data-testid="text-instruction">
+            Click to begin your journey into the depths of philosophical inquiry
           </p>
         </div>
       </main>
