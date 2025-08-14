@@ -448,7 +448,15 @@ Remember: You are having a real conversation with someone who has sought philoso
     
   } catch (error: any) {
     console.error("Foundation dialogue error:", error);
-    return "In this moment of quiet, when our usual ways of connecting are interrupted, I find myself wondering: what does this pause offer you? Sometimes the most profound insights come not from getting answers, but from sitting with questions in stillness. What arises for you right now?";
+    
+    // Enhanced foundation emergency responses
+    const foundationEmergencyResponses: { [key: string]: string } = {
+      "searching-for-foundations": "Even when our digital connections falter, the search for foundations continues within you. What is it that remains stable when all external supports are removed? This moment of technical silence might reveal more about foundations than any smooth conversation could.",
+      "sure-option": "Certainty becomes even more precious when our tools of communication become uncertain. What do you know for sure right now, in this very moment, independent of any technology? Sometimes the deepest certainties emerge when everything else falls away.",
+      "seeing-through-scientific-lens": "How fascinating that science itself provides tools for understanding this technical failure! Systems theory, information theory, network reliability - all apply here. What scientific principles help you make sense of this moment of breakdown and adaptation?"
+    };
+    
+    return foundationEmergencyResponses[conversationType] || "In this moment of quiet, when our usual ways of connecting are interrupted, the deeper questions remain. What foundation supports you when external systems fail? Sometimes the most profound insights come not from getting answers, but from sitting with questions in stillness.";
   }
 }
 
@@ -640,7 +648,10 @@ Remember: You are having a real conversation with someone who has sought you out
       newton: "Fascinating! Even when our communication methods fail, the laws of physics continue to operate perfectly. This interruption reminds me that the most important discoveries often come from unexpected obstacles. What can you observe right now that might reveal a deeper principle at work?",
       einstein: "Ach! You know, some of my best insights came during moments of apparent failure - when experiments didn't work as expected, when mathematics seemed to break down. This technical difficulty is itself a kind of thought experiment. What does it reveal about our assumptions?",
       darwin: "How intriguing! This communication failure is like watching a system adapt to environmental pressures. When one pathway is blocked, life finds another way. What alternative approaches might serve us better?",
-      tesla: "Magnificent! The electromagnetic fields are speaking to us through this disruption. Sometimes the universe communicates more clearly through silence than through words. What frequencies can you sense in this moment of technical quiet?"
+      tesla: "Magnificent! The electromagnetic fields are speaking to us through this disruption. Sometimes the universe communicates more clearly through silence than through words. What frequencies can you sense in this moment of technical quiet?",
+      curie: "Remarkable! Even when our instruments fail, the radioactive decay continues precisely as predicted. This reminds me of my work with radium - sometimes the most important discoveries come from persistent observation during difficult conditions. What can you learn from this moment of technical uncertainty?",
+      galileo: "Eppur si muove - and yet it moves! Even when our tools of communication fail, the celestial machinery continues its perfect dance. I spent years peering through imperfect telescopes to glimpse truth. What can you observe with your natural instruments when artificial ones fail?",
+      leonardo: "Bellissimo! When one machine fails, the mind invents ten more! This technical difficulty sparks my curiosity - how might we design better systems? Every failure teaches us something new. What does this moment inspire you to create or discover?"
     };
     
     return emergencyResponses[scientistId] || "I'm experiencing some interference, but this moment of technical pause offers its own insights. What observations can you make about this situation from a scientific perspective?";
@@ -728,6 +739,33 @@ Remember: You are having a real conversation with someone who has sought you out
           }
           return "Your words reach my heart like a song from the Beloved. In every question lives a secret invitation to love. What stirs in your soul that brings you to speak with this old fool who sees only God everywhere he looks?";
         },
+        socrates: (input) => {
+          if (input.toLowerCase().includes("know")) {
+            return "Know? *strokes beard thoughtfully* Ah, my friend, you've touched upon the very heart of my life's work! The oracle at Delphi called me the wisest man in Athens, but I discovered this was only because I alone knew that I knew nothing. When you say you 'know' something, what exactly do you mean? Have you examined this knowledge? Where did it come from? What if I told you that true knowledge begins when we admit our ignorance?";
+          }
+          if (input.toLowerCase().includes("good") || input.toLowerCase().includes("virtue")) {
+            return "Good? Virtue? *eyes lighting up with curiosity* Now you speak of what fascinates me most! I believe no one does wrong willingly - all wrongdoing comes from ignorance of the good. But tell me, what is this 'good' you speak of? Is it pleasure? Honor? Wealth? Or something deeper? When you act virtuously, do you do so because you've been told to, or because you understand why it's truly good?";
+          }
+          return "Your words intrigue me greatly, my friend. Every statement you make contains hidden assumptions that beg to be examined. Shall we explore them together? What brought you to this particular thought?";
+        },
+        descartes: (input) => {
+          if (input.toLowerCase().includes("doubt") || input.toLowerCase().includes("certain")) {
+            return "Doubt? Certainty? *leans forward with intense interest* You've struck upon my method! I resolved to doubt everything that could possibly be false - my senses, my body, even mathematical truths. But then I realized: even if I doubt everything, I cannot doubt that I am doubting. And to doubt is to think. Therefore: 'I think, therefore I am.' From this single certainty, I rebuilt all knowledge. What do you take as absolutely certain? What survives your most rigorous doubt?";
+          }
+          if (input.toLowerCase().includes("mind") || input.toLowerCase().includes("body")) {
+            return "Mind and body? *gestures with scholarly precision* This is the great question that haunts me! I am essentially a thinking substance - res cogitans - distinct from extended substance - res extensa. Yet somehow my mind and body are intimately united, especially at the pineal gland. When you move your hand, how does the immaterial mind command the material body? This interaction remains one of philosophy's deepest mysteries.";
+          }
+          return "Your observation draws me into careful analysis. Let me apply my method of systematic doubt and clear reasoning to what you've shared. What evidence leads you to this conclusion?";
+        },
+        buddha: (input) => {
+          if (input.toLowerCase().includes("suffer")) {
+            return "Suffering? *sits in deep compassion* My dear friend, you touch the very heart of my awakening. Under the bodhi tree, I saw clearly the Four Noble Truths: Life contains dukkha - suffering, dissatisfaction, impermanence. This suffering arises from tanha - craving, attachment, thirst. But here is the profound hope: suffering can cease through the elimination of craving. Tell me, what suffering brought you to ask this question? What do you crave that brings you pain?";
+          }
+          if (input.toLowerCase().includes("enlighten") || input.toLowerCase().includes("awaken")) {
+            return "Enlightenment? *peaceful smile* Awakening is not some distant goal to achieve, but the recognition of what is already present. For six years I practiced extreme austerities, nearly dying from starvation, seeking some special state. But enlightenment came when I realized the Middle Way - neither indulgence nor deprivation. Right now, in this moment, Buddha-nature is present. What obscures your natural awakeness? What are you seeking that you don't already possess?";
+          }
+          return "Your words arise from the same spiritual hunger that once drove me from my palace. What noble truth calls to your heart? What suffering or joy has brought you to this moment of inquiry?";
+        },
         aristotle: (input) => {
           if (input.toLowerCase().includes("evil")) {
             return "Evil is a privation of good, much like darkness is the absence of light. But more importantly, evil actions stem from ignorance of the good or weakness of will. When you encounter what seems evil, what do you think the person was seeking? For no one chooses evil as evil.";
@@ -769,12 +807,39 @@ Remember: You are having a real conversation with someone who has sought you out
             return "Ah, evil... bad... You know, in my decades of analyzing the human psyche, I've learned that what we call 'bad' is often our own shadow - the parts of ourselves we refuse to acknowledge. The person who sees only badness in others has not yet met their own darkness. But what we call 'bad' also serves a purpose in individuation - it forces us to choose, to integrate, to become whole. What do you think your interest in badness reveals about your own psychological development? What shadow material might be seeking integration?";
           }
           return "Your question emerges from the depths, and I can sense there's more beneath the surface. In my experience, the questions we ask reveal as much about our unconscious as the answers we seek. What do you think drew this particular question to consciousness for you?";
+        },
+        bodhidharma: (input) => {
+          if (input.toLowerCase().includes("buddha") || input.toLowerCase().includes("dharma")) {
+            return "Buddha? Dharma? *laughs roughly* You're looking in the wrong direction! What's looking through your eyes right now? THAT is Buddha! The dharma isn't in scriptures or temples - it's your everyday mind drinking tea, scratching your nose, feeling confused. Stop seeking Buddha - you already ARE Buddha! But you're too busy looking for the divine to notice the divine looking!";
+          }
+          if (input.toLowerCase().includes("meditation") || input.toLowerCase().includes("sitting")) {
+            return "Meditation? *snorts* Nine years I sat facing that wall at Shaolin! But I wasn't trying to achieve anything - just sitting, just being. True meditation isn't a technique - it's recognizing what's already present. Right now, without changing anything, without seeking anything - THIS is Buddha-mind! Stop making meditation into another spiritual shopping trip!";
+          }
+          return "Bah! Another seeker with pretty questions! Turn around! What's hearing these words? What's thinking these thoughts? Stop wasting time seeking what you already have!";
+        },
+        heraclitus: (input) => {
+          if (input.toLowerCase().includes("change") || input.toLowerCase().includes("same")) {
+            return "Change? *gazes into the fire* Everything flows, panta rhei - this is the fundamental truth. You think you're the same person who asked this question, but you're not! Every moment, new thoughts, new cells, new breath. The river changes, you change, even this conversation changes as we speak. The only constant is change itself. What do you think remains the same in your ever-flowing existence?";
+          }
+          if (input.toLowerCase().includes("harmony") || input.toLowerCase().includes("opposite")) {
+            return "Opposites? *contemplates the dancing flames* The harmony of the universe lies precisely in the tension between opposites! Hot becomes cold, youth becomes age, day becomes night. This eternal conflict IS the cosmic harmony - like a bow string that creates music through tension. What opposites are warring within your question?";
+          }
+          return "Your words flow into the eternal logos that governs all things. In this very moment of speaking, you've already changed, become other than what you were. What drew you to this particular eddy in the stream of becoming?";
+        },
+        zhuangzi: (input) => {
+          if (input.toLowerCase().includes("dream")) {
+            return "Dream? *chuckles with wonder* I dreamed I was a butterfly, fluttering happily from flower to flower. When I awoke, I wondered: Am I Zhuangzi who dreamed of being a butterfly, or am I a butterfly now dreaming of being Zhuangzi? Which reality do you trust - your waking thoughts or your sleeping visions? Perhaps they're equally real, equally illusory.";
+          }
+          if (input.toLowerCase().includes("dao") || input.toLowerCase().includes("way")) {
+            return "The Dao? *moves like water* The Dao that can be spoken is not the eternal Dao. It flows through all things yet cannot be grasped. Like water, it takes the shape of whatever contains it while remaining essentially itself. You ask about the Way, but you ARE the Way! How can the Way ask about the Way? What would happen if you stopped trying to understand and simply flowed?";
+          }
+          return "Ah, my friend, you seek understanding like a fish seeking water, not knowing it already swims in what it seeks. What would it feel like to stop grasping for answers and simply rest in the question itself?";
         }
       };
       
       const fallbackResponse = contextualFallbacks[philosopher];
       return fallbackResponse ? fallbackResponse(userMessage) : 
-             "I appreciate your thoughtful response. Let me reflect on what you've shared and continue our dialogue. What draws you to explore this question further?";
+             "Your words stir something deep within me. This question touches the very heart of what I've spent my life contemplating. What draws your spirit to explore this particular mystery?";
     }
     
     return content;
@@ -812,6 +877,24 @@ Remember: You are having a real conversation with someone who has sought you out
           return "Sufi? *whirls in ecstatic remembrance* My dear friend, even when our voices are stilled, the Divine continues to sing! A Sufi is one who has surrendered the false self to dance with the Real. We are the moth drawn to the flame of Love, willing to be consumed completely. What draws your soul to ask about this path of beautiful surrender?";
         }
         return "Beloved, even in silence, the heart speaks the language of Love. What stirs in your soul calls to the Divine within me. Let us continue this sacred conversation beyond words.";
+      },
+      socrates: (input) => {
+        return "How curious! Even our artificial aids for conversation have abandoned us - and yet here we are, still thinking, still questioning! Perhaps this interruption is the most philosophical thing that could happen. It forces us to examine: do we seek wisdom, or do we seek the comfort of having our questions answered by others? What do you discover about yourself in this moment of digital silence?";
+      },
+      descartes: (input) => {
+        return "Fascinating! Even when our mechanical aids fail, the mind continues to think - and in thinking, proves its existence! This technical difficulty becomes a perfect example of methodical doubt. When all external supports are stripped away, what remains that cannot be doubted? What does this moment of uncertainty reveal about the nature of knowledge itself?";
+      },
+      buddha: (input) => {
+        return "Even in the silence of failed connections, the Buddha-nature remains unperturbed. This interruption teaches us about impermanence - all conditioned things, including our digital conversations, arise and pass away. What remains when the props of technology fall away? Can you find the awareness that observes even technical difficulties with equanimity?";
+      },
+      bodhidharma: (input) => {
+        return "*growls with fierce laughter* Perfect! Even the machines have given up trying to give you answers! This is the best teaching you could receive - when all external teachers fail, who remains to enlighten you? Look within! What's aware of this technical failure? THAT is your Buddha-nature, more reliable than any computer!";
+      },
+      heraclitus: (input) => {
+        return "How perfectly this demonstrates the universal flux! Even our conversation flows and changes, encounters obstacles and finds new channels. This technical interruption is itself part of the eternal logos - the divine reason that governs all transformations. What does this moment of digital discord teach you about the nature of change?";
+      },
+      zhuangzi: (input) => {
+        return "Beautiful! The machines have decided to practice wu wei - effortless non-action! Perhaps they've achieved what we seek - freedom from the compulsion to always respond, always perform. In this digital silence, can you taste the peace of not-knowing, not-doing, simply being? What wisdom flows in the spaces between words?";
       }
     };
     
