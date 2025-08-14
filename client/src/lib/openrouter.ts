@@ -232,10 +232,19 @@ async function makeAPIRequest(
       stream: false
     });
 
+    // Filter out thinking tags from DeepSeek R1 responses
+    let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
+    
+    // Remove <think> and </think> blocks completely
+    content = content.replace(/<think>[\s\S]*?<\/think>\s*/gi, '');
+    
+    // Clean up any remaining artifacts
+    content = content.trim();
+    
     return {
       choices: [{
         message: {
-          content: response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?"
+          content: content
         }
       }]
     };
@@ -673,7 +682,9 @@ NATURAL CONVERSATION:
 - Never use these phrases: "${bannedPhrases.join('", "')}"
 - Stay focused on the conversation without meta-commentary
 
-Be completely natural and authentic as ${philosopher}. No analysis, no breaking character, just genuine philosophical engagement.`;
+Be completely natural and authentic as ${philosopher}. No analysis, no breaking character, no thinking process, just genuine philosophical engagement.
+
+CRITICAL: Respond directly as ${philosopher} without showing any reasoning, analysis, or thinking process. Give your philosophical response immediately.`;
 
   const messages = [
     {
