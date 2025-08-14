@@ -87,13 +87,22 @@ export function useAiDialogue(philosopher: string) {
         messages: updatedMessages
       };
       
-      const response = await apiRequest("/api/dialogues", {
+      const response = await fetch("/api/dialogues", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(dialogueData)
       });
       
-      if (response && !sessionId) {
-        setSessionId(response.id);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      
+      if (result && !sessionId) {
+        setSessionId(result.id);
       }
       
       // Also save to localStorage for Library display
@@ -101,7 +110,7 @@ export function useAiDialogue(philosopher: string) {
       const existingIndex = savedDialogues.findIndex((d: SavedDialogue) => d.philosopherId === philosopher);
       
       const localDialogueData: SavedDialogue = {
-        id: response?.id || (existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString()),
+        id: result?.id || (existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString()),
         philosopherName: getPhilosopherName(philosopher),
         philosopherId: philosopher,
         section: getSection(philosopher),

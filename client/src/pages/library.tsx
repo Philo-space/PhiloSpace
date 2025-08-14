@@ -34,7 +34,13 @@ export default function Library() {
   // Load dialogues from both database and localStorage
   const { data: dbDialogues = [], isLoading } = useQuery({
     queryKey: ['/api/dialogues'],
-    queryFn: () => apiRequest('/api/dialogues')
+    queryFn: async () => {
+      const response = await fetch('/api/dialogues');
+      if (!response.ok) {
+        throw new Error('Failed to fetch dialogues');
+      }
+      return response.json();
+    }
   });
 
   // Also get localStorage dialogues and merge them
@@ -70,9 +76,15 @@ export default function Library() {
   }, []).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 
   const deleteDialogueMutation = useMutation({
-    mutationFn: (dialogueId: string) => apiRequest(`/api/dialogues/${dialogueId}`, {
-      method: 'DELETE'
-    }),
+    mutationFn: async (dialogueId: string) => {
+      const response = await fetch(`/api/dialogues/${dialogueId}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete dialogue');
+      }
+      return response.json();
+    },
     onSuccess: (_, dialogueId) => {
       // Update localStorage
       const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
