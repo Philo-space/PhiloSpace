@@ -194,14 +194,14 @@ export default function FoundationDialogue() {
 
         {/* User Input Area */}
         <DialogueBubble>
-          <h4 className="font-semibold text-blue-500 mb-4" data-testid="text-your-response">
+          <h4 className="font-semibold text-cosmic-cyan mb-4" data-testid="text-your-response">
             Your Response
           </h4>
           <Textarea 
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent border border-cyan-500/30 rounded-lg p-4 text-white placeholder-gray-500 focus:border-cyan-500 focus:outline-none resize-none min-h-[100px]"
+            className="w-full bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-lg p-4 text-soft-white placeholder-soft-white/50 focus:border-cosmic-cyan focus:outline-none resize-none min-h-[100px]"
             placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
             data-testid="input-user-response"
@@ -211,12 +211,12 @@ export default function FoundationDialogue() {
             <Button 
               onClick={handleSubmit}
               disabled={!userInput.trim() || isLoading}
-              className="bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-2 rounded-full font-medium hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300 disabled:opacity-50"
+              className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal text-cosmic-blue px-6 py-2 rounded-full font-medium hover:shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 disabled:opacity-50"
               data-testid="button-continue-dialogue"
             >
               {isLoading ? (
                 <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-cosmic-blue border-t-transparent"></div>
                   <span>Thinking...</span>
                 </div>
               ) : (
