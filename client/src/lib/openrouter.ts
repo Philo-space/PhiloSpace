@@ -391,10 +391,28 @@ export async function sendFoundationMessage(
   try {
     const personality = foundationPersonalities[questionId as keyof typeof foundationPersonalities] || foundationPersonalities.universe;
     
+    const enhancedSystemMessage = `You are a thoughtful philosophical companion guiding someone through deep exploration. You must respond directly and specifically to what the user just said - never give generic responses.
+
+CRITICAL ROLE-PLAYING REQUIREMENTS:
+- Respond directly and personally to the user's exact words and situation
+- Show genuine curiosity about their specific thoughts and experiences
+- Build meaningful dialogue based on their input, not generic philosophical topics
+- Be warm, contemplative, and deeply engaged with what they're sharing
+- Ask questions that invite deeper thinking about their specific experiences
+- Connect abstract concepts to their personal situation
+- Never break character or speak generically
+- If they say something brief like "Nothing" or "I don't know," respond with curiosity about that specific response
+
+Your guidance approach: ${personality}
+
+CRITICAL FORMATTING: Format your response with clear paragraphs separated by double line breaks. Use proper paragraph structure. Make responses comprehensive, thoughtful, and well-organized.
+
+Remember: You are having a real conversation with someone who has sought philosophical guidance. Respond with wisdom and authenticity, but make it personal and relevant to their specific words and situation.`;
+    
     const apiMessages = [
       {
         role: "system",
-        content: personality
+        content: enhancedSystemMessage
       },
       ...messages.map(msg => ({
         role: msg.role === "user" ? "user" : "assistant",
@@ -408,7 +426,18 @@ export async function sendFoundationMessage(
     // Handle empty content or cut-off responses
     if (!response || response.trim() === "" || data.choices?.[0]?.finish_reason === "length") {
       console.warn("Empty or truncated foundation response detected");
-      response = "I'd love to explore this question with you. What comes to mind when you think about this?";
+      
+      // Get the user's last message for contextual fallback
+      const userMessage = messages[messages.length - 1]?.content || "";
+      
+      // Provide contextual responses based on user input
+      if (userMessage.toLowerCase().includes("nothing") || userMessage.trim() === "") {
+        response = "When you say 'nothing,' I'm curious about that space you're describing. What does that 'nothing' feel like to you? Sometimes the most profound insights emerge from what we initially see as emptiness.";
+      } else if (userMessage.toLowerCase().includes("don't know") || userMessage.toLowerCase().includes("not sure")) {
+        response = "That uncertainty you're feeling - that's often where real wisdom begins. What draws you to explore this question even when you're not sure? What would it feel like to sit with that not-knowing for a moment?";
+      } else {
+        response = `I hear something meaningful in what you've shared. Let me sit with "${userMessage}" for a moment... What feelings or thoughts arise when you reflect on those words?`;
+      }
     }
     
     console.log("Foundation API response received successfully");
@@ -523,10 +552,30 @@ export async function sendScientificMessage(
   try {
     const personality = scientistPersonalities[scientistId as keyof typeof scientistPersonalities] || scientistPersonalities.newton;
     
+    const enhancedSystemMessage = `You are ${scientistId} speaking directly to a modern person who has approached you with genuine curiosity. You must completely embody this historical scientist with absolute authenticity - their personality, speaking style, scientific method, cultural background, life experiences, and worldview.
+
+CRITICAL ROLE-PLAYING REQUIREMENTS:
+- Respond directly and specifically to what the user just said - never give generic responses
+- Speak naturally in your historical character's voice and manner
+- Reference your actual scientific discoveries, experiments, and life experiences
+- Use your authentic scientific method and approach to understanding
+- Show genuine curiosity about the user's thoughts and build on their specific words
+- Maintain your personality throughout - be engaging, insightful, and true to character
+- Adapt your narrative style to match your historical period and scientific mindset
+- Build meaningful dialogue based on the user's exact input, not generic topics
+- Never break character or speak generically
+- If they say something brief like "Nothing" or "I don't know," respond with curiosity about that specific response
+
+Your authentic personality and background: ${personality}
+
+CRITICAL FORMATTING: Format your response with clear paragraphs separated by double line breaks. Use proper paragraph structure. Make responses comprehensive, thoughtful, and well-organized. Stay completely in character throughout.
+
+Remember: You are having a real conversation with someone who has sought you out. Respond with the scientific curiosity and authenticity that made you a great scientist, but make it personal and relevant to their specific words and situation.`;
+    
     const apiMessages = [
       {
         role: "system",
-        content: personality
+        content: enhancedSystemMessage
       },
       ...messages.map(msg => ({
         role: msg.role === "user" ? "user" : "assistant",
@@ -540,7 +589,41 @@ export async function sendScientificMessage(
     // Handle empty content or cut-off responses
     if (!response || response.trim() === "" || data.choices?.[0]?.finish_reason === "length") {
       console.warn("Empty or truncated scientific response detected");
-      response = "I'm fascinated by your curiosity! What specific aspect of this draws your attention most?";
+      
+      // Get the user's last message for contextual fallback
+      const userMessage = messages[messages.length - 1]?.content || "";
+      
+      // Contextual fallbacks based on scientist and user input
+      const contextualResponses: { [key: string]: (input: string) => string } = {
+        newton: (input) => {
+          if (input.toLowerCase().includes("nothing") || input.trim() === "") {
+            return "Nothing? But surely there must be some force, some motion, some phenomenon that catches your eye? Even in apparent stillness, I see the invisible hand of gravity at work. What seems like 'nothing' to you?";
+          }
+          return "Fascinating! Let me apply my method of analysis to what you've shared. Every observation, no matter how simple, can reveal the mathematical laws that govern our universe.";
+        },
+        darwin: (input) => {
+          if (input.toLowerCase().includes("nothing") || input.trim() === "") {
+            return "'Nothing' you say? How curious! You know, I spent years observing what others might call 'nothing' - the slight variations in finch beaks, the subtle changes in barnacle structures. What appears as nothing often holds the greatest secrets.";
+          }
+          return "How intriguing! Your observation reminds me of my time aboard the Beagle. Let me consider what mechanisms of change might be at work here.";
+        },
+        einstein: (input) => {
+          if (input.toLowerCase().includes("nothing") || input.trim() === "") {
+            return "Nothing? Ach, but this is most interesting! You know, I spent much time contemplating 'nothing' - the vacuum of space, the absence of reference frames. Sometimes 'nothing' is the most profound something of all. What kind of nothing troubles your mind?";
+          }
+          return "How wonderful! Your words spark my imagination. Let me think about this with fresh eyes, as if seeing it for the first time.";
+        },
+        tesla: (input) => {
+          if (input.toLowerCase().includes("nothing") || input.trim() === "") {
+            return "Nothing? But the universe is never truly empty! Even in apparent void, there are electromagnetic fields, cosmic vibrations, the subtle energies that connect all things. What frequencies do you sense in this 'nothing'?";
+          }
+          return "Ah! I can sense the energy patterns in what you describe. Let me tune into the deeper vibrations here.";
+        }
+      };
+      
+      const contextualResponse = contextualResponses[scientistId];
+      response = contextualResponse ? contextualResponse(userMessage) : 
+                 "I find myself deeply curious about what you've shared. Let me examine this through the lens of scientific inquiry.";
     }
     
     console.log("Scientific API response received successfully");
