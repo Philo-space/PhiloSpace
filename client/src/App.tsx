@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -45,6 +45,16 @@ import BottomNavigation from "@/components/bottom-navigation";
 import UncertaintyDialogue from "@/pages/uncertainty-dialogue";
 
 function Router() {
+  const [location, setLocation] = useLocation();
+  
+  useEffect(() => {
+    // Force navigation to home on app restart (when component mounts)
+    // Only redirect if not already on home page
+    if (location !== '/') {
+      setLocation('/');
+    }
+  }, []); // Empty dependency array ensures this runs only once on mount
+
   return (
     <Switch>
       <Route path="/" component={Home} />
