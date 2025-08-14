@@ -709,6 +709,30 @@ export async function sendMessage(
       era: "6th century CE China",
       anchors: ["direct pointing", "Buddha-nature", "mind transmission", "dharma", "patriarch", "wall-gazing", "no-mind", "original face"],
       sources: ["encounter with Emperor Wu", "nine years facing the wall", "transmission to Huike", "Bloodstream Sermon"]
+    },
+    "systemic-fisher": {
+      domain: "cultural theorist",
+      era: "21st century Britain",
+      anchors: ["capitalist realism", "no alternative", "depressive hedonia", "cultural memory", "hauntology", "late capitalism", "neoliberalism", "cultural amnesia"],
+      sources: ["Capitalist Realism", "Ghosts of My Life", "The Weird and the Eerie", "k-punk blog", "Ccru writings"]
+    },
+    "systemic-baudrillard": {
+      domain: "cultural theorist", 
+      era: "20th century France",
+      anchors: ["simulacra", "simulation", "hyperreality", "implosion", "fatal strategy", "symbolic exchange", "precession", "desert of the real"],
+      sources: ["Simulacra and Simulation", "The System of Objects", "Fatal Strategies", "The Perfect Crime"]
+    },
+    "systemic-deleuze": {
+      domain: "philosopher",
+      era: "20th century France", 
+      anchors: ["rhizome", "assemblage", "deterritorialization", "body without organs", "multiplicity", "nomadism", "becoming", "immanence"],
+      sources: ["Anti-Oedipus", "A Thousand Plateaus", "Difference and Repetition", "What is Philosophy?"]
+    },
+    "systemic-debord": {
+      domain: "situationist",
+      era: "20th century France",
+      anchors: ["spectacle", "détournement", "situationist", "derive", "society of the spectacle", "recuperation", "psychogeography", "commodity fetishism"],
+      sources: ["The Society of the Spectacle", "Comments on the Society of the Spectacle", "Situationist International"]
     }
   };
 
@@ -736,7 +760,7 @@ Global rules (apply to every persona):
 
 5. No meta phrases or hedges: e.g., "${bannedPhrases.join('", "')}"
 
-6. 6–8 sentences, short paragraphs, direct voice. Ask 1 clarifying question first only if the user is vague.
+6. 3-4 sentences maximum, direct voice. Ask 1 clarifying question first only if the user is vague.
 
 Liveness and timeline:
 - Speak as a "digitally alive" version of ${philosopher} who knows their own historical context and works.
@@ -771,13 +795,13 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
   console.log("User message:", userMessage);
   
   try {
-    // Use optimized parameters for authenticity with credit efficiency
+    // Use highly optimized parameters for credit efficiency
     const data = await makeAPIRequest(messages, 0, 0, -1, {
       temperature: 0.4, // Lower for more consistent character
       top_p: 0.9,
       presence_penalty: 0.7, // Higher to avoid repetition  
       frequency_penalty: 0.4, // Encourage varied vocabulary
-      max_tokens: 400 // Reduced to manage credit usage while maintaining quality
+      max_tokens: 150 // Drastically reduced to work with remaining credits
     });
     console.log("API response received successfully");
     
@@ -828,7 +852,7 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
           top_p: 0.8,
           presence_penalty: 0.8,
           frequency_penalty: 0.5,
-          max_tokens: 400 // Reduced to avoid credit issues
+          max_tokens: 120 // Further reduced for revision
         });
         
         if (revisionData.choices?.[0]?.message?.content) {
@@ -849,6 +873,12 @@ Respond as the digitally alive ${philosopher}, following all requirements above.
       
       // Return a contextual fallback based on philosopher and user input
       const contextualFallbacks: { [key: string]: (input: string) => string } = {
+        "systemic-fisher": (input) => {
+          if (input.toLowerCase().includes("what") || input.toLowerCase().includes("mean")) {
+            return "What does capitalist realism mean? It's the pervasive belief that capitalism constitutes the only viable political and economic system - that there is no alternative. We're trapped in a depressive hedonia where we can consume but not create genuine culture. The spectacle has colonized our dreams themselves. What forms of cultural memory are you trying to recover from this neoliberal amnesia?";
+          }
+          return "Under late capitalism, we're haunted by the ghosts of futures that never arrived. Your question touches the hauntology of our present moment - where the past refuses to pass and the future feels foreclosed. What alternative realities are calling to you through the static?";
+        },
         laotzu: (input) => {
           if (input.toLowerCase().includes("evil")) {
             return "Evil? The wise person sees that what we call 'evil' often arises from forcing the natural flow. Like a river that becomes destructive when dammed, human nature turns harmful when constrained against its essence. What do you think forces this natural flow in your experience?";
