@@ -154,6 +154,7 @@ export function useAiDialogue(philosopher: string) {
 
   return {
     messages,
+    setMessages,
     sendMessage,
     isLoading: sendMessageMutation.isPending
   };

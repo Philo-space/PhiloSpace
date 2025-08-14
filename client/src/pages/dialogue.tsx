@@ -111,18 +111,18 @@ export default function Dialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-24">
+    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col p-6 pb-24">
       {/* Header */}
-      <header className="flex items-center justify-between py-4 mb-6">
+      <header className="flex items-center justify-between py-4 mb-6 border-b border-cosmic-blue/30 pb-6">
         <Button
           variant="ghost"
           onClick={handleBack}
-          className={`text-${philosopher.color}-500 hover:text-${philosopher.color}-400 hover:bg-${philosopher.color}-500/10 p-2`}
+          className="text-cosmic-cyan hover:text-cosmic-teal hover:bg-cosmic-cyan/10 p-2"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <h2 className={`text-xl font-semibold text-${philosopher.color}-500`} data-testid={`title-dialogue-${philosopherId}`}>
+        <h2 className="text-xl font-semibold text-cosmic-cyan" data-testid={`title-dialogue-${philosopherId}`}>
           Dialogue with {philosopher.name}
         </h2>
         <div className="w-8"></div> {/* Spacer */}
@@ -138,14 +138,14 @@ export default function Dialogue() {
         >
           <DialogueBubble>
             <div className="flex items-start space-x-4">
-              <div className={`w-12 h-12 bg-gradient-to-br from-${philosopher.color}-500 to-${philosopher.color}-600 rounded-full flex-shrink-0 flex items-center justify-center`}>
-                <span className="text-white font-bold text-sm">{philosopher.initial}</span>
+              <div className="w-12 h-12 bg-gradient-to-br from-cosmic-cyan to-cosmic-teal rounded-full flex-shrink-0 flex items-center justify-center">
+                <span className="text-cosmic-blue font-bold text-sm">{philosopher.initial}</span>
               </div>
               <div className="flex-1">
-                <h4 className={`font-semibold text-${philosopher.color}-500 mb-2`} data-testid={`text-${philosopherId}-label`}>
+                <h4 className="font-semibold text-cosmic-cyan mb-2" data-testid={`text-${philosopherId}-label`}>
                   {philosopher.name}
                 </h4>
-                <p className="text-gray-300 leading-relaxed" data-testid={`text-${philosopherId}-opening`}>
+                <p className="text-soft-white/90 leading-relaxed" data-testid={`text-${philosopherId}-opening`}>
                   {philosopher.openingMessage}
                 </p>
               </div>
@@ -165,20 +165,20 @@ export default function Dialogue() {
               <div className="flex items-start space-x-4">
                 <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
                   message.role === 'user' 
-                    ? 'bg-gradient-to-br from-gray-600 to-gray-700' 
-                    : `bg-gradient-to-br from-${philosopher.color}-500 to-${philosopher.color}-600`
+                    ? 'bg-gradient-to-br from-cosmic-teal to-cosmic-cyan' 
+                    : 'bg-gradient-to-br from-cosmic-cyan to-cosmic-teal'
                 }`}>
-                  <span className="text-white font-bold text-sm">
+                  <span className="text-cosmic-blue font-bold text-sm">
                     {message.role === 'user' ? 'Y' : philosopher.initial}
                   </span>
                 </div>
                 <div className="flex-1">
                   <h4 className={`font-semibold mb-2 ${
-                    message.role === 'user' ? 'text-gray-300' : `text-${philosopher.color}-500`
+                    message.role === 'user' ? 'text-cosmic-teal' : 'text-cosmic-cyan'
                   }`}>
                     {message.role === 'user' ? 'You' : philosopher.name}
                   </h4>
-                  <div className="text-gray-300 leading-relaxed space-y-4" data-testid={`text-message-${index}`}>
+                  <div className="text-soft-white/90 leading-relaxed space-y-4" data-testid={`text-message-${index}`}>
                     {message.content.split('\n\n').map((paragraph, pIndex) => (
                       <p key={pIndex} className="mb-3 last:mb-0">
                         {paragraph.split('\n').map((line, lIndex) => (
@@ -198,14 +198,14 @@ export default function Dialogue() {
 
         {/* User Input Area */}
         <DialogueBubble>
-          <h4 className="font-semibold text-blue-500 mb-4" data-testid="text-your-response">
+          <h4 className="font-semibold text-cosmic-cyan mb-4" data-testid="text-your-response">
             Your Response
           </h4>
           <Textarea 
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent border border-cyan-500/30 rounded-lg p-4 text-white placeholder-gray-500 focus:border-cyan-500 focus:outline-none resize-none min-h-[100px]"
+            className="w-full bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-lg p-4 text-soft-white placeholder-soft-white/50 focus:border-cosmic-cyan focus:outline-none resize-none min-h-[100px]"
             placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
             data-testid="input-user-response"
@@ -215,12 +215,12 @@ export default function Dialogue() {
             <Button 
               onClick={handleSubmit}
               disabled={!userInput.trim() || isLoading}
-              className="bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-2 rounded-full font-medium hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300 disabled:opacity-50"
+              className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal text-cosmic-blue px-6 py-2 rounded-full font-medium hover:shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 disabled:opacity-50"
               data-testid="button-continue-dialogue"
             >
               {isLoading ? (
                 <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-cosmic-blue border-t-transparent"></div>
                   <span>Thinking...</span>
                 </div>
               ) : (

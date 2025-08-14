@@ -37,19 +37,19 @@ export default function PhilosophersNone() {
   ];
 
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col">
+    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800">
+      <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
         <button 
           onClick={() => setLocation("/why-inquiry")}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back to Why
         </button>
-        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-not-sure">
-          Why? - Not Sure
+        <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-not-sure">
+          Why? - None
         </h1>
         <div className="w-16"></div>
       </header>
@@ -57,11 +57,11 @@ export default function PhilosophersNone() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col p-6 pb-24">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-cyan-500 mb-4" data-testid="title-choose-guide">
+          <h2 className="text-2xl font-bold text-cosmic-cyan mb-4" data-testid="title-choose-guide">
             Choose Your Philosophical Guide
           </h2>
-          <p className="text-gray-400" data-testid="text-select-philosopher">
-            Since you're not sure, explore any of these philosophical masters
+          <p className="text-soft-white/70" data-testid="text-select-philosopher">
+            Since you chose none, explore any of these diverse philosophical masters
           </p>
         </div>
         
@@ -72,24 +72,21 @@ export default function PhilosophersNone() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="bg-gray-800/40 rounded-xl border border-cyan-500/20 overflow-hidden hover:border-cyan-400/40 transition-all duration-300 cursor-pointer"
+              className="bg-cosmic-blue/20 rounded-xl border border-cosmic-cyan/30 overflow-hidden hover:border-cosmic-cyan/50 transition-all duration-300 cursor-pointer"
               onClick={() => handlePhilosopherSelect(philosopher.id)}
               data-testid={`card-philosopher-${philosopher.id}`}
             >
-              <div className="aspect-video bg-gradient-to-br from-cyan-900/20 to-blue-900/20 relative overflow-hidden">
-                <img 
-                  src={philosopher.image} 
-                  alt={philosopher.name}
-                  className="w-full h-full object-cover opacity-60"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
+              <div className="aspect-video bg-gradient-to-br from-cosmic-blue/40 to-cosmic-blue/60 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-blue/90 to-transparent"></div>
+                <div className="absolute bottom-4 left-4">
+                  <h3 className="text-xl font-bold text-soft-white mb-1" data-testid={`text-${philosopher.id}-name`}>
+                    {philosopher.name}
+                  </h3>
+                </div>
               </div>
               
               <div className="p-6">
-                <h3 className="text-xl font-semibold text-cyan-400 mb-2">
-                  {philosopher.name}
-                </h3>
-                <p className="text-gray-400 text-sm leading-relaxed">
+                <p className="text-soft-white/80 text-sm leading-relaxed" data-testid={`text-${philosopher.id}-description`}>
                   {philosopher.description}
                 </p>
               </div>

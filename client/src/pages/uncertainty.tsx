@@ -12,22 +12,26 @@ export default function Uncertainty() {
     {
       name: "Socrates",
       id: "uncertainty-socrates",
-      description: "The questioner of knowledge"
+      description: "The questioner of knowledge",
+      quote: "You know, that you know nothing. But how do you know that?"
     },
     {
       name: "Descartes", 
       id: "uncertainty-descartes",
-      description: "The thinker of existence"
+      description: "The thinker of existence",
+      quote: "I think, therefore I am. But do you really think that you think, therefore you are?"
     },
     {
       name: "Buddha",
       id: "uncertainty-buddha", 
-      description: "The observer of mind"
+      description: "The observer of mind",
+      quote: "The mind is everything. What you think you become. However, have you ever been observing what you are becoming?"
     },
     {
       name: "Bodhidharma",
       id: "uncertainty-bodhidharma",
-      description: "The liberator from words"
+      description: "The liberator from words",
+      quote: "Freeing oneself from words is liberation. Are you really free or living in the bubble of reality?"
     }
   ];
 
@@ -87,12 +91,15 @@ export default function Uncertainty() {
                 <Link key={philosopher.id} href={`/uncertainty-dialogue/${philosopher.id}`}>
                   <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm hover:bg-cosmic-blue/30 transition-all duration-300 cursor-pointer">
                     <CardContent className="p-6">
-                      <div className="text-center space-y-2">
+                      <div className="text-center space-y-3">
                         <h3 className="text-xl font-semibold text-soft-white" data-testid={`text-${philosopher.id}-name`}>
                           {philosopher.name}
                         </h3>
                         <p className="text-soft-white/70 text-sm">
                           {philosopher.description}
+                        </p>
+                        <p className="text-cosmic-cyan text-sm italic leading-relaxed">
+                          "{philosopher.quote}"
                         </p>
                       </div>
                     </CardContent>
