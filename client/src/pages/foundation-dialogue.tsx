@@ -117,7 +117,7 @@ export default function FoundationDialogue() {
   return (
     <div className="min-h-screen cosmic-bg flex flex-col pb-20">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800">
+      <header className="flex items-center justify-between p-6">
         <button 
           onClick={handleBack}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"

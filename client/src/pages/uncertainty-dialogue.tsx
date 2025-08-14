@@ -127,7 +127,7 @@ export default function UncertaintyDialogue() {
   return (
     <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+      <header className="flex items-center justify-between p-6">
         <Link href="/uncertainty">
           <Button variant="ghost" size="sm" className="text-cosmic-cyan hover:text-cosmic-teal transition-colors">
             <ArrowLeft className="w-4 h-4 mr-2" />

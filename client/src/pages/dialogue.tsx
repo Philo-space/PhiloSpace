@@ -113,7 +113,7 @@ export default function Dialogue() {
   return (
     <div className="min-h-screen cosmic-bg text-soft-white flex flex-col p-6 pb-24">
       {/* Header */}
-      <header className="flex items-center justify-between py-4 mb-6 border-b border-cosmic-blue/30 pb-6">
+      <header className="flex items-center justify-between py-4 mb-6 pb-6">
         <Button
           variant="ghost"
           onClick={handleBack}
