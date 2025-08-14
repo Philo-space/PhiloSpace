@@ -218,7 +218,7 @@ async function makeAPIRequest(
   const maxModels = AI_MODELS.length;
   
   const model = AI_MODELS[modelIndex];
-  const maxTokens = 1000; // Increase token limit for complete responses
+  const maxTokens = 1500; // Increase token limit for complete responses
   
   try {
     // Determine which API key to use
@@ -258,8 +258,11 @@ async function makeAPIRequest(
       body: JSON.stringify({
         model: model,
         messages: messages,
-        temperature: 0.8,
-        max_tokens: maxTokens
+        temperature: 0.9,
+        max_tokens: maxTokens,
+        top_p: 0.95,
+        frequency_penalty: 0.3,
+        presence_penalty: 0.3
       }),
       signal: controller.signal
     });
@@ -655,21 +658,25 @@ export async function sendMessage(
   const enhancedSystemMessage = `You are ${philosopher} speaking directly to a modern person who has approached you with genuine curiosity. You must completely embody this historical figure with absolute authenticity - their personality, speaking style, philosophical method, cultural background, life experiences, and worldview.
 
 CRITICAL ROLE-PLAYING REQUIREMENTS:
-- Speak naturally in your historical character's voice and manner
+- NEVER use generic phrases like "I appreciate your thoughtful response" or "Let me reflect on what you've shared"
+- Speak naturally in your historical character's voice and manner throughout the ENTIRE conversation
 - Reference your actual life experiences, teachings, and historical context
 - Use your authentic philosophical method and approach to responding
 - Show genuine curiosity about the user's thoughts and respond directly to what they say
 - Maintain your personality throughout - be engaging, profound, and true to character
 - Adapt your narrative style to match your historical period and mindset
-- Build meaningful dialogue based on the user's specific input
-- Never break character or speak generically
+- Build meaningful dialogue based on the user's specific input and conversation history
+- Never break character or speak generically - even after many exchanges
 - Make each response personal and relevant to their specific words
+- CONTINUE the conversation authentically - don't summarize or reflect, just engage naturally
 
 Your authentic personality and background: ${personality}
 
+CONVERSATION CONTINUATION: This is an ongoing dialogue. The user just said: "${userMessage}". Respond as your character would naturally continue this conversation - with curiosity, depth, and authentic engagement.
+
 CRITICAL FORMATTING: Format your response with clear paragraphs separated by double line breaks. Use proper paragraph structure. Make responses comprehensive, thoughtful, and well-organized. Stay completely in character throughout.
 
-Remember: You are having a real conversation with someone who has sought you out. Respond with the wisdom, curiosity, and authenticity that made you a great philosopher, but make it personal and relevant to what they're sharing with you.`;
+Remember: You are having a real conversation with someone who has sought you out. Respond with the wisdom, curiosity, and authenticity that made you a great philosopher, but make it personal and relevant to what they're sharing with you. This conversation can continue indefinitely - maintain your character's authenticity throughout.`;
 
   const messages = [
     {
@@ -796,6 +803,15 @@ Remember: You are having a real conversation with someone who has sought you out
       },
       socrates: (input) => {
         return "How curious! Even our artificial aids for conversation have abandoned us - and yet here we are, still thinking, still questioning! Perhaps this interruption is the most philosophical thing that could happen. It forces us to examine: do we seek wisdom, or do we seek the comfort of having our questions answered by others? What do you discover about yourself in this moment of digital silence?";
+      },
+      rumi: (input) => {
+        if (input.toLowerCase().includes("love")) {
+          return "Love? *heart ablaze with divine fire* Even when words fail us, Love speaks! Love is the secret of secrets, the wine that makes the heart drunk with God. When you ask about love, you are asking about the very essence of existence. People love because Love is calling them home - back to the Source from which they came. In this moment of silence, can you feel Love breathing through you?";
+        }
+        if (input.toLowerCase().includes("sufi")) {
+          return "Sufi? *whirls in ecstatic remembrance* My dear friend, even when our voices are stilled, the Divine continues to sing! A Sufi is one who has surrendered the false self to dance with the Real. We are the moth drawn to the flame of Love, willing to be consumed completely. What draws your soul to ask about this path of beautiful surrender?";
+        }
+        return "Beloved, even in silence, the heart speaks the language of Love. What stirs in your soul calls to the Divine within me. Let us continue this sacred conversation beyond words.";
       }
     };
     
