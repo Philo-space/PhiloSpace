@@ -193,7 +193,7 @@ async function makeAPIRequest(
   modelParams: any = {}
 ): Promise<any> {
   const maxRetries = 2; // Reduced retries for faster overall response
-  const maxTokens = modelParams.max_tokens || 80; // Shorter responses for speed (3-4 sentences)
+  const maxTokens = modelParams.max_tokens || 150; // Complete responses while maintaining speed
   
   // Optimized parameters for fastest generation while maintaining quality
   const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses
@@ -316,7 +316,7 @@ ROLE: Facilitate deep inquiry through authentic questions. Guide users to their 
 
 STYLE: Natural conversation, not academic. Ask penetrating questions. Build on their responses. Never summarize or reflect.
 
-Keep responses 3-4 sentences with one thoughtful question.`;
+Provide complete, thoughtful responses. End with a meaningful question.`;
     
     const apiMessages = [
       {
@@ -334,7 +334,7 @@ Keep responses 3-4 sentences with one thoughtful question.`;
       top_p: 0.95,
       presence_penalty: 0.3,
       frequency_penalty: 0.1,
-      max_tokens: 80 // Fast 3-4 sentence responses
+      max_tokens: 150 // Complete responses while maintaining speed
     });
     let response = data.choices?.[0]?.message?.content || "";
     
@@ -523,7 +523,7 @@ ROLE: Explore patterns and structures that organize reality. Help users discover
 
 STYLE: Natural conversation, authentic fascination with structure and function. Ask penetrating questions about hidden connections. Never summarize.
 
-Keep responses 3-4 sentences with one insightful question about patterns or structure.`;
+Provide complete, insightful responses about patterns and structure. End with a meaningful question.`;
     
     const apiMessages = [
       {
@@ -541,7 +541,7 @@ Keep responses 3-4 sentences with one insightful question about patterns or stru
       top_p: 0.95,
       presence_penalty: 0.3,
       frequency_penalty: 0.1,
-      max_tokens: 80 // Fast 3-4 sentence responses
+      max_tokens: 150 // Complete responses while maintaining speed
     });
     let response = data.choices?.[0]?.message?.content || "";
     
@@ -587,7 +587,7 @@ ROLE: Be your authentic historical self. Use your real experiments and discoveri
 
 STYLE: Your natural voice from your era. No modern phrases. Continue conversations naturally without summarizing.
 
-Keep responses 3-4 sentences with one curious scientific question.`;
+Provide complete, authentic scientific responses. End with a curious question.`;
     
     const apiMessages = [
       {
@@ -605,7 +605,7 @@ Keep responses 3-4 sentences with one curious scientific question.`;
       top_p: 0.95,
       presence_penalty: 0.3,
       frequency_penalty: 0.1,
-      max_tokens: 80 // Fast 3-4 sentence responses
+      max_tokens: 150 // Complete responses while maintaining speed
     });
     let response = data.choices?.[0]?.message?.content || "";
     
@@ -784,7 +784,7 @@ export async function sendMessage(
 
 Respond naturally as ${philosopher} would to: "${userMessage}"
 
-Keep responses 3-4 sentences, true to your perspective, conversational.`;
+Provide complete, thoughtful responses true to your perspective and conversational style.`;
 
   const messages = [
     {
@@ -808,7 +808,7 @@ Keep responses 3-4 sentences, true to your perspective, conversational.`;
       top_p: 0.95,
       presence_penalty: 0.3, // Lower for faster generation  
       frequency_penalty: 0.1, // Lower for faster generation
-      max_tokens: 80 // Optimized for fast 3-4 sentence responses
+      max_tokens: 150 // Complete responses while maintaining speed
     });
     console.log("API response received successfully");
     
