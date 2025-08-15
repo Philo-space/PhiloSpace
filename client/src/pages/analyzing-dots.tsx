@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 export default function AnalyzingDots() {
   const [, setLocation] = useLocation();
   const [analysis, setAnalysis] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedAnalyses, setSubmittedAnalyses] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleBack = () => {
     setLocation("/connecting-choice");
@@ -16,7 +17,13 @@ export default function AnalyzingDots() {
 
   const handleSubmit = () => {
     if (analysis.trim()) {
-      setIsSubmitted(true);
+      setIsSubmitting(true);
+      // Add the current analysis to the list of submitted analyses
+      setSubmittedAnalyses(prev => [...prev, analysis.trim()]);
+      // Clear the form for the next analysis
+      setAnalysis("");
+      // Reset submitting state after a brief moment
+      setTimeout(() => setIsSubmitting(false), 500);
     }
   };
 
@@ -87,43 +94,53 @@ export default function AnalyzingDots() {
                 placeholder="Analyze everything you learnt from this app and beyond it. What is the one goal? What have you discovered about yourself and the universe?"
                 className="min-h-[200px] bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-400 resize-none mb-4"
                 data-testid="input-analysis"
-                disabled={isSubmitted}
               />
               <div className="flex justify-end">
                 <Button 
                   onClick={handleSubmit}
-                  disabled={!analysis.trim() || isSubmitted}
+                  disabled={!analysis.trim() || isSubmitting}
                   className="bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white px-6 py-2"
                   data-testid="button-submit-analysis"
                 >
                   <Send className="w-4 h-4 mr-2" />
-                  {isSubmitted ? "Analysis Submitted" : "Submit Analysis"}
+                  {isSubmitting ? "Submitting..." : "Submit Analysis"}
                 </Button>
               </div>
             </div>
           </motion.div>
 
-          {/* Submitted Analysis Display */}
-          {isSubmitted && (
+          {/* Submitted Analyses Display */}
+          {submittedAnalyses.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
+              className="space-y-4"
             >
-              <div className="bg-gray-800/40 rounded-xl border border-purple-500/30 p-6">
-                <h3 className="text-lg font-semibold text-purple-400 mb-4" data-testid="title-submitted-analysis">
-                  Your Submitted Analysis:
-                </h3>
-                <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-                  <p className="text-gray-200 leading-relaxed whitespace-pre-wrap" data-testid="text-submitted-analysis">
-                    {analysis}
-                  </p>
+              <h3 className="text-lg font-semibold text-purple-400 mb-4" data-testid="title-submitted-analyses">
+                Your Submitted Analyses ({submittedAnalyses.length}):
+              </h3>
+              {submittedAnalyses.map((submittedAnalysis, index) => (
+                <div key={index} className="bg-gray-800/40 rounded-xl border border-purple-500/30 p-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-sm font-medium text-purple-300" data-testid={`title-analysis-${index + 1}`}>
+                      Analysis #{index + 1}
+                    </h4>
+                    <span className="text-xs text-gray-400">
+                      {new Date().toLocaleTimeString()}
+                    </span>
+                  </div>
+                  <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
+                    <p className="text-gray-200 leading-relaxed whitespace-pre-wrap" data-testid={`text-submitted-analysis-${index + 1}`}>
+                      {submittedAnalysis}
+                    </p>
+                  </div>
                 </div>
-                <div className="mt-4 text-center">
-                  <p className="text-gray-400 text-sm" data-testid="text-analysis-complete">
-                    Your analysis has been recorded. The dots are connecting...
-                  </p>
-                </div>
+              ))}
+              <div className="mt-4 text-center">
+                <p className="text-gray-400 text-sm" data-testid="text-analysis-complete">
+                  Your analyses have been recorded. The dots are connecting... Continue adding more insights!
+                </p>
               </div>
             </motion.div>
           )}
