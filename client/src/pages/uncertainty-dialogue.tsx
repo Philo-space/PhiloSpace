@@ -101,12 +101,7 @@ export default function UncertaintyDialogue() {
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
+
 
   if (!philosopher) {
     return (
@@ -209,7 +204,6 @@ export default function UncertaintyDialogue() {
                 <Textarea
                   value={userInput}
                   onChange={(e) => setUserInput(e.target.value)}
-                  onKeyPress={handleKeyPress}
                   placeholder="Share your thoughts and continue the philosophical dialogue..."
                   className="flex-1 bg-cosmic-blue/30 border-cosmic-cyan/50 text-white placeholder-gray-400 min-h-[90px] resize-none focus:ring-0 focus-visible:ring-0 focus:border-cosmic-cyan focus:shadow-lg focus:shadow-cosmic-cyan/20 transition-all duration-300 rounded-lg"
                   disabled={isLoading}
@@ -227,7 +221,7 @@ export default function UncertaintyDialogue() {
               </div>
               
               <div className="mt-3 text-xs text-cosmic-cyan/70 font-medium">
-                Press Enter to send • Shift+Enter for new line
+                Click Send to continue dialogue • Shift+Enter for new line
               </div>
             </CardContent>
           </Card>

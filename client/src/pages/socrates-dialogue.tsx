@@ -23,12 +23,7 @@ export default function SocratesDialogue() {
     setUserInput("");
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
-    }
-  };
+
 
   return (
     <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-24">
@@ -115,7 +110,6 @@ export default function SocratesDialogue() {
           <Textarea 
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
-            onKeyDown={handleKeyDown}
             className="w-full bg-transparent border border-cyan-500/30 rounded-lg p-4 text-white placeholder-gray-500 focus:border-cyan-500 focus:outline-none resize-none min-h-[100px]"
             placeholder="Share your thoughts on this profound question..."
             disabled={isLoading}

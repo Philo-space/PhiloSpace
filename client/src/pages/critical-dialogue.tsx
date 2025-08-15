@@ -55,12 +55,7 @@ export default function CriticalDialogue() {
     setUserInput("");
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
-    }
-  };
+
 
   return (
     <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-32">
@@ -182,7 +177,6 @@ export default function CriticalDialogue() {
           <Textarea 
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
-            onKeyDown={handleKeyDown}
             className="w-full bg-cosmic-blue/30 border border-cosmic-cyan/50 rounded-lg p-4 text-white placeholder-gray-400 focus:border-cosmic-cyan focus:outline-none focus:shadow-lg focus:shadow-cosmic-cyan/20 resize-none min-h-[100px] focus:ring-0 focus-visible:ring-0 transition-all duration-300"
             placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
@@ -211,7 +205,7 @@ export default function CriticalDialogue() {
           </div>
           
           <div className="mt-3 text-xs text-cosmic-cyan/70 font-medium">
-            Press Enter to send • Shift+Enter for new line
+            Click Continue Dialogue to send • Shift+Enter for new line
           </div>
         </DialogueBubble>
       </div>
