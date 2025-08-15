@@ -1,47 +1,129 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 
 export default function Dot() {
   const [, setLocation] = useLocation();
+  const [showContent, setShowContent] = useState(false);
 
   const handleDotClick = () => {
-    setLocation("/dot-choice");
+    setShowContent(true);
   };
 
   const handleBack = () => {
     setLocation("/");
   };
 
+  const handleContinue = () => {
+    setLocation("/dot-choice");
+  };
+
+  if (!showContent) {
+    return (
+      <div className="min-h-screen cosmic-bg text-white flex flex-col">
+        {/* Header */}
+        <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
+          <button 
+            onClick={handleBack}
+            className="icon-nav hover-lift tap-scale p-2 rounded-lg"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="icon-nav" />
+          </button>
+          <h1 className="text-page-header text-cyan-400" data-testid="title-dot-intro">
+            Land of deeper thinking
+          </h1>
+          <div className="w-20" />
+        </header>
+
+        {/* Main Content */}
+        <main className="flex-1 flex flex-col items-center justify-center px-8 pb-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-center max-w-2xl w-full"
+          >
+            <div className="modern-card">
+              <motion.h2
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                className="text-page-header text-cyan-400 mb-8" 
+                data-testid="text-gateway"
+              >
+                Gateway to deeper thinking
+              </motion.h2>
+              
+              {/* Animated dot */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1, delay: 0.4 }}
+                className="flex justify-center mb-8"
+              >
+                <motion.button
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.7, 1, 0.7]
+                  }}
+                  transition={{ 
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  onClick={handleDotClick}
+                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  data-testid="button-intro-dot"
+                />
+              </motion.div>
+              
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.6 }}
+                className="text-instruction text-cyan-400"
+                data-testid="text-click-here"
+              >
+                Please click here
+              </motion.p>
+            </div>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col relative overflow-hidden">
+    <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800 relative z-10">
+      <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
         <button 
           onClick={handleBack}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="icon-nav hover-lift tap-scale p-2 rounded-lg"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="icon-nav" />
         </button>
-        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-dot">
-          Dot
+        <h1 className="text-page-header text-cyan-400" data-testid="title-dot">
+          Land of deeper thinking
         </h1>
-        <div className="w-16"></div>
+        <div className="w-20" />
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24 relative z-10">
+      <main className="flex-1 flex flex-col items-center justify-center px-8 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl font-bold text-white mb-4" data-testid="title-universe-dot">
+          <h2 className="text-page-header text-white mb-6" data-testid="title-universe-dot">
             The universe is the dot.
           </h2>
-          <h3 className="text-2xl text-gray-300 mb-6" data-testid="title-live-inside">
+          <h3 className="text-instruction text-gray-300 mb-12" data-testid="title-live-inside">
             We live inside the universe.
           </h3>
         </motion.div>
@@ -50,14 +132,14 @@ export default function Dot() {
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="relative"
+          transition={{ duration: 1, delay: 0.3 }}
+          className="relative mb-12"
         >
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            onClick={handleDotClick}
-            className="relative w-32 h-32 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full shadow-2xl"
+            onClick={handleContinue}
+            className="relative w-32 h-32 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full shadow-2xl hover-lift"
             data-testid="button-universe-dot"
           >
             {/* Multiple pulsating dots effect */}
@@ -71,17 +153,17 @@ export default function Dot() {
             <div className="absolute -inset-8 rounded-full border border-blue-200/10 animate-ping" style={{animationDelay: '1s'}}></div>
             <div className="absolute -inset-12 rounded-full border border-cyan-200/5 animate-ping" style={{animationDelay: '1.5s'}}></div>
           </motion.button>
-          
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1 }}
-            className="text-gray-400 text-center mt-8 text-lg"
-            data-testid="text-click-here"
-          >
-            Please click here
-          </motion.p>
         </motion.div>
+        
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+          className="text-instruction text-cyan-400"
+          data-testid="text-continue"
+        >
+          Click to continue exploring
+        </motion.p>
       </main>
     </div>
   );
