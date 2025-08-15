@@ -1,15 +1,45 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft, Plus, Send } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
+const STORAGE_KEY = "philoSpace_analyzingDots";
+
 export default function AnalyzingDots() {
   const [, setLocation] = useLocation();
   const [analysis, setAnalysis] = useState("");
   const [submittedAnalyses, setSubmittedAnalyses] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Load saved data on component mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const data = JSON.parse(saved);
+        setAnalysis(data.currentAnalysis || "");
+        setSubmittedAnalyses(data.submittedAnalyses || []);
+      }
+    } catch (error) {
+      console.error("Failed to load analyzing dots data:", error);
+    }
+  }, []);
+
+  // Save data whenever analysis or submittedAnalyses changes
+  useEffect(() => {
+    try {
+      const dataToSave = {
+        currentAnalysis: analysis,
+        submittedAnalyses,
+        lastUpdated: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+    } catch (error) {
+      console.error("Failed to save analyzing dots data:", error);
+    }
+  }, [analysis, submittedAnalyses]);
 
   const handleBack = () => {
     setLocation("/connecting-choice");

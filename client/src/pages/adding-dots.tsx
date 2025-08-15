@@ -1,14 +1,44 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft, Plus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
+const STORAGE_KEY = "philoSpace_addingDots";
+
 export default function AddingDots() {
   const [, setLocation] = useLocation();
   const [entries, setEntries] = useState<string[]>([]);
   const [currentEntry, setCurrentEntry] = useState("");
+
+  // Load saved data on component mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const data = JSON.parse(saved);
+        setEntries(data.entries || []);
+        setCurrentEntry(data.currentEntry || "");
+      }
+    } catch (error) {
+      console.error("Failed to load adding dots data:", error);
+    }
+  }, []);
+
+  // Save data whenever entries or currentEntry changes
+  useEffect(() => {
+    try {
+      const dataToSave = {
+        entries,
+        currentEntry,
+        lastUpdated: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+    } catch (error) {
+      console.error("Failed to save adding dots data:", error);
+    }
+  }, [entries, currentEntry]);
 
   const handleBack = () => {
     setLocation("/connecting-choice");

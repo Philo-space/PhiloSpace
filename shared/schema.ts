@@ -29,6 +29,16 @@ export const journalEntries = pgTable("journal_entries", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const dotEntries = pgTable("dot_entries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  entryType: text("entry_type").notNull(), // 'adding' or 'analyzing'
+  content: text("content").notNull(),
+  sessionId: varchar("session_id"), // for grouping related entries
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -46,9 +56,17 @@ export const insertJournalEntrySchema = createInsertSchema(journalEntries).omit(
   updatedAt: true,
 });
 
+export const insertDotEntrySchema = createInsertSchema(dotEntries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type DialogueSession = typeof dialogueSessions.$inferSelect;
 export type InsertDialogueSession = z.infer<typeof insertDialogueSessionSchema>;
 export type JournalEntry = typeof journalEntries.$inferSelect;
 export type InsertJournalEntry = z.infer<typeof insertJournalEntrySchema>;
+export type DotEntry = typeof dotEntries.$inferSelect;
+export type InsertDotEntry = z.infer<typeof insertDotEntrySchema>;
