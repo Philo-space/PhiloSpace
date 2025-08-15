@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save } from "lucide-react";
+import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save, Search } from "lucide-react";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ export default function Journal() {
   const [noteContent, setNoteContent] = useState("");
   const [noteTitle, setNoteTitle] = useState("");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Load notes from localStorage on component mount and remove duplicates
   useEffect(() => {
@@ -158,6 +159,12 @@ export default function Journal() {
     }
   };
 
+  // Filter notes based on search query
+  const filteredNotes = notes.filter(note => 
+    note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    note.content.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   // Full-page note editor
   if (isWriting) {
     return (
@@ -235,15 +242,30 @@ export default function Journal() {
         <h2 className="text-2xl font-semibold text-cyan-500 mb-2" data-testid="title-journal">
           Your Philosophical Journal
         </h2>
-        <p className="text-gray-400" data-testid="text-journal-subtitle">
+        <p className="text-gray-400 mb-6" data-testid="text-journal-subtitle">
           Record your insights and reflections
         </p>
+        
+        {/* Search Bar */}
+        <div className="max-w-md mx-auto relative">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search your notes..."
+              className="w-full bg-gray-800/40 border border-gray-700/50 rounded-lg pl-10 pr-4 py-3 text-white placeholder:text-gray-400 focus:border-cyan-500 focus:outline-none transition-colors"
+              data-testid="input-search-notes"
+            />
+          </div>
+        </div>
       </header>
 
       {/* Notes List */}
       <main className="flex-1 p-6 pb-32">
         <div className="max-w-4xl mx-auto">
-          {notes.length === 0 ? (
+          {filteredNotes.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -251,13 +273,13 @@ export default function Journal() {
             >
               <DialogueBubble>
                 <p className="text-gray-300 text-center py-12" data-testid="text-journal-placeholder">
-                  Your philosophical journey entries will appear here...
+                  {searchQuery ? 'No notes found matching your search...' : 'Your philosophical journey entries will appear here...'}
                 </p>
               </DialogueBubble>
             </motion.div>
           ) : (
             <div className="space-y-4">
-              {notes.map((note, index) => (
+              {filteredNotes.map((note, index) => (
                 <motion.div
                   key={note.id}
                   initial={{ opacity: 0, y: 20 }}

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
-import { MoreVertical, Share, Trash2, MessageCircle, ArrowLeft } from "lucide-react";
+import { MoreVertical, Share, Trash2, MessageCircle, ArrowLeft, Search } from "lucide-react";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Button } from "@/components/ui/button";
 import { 
@@ -29,6 +29,7 @@ interface SavedDialogue {
 
 export default function Library() {
   const [selectedDialogue, setSelectedDialogue] = useState<SavedDialogue | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const queryClient = useQueryClient();
 
   // Load dialogues from both database and localStorage
@@ -74,6 +75,15 @@ export default function Library() {
     }
     return acc;
   }, []).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+
+  // Filter dialogues based on search query
+  const filteredDialogues = dialogues.filter(dialogue => 
+    dialogue.philosopherName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    dialogue.section.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    dialogue.messages.some(message => 
+      message.content.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  );
 
   const deleteDialogueMutation = useMutation({
     mutationFn: async (dialogueId: string) => {
@@ -208,15 +218,30 @@ export default function Library() {
         <h2 className="text-2xl font-semibold text-cyan-500 mb-2" data-testid="title-library">
           Wisdom Library
         </h2>
-        <p className="text-gray-400" data-testid="text-library-subtitle">
+        <p className="text-gray-400 mb-6" data-testid="text-library-subtitle">
           Your saved dialogues from philosophical journeys
         </p>
+        
+        {/* Search Bar */}
+        <div className="max-w-md mx-auto relative">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search dialogues by philosopher or content..."
+              className="w-full bg-gray-800/40 border border-gray-700/50 rounded-lg pl-10 pr-4 py-3 text-white placeholder:text-gray-400 focus:border-cyan-500 focus:outline-none transition-colors"
+              data-testid="input-search-dialogues"
+            />
+          </div>
+        </div>
       </header>
 
       {/* Dialogues List */}
       <main className="flex-1 p-6 pb-24">
         <div className="max-w-4xl mx-auto">
-          {dialogues.length === 0 ? (
+          {filteredDialogues.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -224,13 +249,13 @@ export default function Library() {
             >
               <DialogueBubble>
                 <p className="text-gray-300 text-center py-12" data-testid="text-library-placeholder">
-                  Your philosophical dialogues will appear here as you interact with thinkers...
+                  {searchQuery ? 'No dialogues found matching your search...' : 'Your philosophical dialogues will appear here as you interact with thinkers...'}
                 </p>
               </DialogueBubble>
             </motion.div>
           ) : (
             <div className="space-y-4">
-              {dialogues.map((dialogue, index) => (
+              {filteredDialogues.map((dialogue, index) => (
                 <motion.div
                   key={dialogue.id}
                   initial={{ opacity: 0, y: 20 }}
