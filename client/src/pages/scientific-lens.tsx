@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Microscope, Lightbulb, Atom, Zap } from "lucide-react";
 import { useLocation } from "wouter";
@@ -43,10 +44,87 @@ const scientists = [
 
 export default function ScientificLens() {
   const [, setLocation] = useLocation();
+  const [showScientists, setShowScientists] = useState(false);
 
   const handleScientistSelect = (scientistId: string) => {
     setLocation(`/scientific-dialogue/${scientistId}`);
   };
+
+  if (!showScientists) {
+    return (
+      <div className="min-h-screen cosmic-bg text-white flex flex-col">
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 border-b border-gray-800">
+          <button 
+            onClick={() => setLocation("/foundations")}
+            className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-scientific-intro">
+            Seeing Through Scientific Lens
+          </h1>
+          <div className="w-16"></div>
+        </header>
+
+        {/* Intro Content */}
+        <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-2xl w-full text-center"
+          >
+            <div className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-12 backdrop-blur-sm">
+              <motion.h2
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                className="text-3xl font-bold text-cosmic-cyan mb-12" 
+                data-testid="text-gateway"
+              >
+                Gateway to the scientific mind.
+              </motion.h2>
+              
+              {/* Animated dot */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1, delay: 0.4 }}
+                className="flex justify-center mb-8"
+              >
+                <motion.button
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.7, 1, 0.7]
+                  }}
+                  transition={{ 
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  onClick={() => setShowScientists(true)}
+                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  data-testid="button-intro-dot"
+                />
+              </motion.div>
+              
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.6 }}
+                className="text-lg text-cosmic-cyan"
+                data-testid="text-click-here"
+              >
+                Please, click here
+              </motion.p>
+            </div>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen cosmic-bg text-white">
