@@ -135,10 +135,6 @@ export default function WhyInquiry() {
         transition={{ duration: 0.8 }}
       >
         <DialogueBubble className="max-w-lg mx-auto text-center">
-          <h2 className="text-xl font-medium text-cyan-500 mb-6" data-testid="text-why-question">
-            Why do you choose "why"? Was it your conscious choice or curious subconsciousness?
-          </h2>
-          
           <div className="space-y-4">
             <button 
               onClick={handleNotSure}
