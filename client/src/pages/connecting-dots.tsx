@@ -43,42 +43,38 @@ export default function ConnectingDots() {
           </h2>
         </motion.div>
 
-        {/* Glowing Dot - Center */}
+        {/* Simple Dot - Center */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
-          className="relative"
+          className="flex justify-center mb-8"
         >
           <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            animate={{ 
+              scale: [1, 1.2, 1],
+              opacity: [0.7, 1, 0.7]
+            }}
+            transition={{ 
+              duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
             onClick={handleDotClick}
-            className="relative w-32 h-32 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full shadow-2xl"
+            className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
             data-testid="button-connecting-dot"
-          >
-            {/* Multiple pulsating dots effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full animate-pulse opacity-75"></div>
-            <div className="absolute inset-2 bg-gradient-to-br from-blue-300 to-cyan-400 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
-            <div className="absolute inset-4 bg-gradient-to-br from-blue-200 to-cyan-300 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
-            
-            {/* Pulsing rings */}
-            <div className="absolute inset-0 rounded-full border-2 border-blue-400/30 animate-ping"></div>
-            <div className="absolute -inset-4 rounded-full border border-blue-300/20 animate-ping" style={{animationDelay: '0.5s'}}></div>
-            <div className="absolute -inset-8 rounded-full border border-blue-200/10 animate-ping" style={{animationDelay: '1s'}}></div>
-            <div className="absolute -inset-12 rounded-full border border-cyan-200/5 animate-ping" style={{animationDelay: '1.5s'}}></div>
-          </motion.button>
-          
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1 }}
-            className="text-gray-400 text-center mt-8 text-lg"
-            data-testid="text-click-here"
-          >
-            Please click here
-          </motion.p>
+          />
         </motion.div>
+        
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1 }}
+          className="text-instruction text-cyan-400 text-center"
+          data-testid="text-click-here"
+        >
+          Please click here
+        </motion.p>
       </main>
     </div>
   );
