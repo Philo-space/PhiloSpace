@@ -83,10 +83,32 @@ export default function Uncertainty() {
               <p data-testid="text-dive-uncertainty">Let's dive into the uncharted space of uncertainty.</p>
             </motion.div>
 
+            {/* Animated dot */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1, delay: 0.6 }}
+              className="flex justify-center mb-8"
+            >
+              <motion.div
+                animate={{ 
+                  scale: [1, 1.2, 1],
+                  opacity: [0.7, 1, 0.7]
+                }}
+                transition={{ 
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+                className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50"
+                data-testid="pulsating-dot"
+              />
+            </motion.div>
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
             >
               <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
                 <CardContent className="p-8">
