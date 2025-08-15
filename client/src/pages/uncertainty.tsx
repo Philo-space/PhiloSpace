@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 export default function Uncertainty() {
   const [, setLocation] = useLocation();
@@ -35,6 +36,81 @@ export default function Uncertainty() {
     }
   ];
 
+  if (!showPhilosophers) {
+    return (
+      <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+          <Button 
+            variant="ghost" 
+            onClick={() => setLocation("/why-inquiry")}
+            className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-uncertainty">
+            Uncertainty
+          </h1>
+          <div className="w-20"></div>
+        </header>
+
+        {/* Intro Content */}
+        <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-2xl w-full text-center space-y-8"
+          >
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="text-3xl font-bold text-soft-white mb-8"
+              data-testid="title-uncertainty-main"
+            >
+              Uncertainty
+            </motion.h2>
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="text-lg text-soft-white/80 space-y-4 mb-12"
+            >
+              <p data-testid="text-never-mind">Never mind. The universe is unpredictable.</p>
+              <p data-testid="text-dive-uncertainty">Let's dive into the uncharted space of uncertainty.</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+            >
+              <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
+                <CardContent className="p-8">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowPhilosophers(true)}
+                    className="text-xl text-center text-soft-white transition-colors w-full"
+                    data-testid="button-click-here"
+                  >
+                    Please, 
+                    <span className="text-cosmic-cyan hover:text-cosmic-teal underline mx-2 transition-colors">
+                      click here
+                    </span>
+                  </motion.button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
       {/* Header */}
@@ -55,39 +131,21 @@ export default function Uncertainty() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24">
-        <div className="max-w-2xl mx-auto text-center space-y-8">
-          <div className="space-y-6">
-            <h2 className="text-3xl font-bold text-soft-white mb-8">
-              Uncertainty
-            </h2>
-            
-            <div className="text-lg text-soft-white/80 space-y-4">
-              <p>Never mind. The universe is unpredictable.</p>
-              <p>Let's dive into the uncharted space of uncertainty.</p>
-            </div>
-          </div>
-
-          {!showPhilosophers ? (
-            <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
-              <CardContent className="p-8">
-                <div className="space-y-6">
-                  <p className="text-xl text-center text-soft-white mb-6">
-                    Please, 
-                    <button 
-                      onClick={() => setShowPhilosophers(true)}
-                      className="text-cosmic-cyan hover:text-cosmic-teal underline mx-2 transition-colors"
-                      data-testid="button-click-here"
-                    >
-                      click here
-                    </button>
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-4">
-              {uncertaintyPhilosophers.map((philosopher) => (
-                <Link key={philosopher.id} href={`/uncertainty-dialogue/${philosopher.id}`}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-2xl mx-auto w-full"
+        >
+          <div className="grid gap-4">
+            {uncertaintyPhilosophers.map((philosopher, index) => (
+              <motion.div
+                key={philosopher.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+              >
+                <Link href={`/uncertainty-dialogue/${philosopher.id}`}>
                   <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm hover:bg-cosmic-blue/30 transition-all duration-300 cursor-pointer">
                     <CardContent className="p-6">
                       <div className="text-center space-y-3">
@@ -104,10 +162,10 @@ export default function Uncertainty() {
                     </CardContent>
                   </Card>
                 </Link>
-              ))}
-            </div>
-          )}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </main>
     </div>
   );
