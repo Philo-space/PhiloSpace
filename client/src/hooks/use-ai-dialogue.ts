@@ -140,24 +140,32 @@ export function useAiDialogue(philosopher: string) {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (userMessage: string) => {
-      const response = await sendMessageToApi(philosopher, userMessage, messages);
-      return response;
-    },
-    onSuccess: (aiResponse, userMessage) => {
-      const updatedMessages: Message[] = [
+      // First, add the user message immediately
+      const messagesWithUser = [
         ...messages,
-        { role: "user" as const, content: userMessage },
+        { role: "user" as const, content: userMessage }
+      ];
+      setMessages(messagesWithUser);
+      
+      // Then send to API with the current messages context
+      const response = await sendMessageToApi(philosopher, userMessage, messages);
+      return { response, messagesWithUser };
+    },
+    onSuccess: ({ response: aiResponse, messagesWithUser }, userMessage) => {
+      // Add AI response after user message is already displayed
+      const finalMessages: Message[] = [
+        ...messagesWithUser,
         { role: "assistant" as const, content: aiResponse }
       ];
-      setMessages(updatedMessages);
+      setMessages(finalMessages);
       // Save dialogue asynchronously without blocking
-      saveDialogue(updatedMessages).catch(error => {
+      saveDialogue(finalMessages).catch(error => {
         console.error('Failed to auto-save dialogue:', error);
       });
     },
-    onError: (error) => {
+    onError: (error, userMessage) => {
       console.error("Failed to send message:", error);
-      // Add error message to chat
+      // Add error message to chat after user message
       setMessages(prev => [
         ...prev,
         { 
