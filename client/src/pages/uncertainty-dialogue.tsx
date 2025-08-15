@@ -115,8 +115,7 @@ export default function UncertaintyDialogue() {
           <h1 className="text-2xl font-bold text-white mb-4">Philosopher not found</h1>
           <Link href="/uncertainty">
             <Button variant="outline" className="border-purple-500 text-purple-300">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Uncertainty
+              <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
         </div>
@@ -130,8 +129,7 @@ export default function UncertaintyDialogue() {
       <header className="flex items-center justify-between p-6">
         <Link href="/uncertainty">
           <Button variant="ghost" size="sm" className="text-cosmic-cyan hover:text-cosmic-teal transition-colors">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
+            <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
         

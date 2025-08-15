@@ -22,8 +22,7 @@ export default function CriticalFoundation() {
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to How
+          <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-critical-foundation">
           Critical way of investigating

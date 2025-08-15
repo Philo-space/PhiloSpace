@@ -62,8 +62,7 @@ export default function Foundations() {
               className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
               data-testid="button-back"
             >
-              <ArrowLeft className="w-5 h-5 mr-2" />
-              Back to Options
+              <ArrowLeft className="w-5 h-5" />
             </button>
             <h2 className="text-2xl font-bold text-cyan-500" data-testid="title-foundations">
               Searching for Foundations
@@ -118,8 +117,7 @@ export default function Foundations() {
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Home
+          <ArrowLeft className="w-5 h-5" />
         </button>
         
         <h1 className="text-2xl font-bold text-cyan-500" data-testid="title-what">

@@ -82,8 +82,7 @@ export default function ScientificDialogue() {
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Scientists
+          <ArrowLeft className="w-5 h-5" />
         </button>
         
         <div className="flex items-center space-x-3">

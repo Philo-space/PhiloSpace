@@ -70,8 +70,7 @@ export default function NonePhilosophers() {
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Why
+          <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-none-philosophers">
           Philosophical Wisdom

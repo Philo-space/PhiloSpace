@@ -26,8 +26,7 @@ export default function PhilosopherSelection() {
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Home
+          <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-how">
           How?
