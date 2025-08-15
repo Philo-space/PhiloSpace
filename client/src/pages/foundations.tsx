@@ -271,16 +271,16 @@ export default function Foundations() {
   return (
     <div className="min-h-screen cosmic-bg text-white">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800">
+      <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
         <button 
           onClick={() => setLocation("/")}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="icon-nav hover-lift tap-scale p-2 rounded-lg"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="icon-nav" />
         </button>
         
-        <h1 className="text-2xl font-bold text-cyan-500" data-testid="title-what">
+        <h1 className="text-page-header text-cyan-400" data-testid="title-what">
           What?
         </h1>
         
@@ -307,27 +307,23 @@ export default function Foundations() {
               className="group cursor-pointer"
               data-testid="card-foundations"
             >
-              <div className="relative overflow-hidden rounded-xl border border-gray-700 bg-gray-900/50 backdrop-blur-sm hover:border-cyan-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/20">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-cyan-500 to-cyan-600 opacity-20 rounded-bl-full" />
-                
-                <div className="p-8 relative">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-cyan-500 to-cyan-600 mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <BookOpen className="w-8 h-8 text-white" />
+              <div className="modern-card hover-lift tap-scale group">
+                <div className="p-10 relative">
+                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-600 mb-8 group-hover:scale-110 transition-transform duration-300">
+                    <BookOpen className="icon-philosopher text-white" />
                   </div>
 
-                  <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors">
+                  <h3 className="text-card-title text-white mb-4 group-hover:text-cyan-400 transition-colors">
                     Searching for Foundations
                   </h3>
                   
-                  <p className="text-gray-400 leading-relaxed mb-4">
+                  <p className="text-instruction mb-6">
                     Explore fundamental questions about existence, meaning, and reality through contemplative inquiry and philosophical reflection.
                   </p>
 
-                  <div className="text-cyan-400 font-medium">
+                  <div className="text-option text-cyan-400">
                     19 foundational questions →
                   </div>
-
-                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
                 </div>
               </div>
             </motion.div>
@@ -340,27 +336,23 @@ export default function Foundations() {
               className="group cursor-pointer"
               data-testid="card-scientific"
             >
-              <div className="relative overflow-hidden rounded-xl border border-gray-700 bg-gray-900/50 backdrop-blur-sm hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/20">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 opacity-20 rounded-bl-full" />
-                
-                <div className="p-8 relative">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <Microscope className="w-8 h-8 text-white" />
+              <div className="modern-card hover-lift tap-scale group">
+                <div className="p-10 relative">
+                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 mb-8 group-hover:scale-110 transition-transform duration-300">
+                    <Microscope className="icon-philosopher text-white" />
                   </div>
 
-                  <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors">
+                  <h3 className="text-card-title text-white mb-4 group-hover:text-blue-400 transition-colors">
                     Seeing Through Scientific Lens
                   </h3>
                   
-                  <p className="text-gray-400 leading-relaxed mb-4">
+                  <p className="text-instruction mb-6">
                     Explore through the eyes of history's greatest scientific minds - Newton, Einstein, Tesla, and Leonardo da Vinci.
                   </p>
 
-                  <div className="text-blue-400 font-medium">
+                  <div className="text-option text-blue-400">
                     4 scientific minds →
                   </div>
-
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
                 </div>
               </div>
             </motion.div>

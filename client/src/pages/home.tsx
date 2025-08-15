@@ -63,58 +63,61 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
-            className="absolute inset-0 flex items-center justify-center p-4"
+            className="absolute inset-0 flex items-center justify-center p-6"
           >
-            <div className="bg-gray-900/80 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/30 max-w-md w-full">
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold text-cyan-500 mb-2">
+            <div className="modern-card max-w-lg w-full">
+              <div className="text-center mb-10">
+                <h2 className="text-page-header text-cyan-400 mb-4">
                   Are you ready to dive into the dot-verse?
                 </h2>
+                <p className="text-instruction">
+                  Choose your path of philosophical inquiry
+                </p>
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-6">
                 <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('why')}
-                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
-                data-testid="button-why"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleOptionClick('why')}
+                  className="modern-card p-6 text-left hover-lift tap-scale group"
+                  data-testid="button-why"
                 >
-                  <h3 className="text-cyan-400 font-semibold mb-1">Why?</h3>
-                  <p className="text-gray-400 text-sm">Question the purpose and meaning</p>
+                  <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Why?</h3>
+                  <p className="text-option">Question the purpose and meaning</p>
                 </motion.button>
                 
                 <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('what')}
-                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
-                data-testid="button-what"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleOptionClick('what')}
+                  className="modern-card p-6 text-left hover-lift tap-scale group"
+                  data-testid="button-what"
                 >
-                  <h3 className="text-cyan-400 font-semibold mb-1">What?</h3>
-                  <p className="text-gray-400 text-sm">Explore the essence and nature</p>
+                  <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">What?</h3>
+                  <p className="text-option">Explore the essence and nature</p>
                 </motion.button>
                 
                 <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('how')}
-                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
-                data-testid="button-how"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleOptionClick('how')}
+                  className="modern-card p-6 text-left hover-lift tap-scale group"
+                  data-testid="button-how"
                 >
-                  <h3 className="text-cyan-400 font-semibold mb-1">How?</h3>
-                  <p className="text-gray-400 text-sm">Understand the process and method</p>
+                  <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">How?</h3>
+                  <p className="text-option">Understand the process and method</p>
                 </motion.button>
                 
                 <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('dot')}
-                className="bg-gray-800/60 border border-cyan-500/30 rounded-lg p-4 text-left hover:border-cyan-400 transition-colors"
-                data-testid="button-dot"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleOptionClick('dot')}
+                  className="modern-card p-6 text-left hover-lift tap-scale group"
+                  data-testid="button-dot"
                 >
-                  <h3 className="text-cyan-400 font-semibold mb-1">Dot</h3>
-                  <p className="text-gray-400 text-sm">Return to the beginning</p>
+                  <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Dot</h3>
+                  <p className="text-option">Return to the beginning</p>
                 </motion.button>
               </div>
             </div>
@@ -127,26 +130,37 @@ export default function Home() {
   return (
     <div className="min-h-screen cosmic-bg flex flex-col">
       {/* Header */}
-      <header className="text-center pt-12 pb-8 px-6">
-        <h1 className="text-3xl md:text-4xl font-bold text-cyan-500 mb-2" data-testid="title-philo-space">
-          Philo Space
-        </h1>
-        <p className="text-gray-300 text-lg" data-testid="text-subtitle">
-          Explore the infinite through mindful inquiry
-        </p>
+      <header className="text-center pt-16 pb-12 px-6">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          <h1 className="text-section-header text-cyan-400 mb-4" data-testid="title-philo-space">
+            Philo Space
+          </h1>
+          <p className="text-instruction max-w-md mx-auto" data-testid="text-subtitle">
+            Explore the infinite through mindful inquiry
+          </p>
+        </motion.div>
       </header>
 
       {/* Main Content Area */}
       <main className="flex-1 flex items-center justify-center px-6 pb-24">
-        <div className="text-center">
-          <div className="relative mb-8">
+        <motion.div 
+          className="text-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          <div className="relative mb-12">
             <CosmicDot onClick={handleDotClick} data-testid="button-cosmic-dot" />
           </div>
           
-          <p className="text-gray-400 text-sm max-w-md mx-auto" data-testid="text-instruction">
+          <p className="text-instruction max-w-md mx-auto" data-testid="text-instruction">
             Touch the cosmic dot to begin your journey into the depths of philosophical inquiry
           </p>
-        </div>
+        </motion.div>
       </main>
     </div>
   );

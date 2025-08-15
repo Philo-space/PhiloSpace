@@ -28,15 +28,15 @@ export default function WhyInquiry() {
     return (
       <div className="min-h-screen cosmic-bg text-white flex flex-col">
         {/* Header */}
-        <header className="flex items-center justify-between p-6 border-b border-gray-800">
+        <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
           <button 
             onClick={handleBack}
-            className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+            className="icon-nav hover-lift tap-scale p-2 rounded-lg"
             data-testid="button-back"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="icon-nav" />
           </button>
-          <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-why-intro">
+          <h1 className="text-page-header text-cyan-400" data-testid="title-why-intro">
             Why?
           </h1>
           <div className="w-16"></div>
@@ -50,12 +50,12 @@ export default function WhyInquiry() {
             transition={{ duration: 0.8 }}
             className="max-w-2xl w-full text-center"
           >
-            <div className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-12 backdrop-blur-sm">
+            <div className="modern-card">
               <motion.h2
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-3xl font-bold text-cosmic-cyan mb-6" 
+                className="text-page-header text-cyan-400 mb-8" 
                 data-testid="text-why-choose"
               >
                 Why do you choose "why"?
@@ -65,7 +65,7 @@ export default function WhyInquiry() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.4 }}
-                className="text-xl text-soft-white mb-12"
+                className="text-instruction mb-12"
                 data-testid="text-conscious-choice"
               >
                 Was it your conscious choice of curious subconsciousness?
@@ -98,7 +98,7 @@ export default function WhyInquiry() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.8, delay: 0.8 }}
-                className="text-lg text-cosmic-cyan"
+                className="text-instruction text-cyan-400"
                 data-testid="text-click-here"
               >
                 Please click here
@@ -113,53 +113,54 @@ export default function WhyInquiry() {
   return (
     <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between p-6 border-b border-gray-800">
+      <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
         <button 
           onClick={handleBack}
-          className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+          className="icon-nav hover-lift tap-scale p-2 rounded-lg"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="icon-nav" />
         </button>
-        <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-why">
+        <h1 className="text-page-header text-cyan-400" data-testid="title-why">
           Why?
         </h1>
         <div className="w-16"></div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-      >
-        <DialogueBubble className="max-w-lg mx-auto text-center">
-          <div className="space-y-4">
-            <button 
-              onClick={handleNotSure}
-              className="w-full bg-transparent border border-cyan-500 text-cyan-500 px-6 py-3 rounded-full hover:bg-cyan-500 hover:text-black transition-all duration-300 hover:scale-105"
-              data-testid="button-not-sure"
-            >
-              Not sure
-            </button>
-            <button 
-              onClick={handleSure}
-              className="w-full bg-transparent border border-blue-500 text-blue-500 px-6 py-3 rounded-full hover:bg-blue-500 hover:text-black transition-all duration-300 hover:scale-105"
-              data-testid="button-sure"
-            >
-              Sure
-            </button>
-            <button 
-              onClick={handleNone}
-              className="w-full bg-transparent border border-gray-500 text-gray-400 px-6 py-3 rounded-full hover:bg-gray-500 hover:text-black transition-all duration-300 hover:scale-105"
-              data-testid="button-none"
-            >
-              None
-            </button>
-          </div>
-        </DialogueBubble>
-      </motion.div>
+      <main className="flex-1 flex flex-col items-center justify-center p-8 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-lg w-full"
+        >
+          <DialogueBubble className="text-center">
+            <div className="space-y-6">
+              <button 
+                onClick={handleNotSure}
+                className="modern-button modern-button-secondary w-full hover-lift tap-scale"
+                data-testid="button-not-sure"
+              >
+                Not sure
+              </button>
+              <button 
+                onClick={handleSure}
+                className="modern-button modern-button-primary w-full hover-lift tap-scale"
+                data-testid="button-sure"
+              >
+                Sure
+              </button>
+              <button 
+                onClick={handleNone}
+                className="modern-button modern-button-secondary w-full hover-lift tap-scale"
+                data-testid="button-none"
+              >
+                None
+              </button>
+            </div>
+          </DialogueBubble>
+        </motion.div>
       </main>
     </div>
   );

@@ -108,19 +108,18 @@ export default function Dialogue() {
   return (
     <div className="min-h-screen cosmic-bg text-soft-white flex flex-col p-6 pb-24">
       {/* Header */}
-      <header className="flex items-center justify-between py-4 mb-6 pb-6">
-        <Button
-          variant="ghost"
+      <header className="flex items-center justify-between py-6 mb-8 pb-6">
+        <button
           onClick={handleBack}
-          className="text-cosmic-cyan hover:text-cosmic-teal hover:bg-cosmic-cyan/10 p-2"
+          className="icon-nav hover-lift tap-scale p-2 rounded-lg"
           data-testid="button-back"
         >
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h2 className="text-xl font-semibold text-cosmic-cyan" data-testid={`title-dialogue-${philosopherId}`}>
+          <ArrowLeft className="icon-nav" />
+        </button>
+        <h2 className="text-page-header text-cyan-400" data-testid={`title-dialogue-${philosopherId}`}>
           Dialogue with {philosopher.name}
         </h2>
-        <div className="w-8"></div> {/* Spacer */}
+        <div className="w-8"></div>
       </header>
 
       {/* Dialogue Area */}
@@ -133,14 +132,14 @@ export default function Dialogue() {
         >
           <DialogueBubble>
             <div className="flex items-start space-x-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-cosmic-cyan to-cosmic-teal rounded-full flex-shrink-0 flex items-center justify-center">
-                <span className="text-cosmic-blue font-bold text-sm">{philosopher.initial}</span>
+              <div className="w-14 h-14 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-2xl flex-shrink-0 flex items-center justify-center">
+                <span className="text-white font-bold text-lg">{philosopher.initial}</span>
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-cosmic-cyan mb-2" data-testid={`text-${philosopherId}-label`}>
+                <h4 className="text-option text-cyan-400 mb-3" data-testid={`text-${philosopherId}-label`}>
                   {philosopher.name}
                 </h4>
-                <p className="text-soft-white/90 leading-relaxed" data-testid={`text-${philosopherId}-opening`}>
+                <p className="text-instruction" data-testid={`text-${philosopherId}-opening`}>
                   {philosopher.openingMessage}
                 </p>
               </div>
@@ -158,22 +157,20 @@ export default function Dialogue() {
           >
             <DialogueBubble>
               <div className="flex items-start space-x-4">
-                <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
+                <div className={`w-14 h-14 rounded-2xl flex-shrink-0 flex items-center justify-center ${
                   message.role === 'user' 
-                    ? 'bg-gradient-to-br from-cosmic-teal to-cosmic-cyan' 
-                    : 'bg-gradient-to-br from-cosmic-cyan to-cosmic-teal'
+                    ? 'bg-gradient-to-br from-blue-500 to-blue-600' 
+                    : 'bg-gradient-to-br from-cyan-500 to-cyan-600'
                 }`}>
-                  <span className="text-cosmic-blue font-bold text-sm">
+                  <span className="text-white font-bold text-lg">
                     {message.role === 'user' ? 'Y' : philosopher.initial}
                   </span>
                 </div>
                 <div className="flex-1">
-                  <h4 className={`font-semibold mb-2 ${
-                    message.role === 'user' ? 'text-cosmic-teal' : 'text-cosmic-cyan'
-                  }`}>
+                  <h4 className="text-option text-cyan-400 mb-3">
                     {message.role === 'user' ? 'You' : philosopher.name}
                   </h4>
-                  <div className="text-soft-white/90 leading-relaxed space-y-4" data-testid={`text-message-${index}`}>
+                  <div className="text-instruction space-y-4" data-testid={`text-message-${index}`}>
                     {message.content.split('\n\n').map((paragraph, pIndex) => (
                       <p key={pIndex} className="mb-3 last:mb-0">
                         {paragraph.split('\n').map((line, lIndex) => (
@@ -192,41 +189,41 @@ export default function Dialogue() {
         ))}
 
         {/* User Input Area */}
-        <DialogueBubble className="bg-gradient-to-r from-cosmic-blue/30 to-cosmic-blue/20 border-cosmic-cyan/40 shadow-lg shadow-cosmic-cyan/10">
-          <h4 className="font-semibold text-cosmic-cyan mb-4 text-sm uppercase tracking-wide" data-testid="text-your-response">
+        <DialogueBubble>
+          <h4 className="text-option text-cyan-400 mb-6 uppercase tracking-wide" data-testid="text-your-response">
             Your Response
           </h4>
           <Textarea 
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
-            className="w-full bg-cosmic-blue/30 border border-cosmic-cyan/50 rounded-lg p-4 text-white placeholder-gray-400 focus:border-cosmic-cyan focus:outline-none focus:shadow-lg focus:shadow-cosmic-cyan/20 resize-none min-h-[100px] focus:ring-0 focus-visible:ring-0 transition-all duration-300"
+            className="w-full bg-gray-900/50 border border-gray-600/50 rounded-xl p-6 text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:shadow-lg focus:shadow-cyan-400/20 resize-none min-h-[120px] focus:ring-0 focus-visible:ring-0 transition-all duration-300"
             placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
             data-testid="input-user-response"
           />
           
-          <div className="flex justify-end mt-4">
-            <Button 
+          <div className="flex justify-end mt-6">
+            <button 
               onClick={handleSubmit}
               disabled={!userInput.trim() || isLoading}
-              className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal hover:from-cosmic-teal hover:to-cosmic-cyan text-cosmic-blue px-8 py-3 rounded-full font-semibold hover:shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 transform hover:scale-105 disabled:opacity-50"
+              className="modern-button modern-button-primary hover-lift tap-scale disabled:opacity-50"
               data-testid="button-continue-dialogue"
             >
               {isLoading ? (
                 <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-cosmic-blue border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-gray-900 border-t-transparent"></div>
                   <span>Thinking...</span>
                 </div>
               ) : (
                 <div className="flex items-center space-x-2">
-                  <Send className="w-4 h-4" />
+                  <Send className="icon-small" />
                   <span>Continue Dialogue</span>
                 </div>
               )}
-            </Button>
+            </button>
           </div>
           
-          <div className="mt-3 text-xs text-cosmic-cyan/70 font-medium">
+          <div className="mt-4 text-sm text-instruction">
             Click Continue Dialogue to send • Shift+Enter for new line
           </div>
         </DialogueBubble>

@@ -73,6 +73,95 @@
     background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
   }
   
+  /* Modern Card Components */
+  .modern-card {
+    @apply bg-gray-900/60 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-8 shadow-lg shadow-black/20;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .modern-card:hover {
+    @apply border-cyan-500/40 shadow-xl shadow-cyan-500/10;
+    transform: translateY(-2px);
+  }
+  
+  .modern-button {
+    @apply px-8 py-4 rounded-xl font-medium text-white transition-all duration-300 ease-out;
+    @apply shadow-lg shadow-black/20 backdrop-blur-sm;
+  }
+  
+  .modern-button:hover {
+    transform: translateY(-1px);
+    @apply shadow-xl;
+  }
+  
+  .modern-button-primary {
+    @apply bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400;
+    @apply hover:shadow-cyan-500/25;
+  }
+  
+  .modern-button-secondary {
+    @apply bg-gray-800/80 border border-gray-600/50 hover:bg-gray-700/80 hover:border-gray-500/50;
+  }
+  
+  /* Typography System */
+  .text-section-header {
+    @apply text-4xl font-bold tracking-tight;
+  }
+  
+  .text-page-header {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+  
+  .text-card-title {
+    @apply text-xl font-semibold;
+  }
+  
+  .text-instruction {
+    @apply text-base font-normal text-gray-300 leading-relaxed;
+  }
+  
+  .text-option {
+    @apply text-sm font-medium text-gray-400;
+  }
+  
+  /* Micro-interactions */
+  .hover-lift {
+    transition: transform 0.2s ease-out;
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+  
+  .tap-scale {
+    transition: transform 0.1s ease-out;
+  }
+  
+  .tap-scale:active {
+    transform: scale(0.98);
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+  
+  .slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+  
+  /* Minimalist Icons */
+  .icon-nav {
+    @apply w-6 h-6 text-cyan-400 transition-colors duration-200;
+  }
+  
+  .icon-nav:hover {
+    @apply text-white;
+  }
+  
+  .icon-philosopher {
+    @apply w-8 h-8 text-cyan-500;
+  }
+  
   /* Force text visibility and cosmic background in textareas */
   textarea {
     color: white !important;
@@ -156,6 +245,22 @@
 @keyframes cosmic-spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  }
+  100% { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
 }
 
 .animate-pulse-glow {
