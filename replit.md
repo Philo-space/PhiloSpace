@@ -50,10 +50,14 @@ The backend follows a minimal Express.js API architecture:
 ### Authentication and Authorization
 The current architecture includes database schemas for user management but implements a simplified approach focusing on anonymous usage. This design choice prioritizes accessibility and removes barriers to philosophical exploration while maintaining the option to add full authentication later.
 
-### PWA Implementation
-**Service Worker**: Custom service worker implementation enables offline functionality and app-like behavior. This design choice supports contemplative practices that may occur without reliable internet connectivity.
+### PWA and Native Mobile Implementation
+**Progressive Web App**: Custom service worker implementation enables offline functionality and app-like behavior. This design choice supports contemplative practices that may occur without reliable internet connectivity.
 
-**Manifest**: Comprehensive PWA manifest with shortcuts to key features (dialogues, journal) enables quick access to philosophical tools.
+**Native Mobile Apps**: Capacitor integration enables deployment to Android and iOS app stores while maintaining a single codebase. Native plugins provide access to device features like haptic feedback, status bar control, and keyboard management.
+
+**Capacitor Configuration**: Optimized for philosophical apps with dark theme status bar, proper keyboard handling, and cosmic background colors that match the app's aesthetic.
+
+**Cross-Platform**: Single React codebase serves web browsers, PWA installation, Android apps, and iOS apps with native performance and features.
 
 **Responsive Design**: Mobile-first approach with bottom navigation optimized for mobile philosophical journeying while supporting desktop contemplation.
 

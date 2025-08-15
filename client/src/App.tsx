@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 import { WelcomeScreen } from "@/components/WelcomeScreen";
+import { useCapacitorIntegration } from "@/components/CapacitorIntegration";
 
 import Home from "@/pages/home";
 
@@ -96,6 +97,9 @@ function Router() {
 }
 
 function App() {
+  // Initialize Capacitor integration
+  useCapacitorIntegration();
+  
   const [isStandalone, setIsStandalone] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
 
