@@ -38,7 +38,7 @@ interface SystemicDialogueProps {}
 
 export default function SystemicDialogue() {
   const [, setLocation] = useLocation();
-  const [input, setInput] = useState("");
+  const [userInput, setUserInput] = useState("");
   const pathParts = window.location.pathname.split('/');
   const philosopherId = pathParts[pathParts.length - 1] as keyof typeof philosopherInfo;
   
@@ -50,18 +50,18 @@ export default function SystemicDialogue() {
     isLoading
   } = useAiDialogue(`systemic-${philosopherId}`);
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSubmit = async () => {
+    if (!userInput.trim() || isLoading) return;
     
-    const userMessage = input.trim();
-    setInput("");
+    const userMessage = userInput.trim();
+    setUserInput("");
     await sendMessage(userMessage);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSend();
+      handleSubmit();
     }
   };
 
@@ -70,7 +70,7 @@ export default function SystemicDialogue() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col">
+    <div className="min-h-screen cosmic-bg text-white flex flex-col pb-24">
       {/* Header */}
       <header className="flex items-center justify-between p-6">
         <button 
@@ -97,7 +97,7 @@ export default function SystemicDialogue() {
       </header>
 
       {/* Dialogue Area */}
-      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6 p-6">
+      <div className="flex-1 max-w-2xl mx-auto w-full space-y-6 p-6 pb-24">
         {/* Initial philosopher message */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -196,9 +196,9 @@ export default function SystemicDialogue() {
             Your Response
           </h4>
           <Textarea 
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={handleKeyPress}
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            onKeyDown={handleKeyDown}
             className="w-full bg-cosmic-blue/30 border border-cosmic-cyan/50 rounded-lg p-4 text-white placeholder-gray-400 focus:border-cosmic-cyan focus:outline-none focus:shadow-lg focus:shadow-cosmic-cyan/20 resize-none min-h-[100px] focus:ring-0 focus-visible:ring-0 transition-all duration-300"
             placeholder="Share your thoughts and continue the philosophical dialogue..."
             disabled={isLoading}
@@ -207,8 +207,8 @@ export default function SystemicDialogue() {
           
           <div className="flex justify-end mt-4">
             <Button 
-              onClick={handleSend}
-              disabled={!input.trim() || isLoading}
+              onClick={handleSubmit}
+              disabled={!userInput.trim() || isLoading}
               className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal hover:from-cosmic-teal hover:to-cosmic-cyan text-cosmic-blue px-8 py-3 rounded-full font-semibold hover:shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 transform hover:scale-105 disabled:opacity-50"
               data-testid="button-continue-dialogue"
             >

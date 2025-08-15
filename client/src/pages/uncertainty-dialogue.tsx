@@ -147,7 +147,7 @@ export default function UncertaintyDialogue() {
         <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col">
 
           {/* Messages */}
-          <div className="space-y-4 mb-6 max-h-[60vh] overflow-y-auto flex-1">
+          <div className="space-y-4 mb-6 max-h-[50vh] overflow-y-auto flex-1 pb-6">
             {messages.map((message: any, index: number) => (
               <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <Card className={`max-w-[80%] ${
@@ -204,7 +204,7 @@ export default function UncertaintyDialogue() {
           </div>
 
           {/* Input Area */}
-          <Card className="bg-gradient-to-r from-cosmic-blue/30 to-cosmic-blue/20 border-cosmic-cyan/40 backdrop-blur-sm shadow-lg shadow-cosmic-cyan/10">
+          <Card className="bg-gradient-to-r from-cosmic-blue/30 to-cosmic-blue/20 border-cosmic-cyan/40 backdrop-blur-sm shadow-lg shadow-cosmic-cyan/10 mb-20">
             <CardContent className="p-5">
               <h4 className="font-semibold text-cosmic-cyan mb-3 text-sm uppercase tracking-wide">Your Response</h4>
               <div className="flex space-x-4">

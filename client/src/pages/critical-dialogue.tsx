@@ -63,7 +63,7 @@ export default function CriticalDialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-24">
+    <div className="min-h-screen cosmic-bg flex flex-col p-6 pb-32">
       {/* Header */}
       <header className="flex items-center justify-between py-4 mb-6">
         <Button

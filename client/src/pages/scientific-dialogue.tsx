@@ -74,7 +74,7 @@ export default function ScientificDialogue() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col pb-20">
+    <div className="min-h-screen cosmic-bg flex flex-col pb-24">
       {/* Header */}
       <header className="flex items-center justify-between p-6">
         <button 
