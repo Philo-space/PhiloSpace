@@ -222,12 +222,7 @@ export default function Foundations() {
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto"
         >
-          {/* Intro */}
-          <div className="text-center mb-12">
-            <p className="text-gray-300 text-lg leading-relaxed max-w-3xl mx-auto">
-              Explore the fundamental questions that shape human understanding through different lenses of inquiry.
-            </p>
-          </div>
+
 
           {/* Navigation Options */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
