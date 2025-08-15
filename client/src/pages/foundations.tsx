@@ -30,6 +30,7 @@ export default function Foundations() {
   const [, setLocation] = useLocation();
   const [selectedSection, setSelectedSection] = useState<"foundations" | "scientific" | null>(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [showFoundationsQuestions, setShowFoundationsQuestions] = useState(false);
 
   const handleQuestionSelect = (questionId: string) => {
     setLocation(`/foundation-dialogue/${questionId}`);
@@ -40,14 +41,92 @@ export default function Foundations() {
   };
 
   const handleBack = () => {
-    if (selectedSection) {
+    if (selectedSection === "foundations" && showFoundationsQuestions) {
+      setShowFoundationsQuestions(false);
+    } else if (selectedSection) {
       setSelectedSection(null);
     } else {
       setLocation("/");
     }
   };
 
-  if (selectedSection === "foundations") {
+  if (selectedSection === "foundations" && !showFoundationsQuestions) {
+    return (
+      <div className="min-h-screen cosmic-bg text-white flex flex-col">
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 border-b border-gray-800">
+          <button 
+            onClick={handleBack}
+            className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-foundations-intro">
+            Searching for Foundations
+          </h1>
+          <div className="w-16"></div>
+        </header>
+
+        {/* Intro Content */}
+        <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-2xl w-full text-center"
+          >
+            <div className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-12 backdrop-blur-sm">
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                className="text-xl text-soft-white mb-12"
+                data-testid="text-explore-questions"
+              >
+                Explore life's fundamental questions. Each inquiry opens a pathway to deeper understanding.
+              </motion.p>
+              
+              {/* Animated dot */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1, delay: 0.4 }}
+                className="flex justify-center mb-8"
+              >
+                <motion.button
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.7, 1, 0.7]
+                  }}
+                  transition={{ 
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  onClick={() => setShowFoundationsQuestions(true)}
+                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  data-testid="button-intro-dot"
+                />
+              </motion.div>
+              
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.6 }}
+                className="text-lg text-cosmic-cyan"
+                data-testid="text-click-here"
+              >
+                Please, click here
+              </motion.p>
+            </div>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
+
+  if (selectedSection === "foundations" && showFoundationsQuestions) {
     return (
       <div className="min-h-screen cosmic-bg flex flex-col items-center justify-center p-6 pb-24">
         <motion.div
@@ -70,12 +149,6 @@ export default function Foundations() {
             </h2>
             <div className="w-20" />
           </div>
-
-          <DialogueBubble className="text-center mb-8">
-            <p className="text-gray-300" data-testid="text-foundation-instruction">
-              Explore life's fundamental questions. Each inquiry opens a pathway to deeper understanding.
-            </p>
-          </DialogueBubble>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {foundationalQuestions.map((question, index) => (
