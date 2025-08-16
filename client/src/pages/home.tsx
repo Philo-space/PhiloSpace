@@ -3,13 +3,19 @@ import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import CosmicDot from "@/components/cosmic-dot";
 
-export default function Home() {
+interface HomeProps {
+  onShowBottomNav: () => void;
+}
+
+export default function Home({ onShowBottomNav }: HomeProps) {
   const [, setLocation] = useLocation();
   const [showUniverse, setShowUniverse] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
 
   const handleDotClick = () => {
     setShowUniverse(true);
+    // Show bottom navigation when dot is clicked
+    onShowBottomNav();
     // Show options after cosmic visualization
     setTimeout(() => {
       setShowOptions(true);

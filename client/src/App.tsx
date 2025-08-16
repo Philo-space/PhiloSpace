@@ -45,7 +45,11 @@ import NotFound from "@/pages/not-found";
 import BottomNavigation from "@/components/bottom-navigation";
 import UncertaintyDialogue from "@/pages/uncertainty-dialogue";
 
-function Router() {
+interface RouterProps {
+  onShowBottomNav: () => void;
+}
+
+function Router({ onShowBottomNav }: RouterProps) {
   const [location, setLocation] = useLocation();
   
   useEffect(() => {
@@ -56,9 +60,11 @@ function Router() {
     }
   }, []); // Empty dependency array ensures this runs only once on mount
 
+  const HomeWithProps = () => <Home onShowBottomNav={onShowBottomNav} />;
+
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={HomeWithProps} />
 
       <Route path="/why-inquiry" component={WhyInquiry} />
       <Route path="/uncertainty" component={Uncertainty} />
@@ -102,6 +108,7 @@ function App() {
   
   const [isStandalone, setIsStandalone] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
+  const [showBottomNav, setShowBottomNav] = useState(false);
 
   useEffect(() => {
     // Check if app is running as PWA
@@ -122,8 +129,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className={`min-h-screen cosmic-bg text-soft-white ${isStandalone ? 'pb-safe' : ''}`}>
-          <Router />
-          <BottomNavigation />
+          <Router onShowBottomNav={() => setShowBottomNav(true)} />
+          {showBottomNav && <BottomNavigation />}
           <Toaster />
         </div>
       </TooltipProvider>
