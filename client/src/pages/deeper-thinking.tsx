@@ -8,25 +8,25 @@ const philosophers = [
     id: "arendt",
     name: "Hannah Arendt",
     description: "Political theorist exploring thinking, judgment, and the banality of evil",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+    quote: "The sad truth is that most evil is done by people who never make up their minds to be good or evil. What does it mean to choose?"
   },
   {
     id: "fisher",
     name: "Mark Fisher",
     description: "Cultural critic examining capitalist realism and mental health",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+    quote: "It is easier to imagine an end to the world than an end to capitalism. But what if our imagination itself has been captured?"
   },
   {
     id: "baudrillard",
     name: "Jean Baudrillard", 
     description: "Philosopher of simulation, hyperreality, and the collapse of meaning",
-    image: "https://images.unsplash.com/photo-1566492031773-4f4e44671d66?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+    quote: "The desert of the real itself has retreated. How do we distinguish between simulation and reality?"
   },
   {
     id: "foucault",
     name: "Michel Foucault",
     description: "Archaeologist of power, knowledge, and systems of control",
-    image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300"
+    quote: "Where there is power, there is resistance. But what if resistance itself becomes another form of power?"
   }
 ];
 
@@ -64,22 +64,29 @@ export default function DeeperThinking() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl w-full space-y-4"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {philosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => handlePhilosopherSelect(philosopher.id)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-philosopher-${philosopher.id}`}
-                >
-                  {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          {philosophers.map((philosopher) => (
+            <motion.div
+              key={philosopher.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => handlePhilosopherSelect(philosopher.id)}
+              data-testid={`card-philosopher-${philosopher.id}`}
+            >
+              <h3 className="text-2xl font-bold text-soft-white text-center mb-2">
+                {philosopher.name}
+              </h3>
+              <p className="text-cosmic-cyan text-center mb-4">
+                {philosopher.description}
+              </p>
+              <p className="text-soft-white/80 text-center italic">
+                "{philosopher.quote}"
+              </p>
+            </motion.div>
+          ))}
         </motion.div>
       </main>
     </div>

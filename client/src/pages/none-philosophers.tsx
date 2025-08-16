@@ -23,45 +23,25 @@ export default function NonePhilosophers() {
       id: "laotzu",
       name: "Lao Tzu",
       description: "Ancient Chinese philosopher and founder of Taoism",
-      borderColor: "border-emerald-500/30",
-      hoverColor: "hover:border-emerald-400/50",
-      textColor: "text-emerald-400",
-      hoverTextColor: "group-hover:text-emerald-300",
-      orbColor: "from-emerald-400 to-emerald-600",
-      shadowColor: "shadow-emerald-500/30"
+      quote: "The Tao that can be told is not the eternal Tao. If the path cannot be spoken, how do we find our way?"
     },
     {
       id: "aristotle", 
       name: "Aristotle",
       description: "Ancient Greek philosopher and polymath",
-      borderColor: "border-blue-500/30",
-      hoverColor: "hover:border-blue-400/50",
-      textColor: "text-blue-400",
-      hoverTextColor: "group-hover:text-blue-300",
-      orbColor: "from-blue-400 to-blue-600",
-      shadowColor: "shadow-blue-500/30"
+      quote: "All men by nature desire to know. But what if the desire to know leads us away from wisdom?"
     },
     {
       id: "nagarjuna",
       name: "Nagarjuna", 
       description: "Buddhist philosopher and founder of Madhyamaka",
-      borderColor: "border-purple-500/30",
-      hoverColor: "hover:border-purple-400/50",
-      textColor: "text-purple-400",
-      hoverTextColor: "group-hover:text-purple-300",
-      orbColor: "from-purple-400 to-purple-600",
-      shadowColor: "shadow-purple-500/30"
+      quote: "Neither from itself nor from another, nor from both, nor without a cause, does anything whatever, anywhere arise. So what is the nature of existence?"
     },
     {
       id: "alfarabi",
       name: "Al-Farabi",
       description: "Islamic philosopher known as the Second Teacher",
-      borderColor: "border-amber-500/30",
-      hoverColor: "hover:border-amber-400/50",
-      textColor: "text-amber-400",
-      hoverTextColor: "group-hover:text-amber-300",
-      orbColor: "from-amber-400 to-amber-600",
-      shadowColor: "shadow-amber-500/30"
+      quote: "The double meaning has been given to suit people of superior intelligence. But what if our intelligence misleads us?"
     }
   ];
 
@@ -174,22 +154,29 @@ export default function NonePhilosophers() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl w-full space-y-4"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {philosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => handlePhilosopherSelect(philosopher.id)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-philosopher-${philosopher.id}`}
-                >
-                  {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          {philosophers.map((philosopher) => (
+            <motion.div
+              key={philosopher.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => handlePhilosopherSelect(philosopher.id)}
+              data-testid={`card-philosopher-${philosopher.id}`}
+            >
+              <h3 className="text-2xl font-bold text-soft-white text-center mb-2">
+                {philosopher.name}
+              </h3>
+              <p className="text-cosmic-cyan text-center mb-4">
+                {philosopher.description}
+              </p>
+              <p className="text-soft-white/80 text-center italic">
+                "{philosopher.quote}"
+              </p>
+            </motion.div>
+          ))}
         </motion.div>
       </main>
     </div>

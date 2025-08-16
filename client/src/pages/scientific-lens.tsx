@@ -10,6 +10,7 @@ const scientists = [
     name: "Isaac Newton",
     subtitle: "The Systematic Observer",
     description: "Discovered gravity by asking 'Why?' when others took falling for granted",
+    quote: "I can calculate the motion of heavenly bodies, but not the madness of people. What makes human nature so unpredictable?",
     icon: <Microscope className="w-8 h-8" />,
     color: "blue",
     gradient: "from-blue-500 to-blue-600"
@@ -19,6 +20,7 @@ const scientists = [
     name: "Leonardo Da Vinci", 
     subtitle: "The Renaissance Explorer",
     description: "Connected art, science, and life through boundless curiosity",
+    quote: "Learning never exhausts the mind. But how do we know when we've truly learned something?",
     icon: <Lightbulb className="w-8 h-8" />,
     color: "amber",
     gradient: "from-amber-500 to-amber-600"
@@ -28,6 +30,7 @@ const scientists = [
     name: "Albert Einstein",
     subtitle: "The Curious Dreamer", 
     description: "Revolutionized understanding through passionate curiosity and imagination",
+    quote: "Imagination is more important than knowledge. But what happens when imagination leads us astray?",
     icon: <Atom className="w-8 h-8" />,
     color: "purple",
     gradient: "from-purple-500 to-purple-600"
@@ -37,6 +40,7 @@ const scientists = [
     name: "Nikola Tesla",
     subtitle: "The Visionary Explorer",
     description: "Saw invisible forces connecting all things through energy and vibration",
+    quote: "The present is theirs; the future, for which I really worked, is mine. But can we ever truly possess the future?",
     icon: <Zap className="w-8 h-8" />,
     color: "cyan",
     gradient: "from-cyan-500 to-cyan-600"
@@ -152,22 +156,29 @@ export default function ScientificLens() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl w-full space-y-4"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {scientists.map((scientist, index) => (
-                <button 
-                  key={scientist.id}
-                  onClick={() => handleScientistSelect(scientist.id)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-scientist-${scientist.id}`}
-                >
-                  {scientist.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          {scientists.map((scientist) => (
+            <motion.div
+              key={scientist.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => handleScientistSelect(scientist.id)}
+              data-testid={`card-scientist-${scientist.id}`}
+            >
+              <h3 className="text-2xl font-bold text-soft-white text-center mb-2">
+                {scientist.name}
+              </h3>
+              <p className="text-cosmic-cyan text-center mb-4">
+                {scientist.subtitle}
+              </p>
+              <p className="text-soft-white/80 text-center italic">
+                "{scientist.quote}"
+              </p>
+            </motion.div>
+          ))}
         </motion.div>
       </main>
     </div>

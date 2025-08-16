@@ -157,22 +157,29 @@ export default function Uncertainty() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl w-full space-y-4"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {uncertaintyPhilosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => setLocation(`/uncertainty-dialogue/${philosopher.id}`)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-${philosopher.id}`}
-                >
-                  {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          {uncertaintyPhilosophers.map((philosopher) => (
+            <motion.div
+              key={philosopher.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => setLocation(`/uncertainty-dialogue/${philosopher.id}`)}
+              data-testid={`card-${philosopher.id}`}
+            >
+              <h3 className="text-2xl font-bold text-soft-white text-center mb-2">
+                {philosopher.name}
+              </h3>
+              <p className="text-cosmic-cyan text-center mb-4">
+                {philosopher.description}
+              </p>
+              <p className="text-soft-white/80 text-center italic">
+                "{philosopher.quote}"
+              </p>
+            </motion.div>
+          ))}
         </motion.div>
       </main>
     </div>

@@ -10,22 +10,26 @@ const philosophers = [
   {
     id: "heraclitus",
     name: "Heraclitus",
-    description: "The philosopher of flux and change"
+    description: "The philosopher of flux and change",
+    quote: "You cannot step twice into the same river. But if everything changes, what remains constant in your identity?"
   },
   {
     id: "zhuangzi", 
     name: "Zhuangzi",
-    description: "The Daoist master of transformation"
+    description: "The Daoist master of transformation",
+    quote: "Once Zhuangzi dreamt he was a butterfly. Upon waking, he wondered: am I a man who dreamt of being a butterfly, or a butterfly dreaming of being a man?"
   },
   {
     id: "plato",
     name: "Plato",
-    description: "The philosopher of eternal forms"
+    description: "The philosopher of eternal forms",
+    quote: "The unexamined life is not worth living. But what if examination itself becomes a prison?"
   },
   {
     id: "rumi",
     name: "Rumi",
-    description: "The mystic poet of divine love"
+    description: "The mystic poet of divine love",
+    quote: "Out beyond ideas of wrongdoing and rightdoing, there is a field. I'll meet you there. But what if that field is empty?"
   }
 ];
 
@@ -159,22 +163,29 @@ export default function PhilosophersSure() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl w-full space-y-4"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {philosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => handlePhilosopherSelect(philosopher.id)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-philosopher-${philosopher.id}`}
-                >
-                  {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          {philosophers.map((philosopher) => (
+            <motion.div
+              key={philosopher.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => handlePhilosopherSelect(philosopher.id)}
+              data-testid={`card-philosopher-${philosopher.id}`}
+            >
+              <h3 className="text-2xl font-bold text-soft-white text-center mb-2">
+                {philosopher.name}
+              </h3>
+              <p className="text-cosmic-cyan text-center mb-4">
+                {philosopher.description}
+              </p>
+              <p className="text-soft-white/80 text-center italic">
+                "{philosopher.quote}"
+              </p>
+            </motion.div>
+          ))}
         </motion.div>
       </main>
     </div>
