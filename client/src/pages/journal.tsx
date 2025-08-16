@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save, Search } from "lucide-react";
+import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save, Search, Type, Undo, Redo, Check } from "lucide-react";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Textarea } from "@/components/ui/textarea";
@@ -170,70 +170,117 @@ export default function Journal() {
 
   // Full-page note editor
   if (isWriting) {
+    const formatTimestamp = (date: Date) => {
+      const now = new Date();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${month}-${day} ${hours}:${minutes}`;
+    };
+
     return (
       <div className="fixed inset-0 cosmic-bg flex flex-col z-[60]">
-        {/* Header */}
-        <header className="flex items-center justify-between p-6 border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm">
+        {/* Minimal Header */}
+        <header className="flex items-center justify-between p-4 bg-transparent">
           <Button
             variant="ghost"
             onClick={handleCloseEditor}
             className="text-gray-400 hover:text-cyan-500 p-2"
             data-testid="button-close-editor"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-6 h-6" />
           </Button>
-          <h2 className="text-lg font-semibold text-cyan-500" data-testid="title-note-editor">
-            {currentNote ? 'Edit Note' : 'New Note'}
-          </h2>
-          <Button
-            onClick={handleSaveNote}
-            disabled={!noteContent.trim()}
-            className="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            data-testid="button-save-note"
-          >
-            <Save className="w-4 h-4" />
-            Save
-          </Button>
+          
+          <div className="text-center">
+            {currentNote && (
+              <p className="text-sm text-gray-400" data-testid="text-edit-timestamp">
+                Edited: {formatTimestamp(currentNote.updatedAt)}
+              </p>
+            )}
+          </div>
+          
+          <div className="w-10"></div>
         </header>
 
-        {/* Editor */}
-        <main className="flex-1 p-6 overflow-hidden">
-          <div className="h-full max-w-5xl mx-auto flex flex-col space-y-6">
+        {/* Editor Content */}
+        <main className="flex-1 px-6 pb-20 overflow-hidden">
+          <div className="h-full max-w-4xl mx-auto flex flex-col space-y-4">
             {/* Title input */}
             <input
               type="text"
               value={noteTitle}
               onChange={(e) => setNoteTitle(e.target.value)}
-              placeholder="Note title (optional)"
-              className="w-full bg-transparent border-b border-gray-700 text-2xl font-semibold text-white placeholder:text-gray-500 focus:border-cyan-500 focus:outline-none py-4"
+              placeholder="Title"
+              className="w-full bg-transparent border-none text-xl font-medium text-white placeholder:text-gray-500 focus:outline-none py-2"
               data-testid="input-note-title"
             />
 
             {/* Content textarea */}
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1">
               <Textarea
                 value={noteContent}
                 onChange={(e) => setNoteContent(e.target.value)}
-                placeholder="Write your philosophical insights, reflections, questions, and discoveries here..."
-                className="flex-1 bg-transparent border-gray-700 text-white placeholder:text-gray-400 text-lg leading-relaxed resize-none focus:border-cyan-500 p-4 rounded-lg"
+                placeholder="Write your thoughts..."
+                className="w-full h-full bg-transparent border-none text-white placeholder:text-gray-500 text-base leading-relaxed resize-none focus:outline-none p-0"
                 data-testid="input-note-content"
-                style={{ minHeight: 'calc(100vh - 250px)' }}
+                style={{ minHeight: 'calc(100vh - 200px)' }}
               />
-            </div>
-            
-            {/* Save shortcut hint and status */}
-            <div className="text-center space-y-2">
-              {saveMessage && (
-                <div className="text-green-400 text-sm font-medium">
-                  {saveMessage}
-                </div>
-              )}
-              <div className="text-gray-500 text-sm">
-                Press Ctrl+S to save quickly
-              </div>
             </div>
           </div>
         </main>
+
+        {/* Bottom Toolbar */}
+        <footer className="fixed bottom-0 left-0 right-0 bg-gray-900/80 backdrop-blur-sm border-t border-gray-700/50 px-6 py-4 z-70">
+          <div className="max-w-4xl mx-auto flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-400 hover:text-cyan-500 p-2"
+                data-testid="button-format-text"
+              >
+                <Type className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-400 hover:text-cyan-500 p-2"
+                data-testid="button-undo"
+              >
+                <Undo className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-400 hover:text-cyan-500 p-2"
+                data-testid="button-redo"
+              >
+                <Redo className="w-5 h-5" />
+              </Button>
+            </div>
+            
+            <Button
+              onClick={handleSaveNote}
+              disabled={!noteContent.trim()}
+              variant="ghost"
+              size="sm"
+              className="text-gray-400 hover:text-cyan-500 disabled:opacity-30 disabled:cursor-not-allowed p-2"
+              data-testid="button-save-note"
+            >
+              <Check className="w-5 h-5" />
+            </Button>
+          </div>
+          
+          {/* Save status message */}
+          {saveMessage && (
+            <div className="text-center mt-2">
+              <div className="text-green-400 text-sm font-medium">
+                {saveMessage}
+              </div>
+            </div>
+          )}
+        </footer>
       </div>
     );
   }
