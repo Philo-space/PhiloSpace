@@ -47,11 +47,20 @@ interface SavedDialogue {
 interface PhilosopherInfluence {
   philosopher: string;
   section: string;
-  topics: string[];
+  ideas: string[];
+  concepts: string[];
+  themes: string[];
+  methods: string[];
   connections: {
     philosopher: string;
-    sharedTopics: string[];
+    sharedElements: {
+      ideas: string[];
+      concepts: string[];
+      themes: string[];
+      methods: string[];
+    };
     strength: number;
+    connectionType: string;
   }[];
 }
 
@@ -204,6 +213,85 @@ export default function Library() {
     pdf.save(`dialogue-${dialogue.philosopherName}-${dialogue.createdAt.toLocaleDateString()}.pdf`);
   };
 
+  // Philosophical analysis patterns
+  const philosophicalPatterns = {
+    ideas: [
+      'consciousness', 'existence', 'reality', 'truth', 'knowledge', 'wisdom', 'enlightenment',
+      'awareness', 'understanding', 'perception', 'experience', 'intuition', 'insight',
+      'freedom', 'choice', 'determinism', 'fate', 'destiny', 'purpose', 'meaning',
+      'identity', 'self', 'soul', 'mind', 'spirit', 'being', 'becoming', 'transformation'
+    ],
+    concepts: [
+      'dialectic', 'phenomenology', 'existentialism', 'nihilism', 'absurdism', 'stoicism',
+      'empiricism', 'rationalism', 'idealism', 'materialism', 'dualism', 'monism',
+      'skepticism', 'pragmatism', 'utilitarianism', 'deontology', 'virtue ethics',
+      'metaphysics', 'epistemology', 'ontology', 'ethics', 'aesthetics', 'logic'
+    ],
+    themes: [
+      'suffering', 'happiness', 'justice', 'morality', 'good', 'evil', 'virtue', 'vice',
+      'love', 'hate', 'fear', 'courage', 'hope', 'despair', 'faith', 'doubt',
+      'life', 'death', 'time', 'space', 'infinity', 'eternity', 'change', 'permanence',
+      'order', 'chaos', 'beauty', 'ugliness', 'power', 'weakness', 'authority', 'rebellion'
+    ],
+    methods: [
+      'questioning', 'doubting', 'analyzing', 'synthesizing', 'deconstructing', 'contemplating',
+      'meditating', 'reasoning', 'intuiting', 'observing', 'reflecting', 'introspecting',
+      'dialoguing', 'debating', 'examining', 'investigating', 'exploring', 'discovering',
+      'logical reasoning', 'critical thinking', 'systematic doubt', 'phenomenological reduction',
+      'dialectical method', 'socratic method', 'hermeneutics', 'genealogy'
+    ]
+  };
+
+  // Extract philosophical elements from text
+  const extractPhilosophicalElements = (text: string) => {
+    const lowerText = text.toLowerCase();
+    const result = {
+      ideas: [] as string[],
+      concepts: [] as string[],
+      themes: [] as string[],
+      methods: [] as string[]
+    };
+
+    // Extract ideas
+    philosophicalPatterns.ideas.forEach(idea => {
+      if (lowerText.includes(idea)) {
+        result.ideas.push(idea);
+      }
+    });
+
+    // Extract concepts
+    philosophicalPatterns.concepts.forEach(concept => {
+      if (lowerText.includes(concept)) {
+        result.concepts.push(concept);
+      }
+    });
+
+    // Extract themes
+    philosophicalPatterns.themes.forEach(theme => {
+      if (lowerText.includes(theme)) {
+        result.themes.push(theme);
+      }
+    });
+
+    // Extract methods
+    philosophicalPatterns.methods.forEach(method => {
+      if (lowerText.includes(method) || lowerText.includes(method.replace(' ', ''))) {
+        result.methods.push(method);
+      }
+    });
+
+    // Also extract question-based philosophical inquiry
+    if (lowerText.includes('what is') || lowerText.includes('why') || lowerText.includes('how')) {
+      result.methods.push('philosophical inquiry');
+    }
+
+    if (lowerText.includes('think') || lowerText.includes('thought') || lowerText.includes('consider')) {
+      result.methods.push('critical thinking');
+    }
+
+    return result;
+  };
+
   // Generate philosopher influence connections for DotMap
   const generatePhilosopherInfluences = (): PhilosopherInfluence[] => {
     const philosopherMap = new Map<string, PhilosopherInfluence>();
@@ -215,21 +303,30 @@ export default function Library() {
         philosopherMap.set(key, {
           philosopher: dialogue.philosopherName,
           section: dialogue.section,
-          topics: [],
+          ideas: [],
+          concepts: [],
+          themes: [],
+          methods: [],
           connections: []
         });
       }
 
       const influence = philosopherMap.get(key)!;
       
-      // Extract topics from messages (simplified)
+      // Extract philosophical elements from all messages in the dialogue
       dialogue.messages.forEach(message => {
-        const words = message.content.toLowerCase()
-          .split(/\W+/)
-          .filter(word => word.length > 4)
-          .slice(0, 5); // Take first 5 significant words as topics
-        influence.topics.push(...words);
+        const elements = extractPhilosophicalElements(message.content);
+        influence.ideas.push(...elements.ideas);
+        influence.concepts.push(...elements.concepts);
+        influence.themes.push(...elements.themes);
+        influence.methods.push(...elements.methods);
       });
+
+      // Remove duplicates
+      influence.ideas = Array.from(new Set(influence.ideas));
+      influence.concepts = Array.from(new Set(influence.concepts));
+      influence.themes = Array.from(new Set(influence.themes));
+      influence.methods = Array.from(new Set(influence.methods));
     });
 
     // Calculate connections between philosophers
@@ -237,15 +334,36 @@ export default function Library() {
     influences.forEach(influence => {
       influences.forEach(other => {
         if (influence.philosopher !== other.philosopher) {
-          const sharedTopics = influence.topics.filter(topic => 
-            other.topics.includes(topic)
-          );
+          const sharedIdeas = influence.ideas.filter(idea => other.ideas.includes(idea));
+          const sharedConcepts = influence.concepts.filter(concept => other.concepts.includes(concept));
+          const sharedThemes = influence.themes.filter(theme => other.themes.includes(theme));
+          const sharedMethods = influence.methods.filter(method => other.methods.includes(method));
           
-          if (sharedTopics.length > 0) {
+          const totalShared = sharedIdeas.length + sharedConcepts.length + sharedThemes.length + sharedMethods.length;
+          
+          if (totalShared > 0) {
+            // Determine primary connection type
+            let connectionType = 'General';
+            if (sharedConcepts.length >= sharedIdeas.length && sharedConcepts.length >= sharedThemes.length && sharedConcepts.length >= sharedMethods.length) {
+              connectionType = 'Conceptual';
+            } else if (sharedIdeas.length >= sharedThemes.length && sharedIdeas.length >= sharedMethods.length) {
+              connectionType = 'Ideological';
+            } else if (sharedThemes.length >= sharedMethods.length) {
+              connectionType = 'Thematic';
+            } else if (sharedMethods.length > 0) {
+              connectionType = 'Methodological';
+            }
+
             influence.connections.push({
               philosopher: other.philosopher,
-              sharedTopics: Array.from(new Set(sharedTopics)),
-              strength: sharedTopics.length
+              sharedElements: {
+                ideas: sharedIdeas,
+                concepts: sharedConcepts,
+                themes: sharedThemes,
+                methods: sharedMethods
+              },
+              strength: totalShared,
+              connectionType
             });
           }
         }
@@ -253,7 +371,7 @@ export default function Library() {
       
       // Sort connections by strength
       influence.connections.sort((a, b) => b.strength - a.strength);
-      influence.connections = influence.connections.slice(0, 3); // Top 3 connections
+      influence.connections = influence.connections.slice(0, 4); // Top 4 connections
     });
 
     return influences;
@@ -645,20 +763,61 @@ export default function Library() {
                           {influence.connections.map((connection, connIndex) => (
                             <div 
                               key={connIndex}
-                              className="bg-cosmic-blue/10 rounded-lg p-3 border border-cosmic-cyan/20"
+                              className="bg-cosmic-blue/10 rounded-lg p-4 border border-cosmic-cyan/20"
                             >
-                              <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-medium text-cosmic-cyan">
                                   {connection.philosopher}
                                 </span>
-                                <span className="text-xs text-cosmic-cyan/70">
-                                  {connection.strength} topics
-                                </span>
+                                <div className="text-right">
+                                  <span className="text-xs text-cosmic-cyan/70 block">
+                                    {connection.connectionType}
+                                  </span>
+                                  <span className="text-xs text-cosmic-cyan/50">
+                                    {connection.strength} elements
+                                  </span>
+                                </div>
                               </div>
-                              <div className="text-xs text-soft-white/70">
-                                Shared: {connection.sharedTopics.slice(0, 3).join(', ')}
-                                {connection.sharedTopics.length > 3 && '...'}
-                              </div>
+                              
+                              {connection.sharedElements.ideas.length > 0 && (
+                                <div className="mb-2">
+                                  <span className="text-xs font-medium text-blue-400">Ideas: </span>
+                                  <span className="text-xs text-soft-white/70">
+                                    {connection.sharedElements.ideas.slice(0, 3).join(', ')}
+                                    {connection.sharedElements.ideas.length > 3 && '...'}
+                                  </span>
+                                </div>
+                              )}
+                              
+                              {connection.sharedElements.concepts.length > 0 && (
+                                <div className="mb-2">
+                                  <span className="text-xs font-medium text-purple-400">Concepts: </span>
+                                  <span className="text-xs text-soft-white/70">
+                                    {connection.sharedElements.concepts.slice(0, 3).join(', ')}
+                                    {connection.sharedElements.concepts.length > 3 && '...'}
+                                  </span>
+                                </div>
+                              )}
+                              
+                              {connection.sharedElements.themes.length > 0 && (
+                                <div className="mb-2">
+                                  <span className="text-xs font-medium text-green-400">Themes: </span>
+                                  <span className="text-xs text-soft-white/70">
+                                    {connection.sharedElements.themes.slice(0, 3).join(', ')}
+                                    {connection.sharedElements.themes.length > 3 && '...'}
+                                  </span>
+                                </div>
+                              )}
+                              
+                              {connection.sharedElements.methods.length > 0 && (
+                                <div>
+                                  <span className="text-xs font-medium text-yellow-400">Methods: </span>
+                                  <span className="text-xs text-soft-white/70">
+                                    {connection.sharedElements.methods.slice(0, 3).join(', ')}
+                                    {connection.sharedElements.methods.length > 3 && '...'}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
