@@ -6,6 +6,8 @@ export default function PhilosophersNone() {
   const [, setLocation] = useLocation();
 
   const handlePhilosopherSelect = (philosopherId: string) => {
+    // Store where we're coming from so dialogue can navigate back properly
+    sessionStorage.setItem('dialogueReferrer', 'philosophers-none');
     setLocation(`/dialogue/${philosopherId}`);
   };
 

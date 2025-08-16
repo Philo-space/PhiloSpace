@@ -12,6 +12,8 @@ export default function NonePhilosophers() {
   };
 
   const handlePhilosopherSelect = (philosopher: string) => {
+    // Store where we're coming from so dialogue can navigate back properly
+    sessionStorage.setItem('dialogueReferrer', 'none-philosophers');
     setLocation(`/dialogue/${philosopher}`);
   };
 

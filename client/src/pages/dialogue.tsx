@@ -93,7 +93,22 @@ export default function Dialogue() {
   const { messages, sendMessage, isLoading } = useAiDialogue(philosopherId);
 
   const handleBack = () => {
-    setLocation("/philosophers");
+    // Check if we came from none-philosophers page based on the URL or localStorage
+    const referrer = sessionStorage.getItem('dialogueReferrer');
+    
+    if (referrer === 'none-philosophers') {
+      setLocation("/none-philosophers");
+    } else if (referrer === 'philosophers-sure') {
+      setLocation("/philosophers-sure");
+    } else if (referrer === 'philosophers-none') {
+      setLocation("/philosophers-none");
+    } else {
+      // Default fallback to philosophers page
+      setLocation("/philosophers");
+    }
+    
+    // Clear the referrer after use
+    sessionStorage.removeItem('dialogueReferrer');
   };
 
   const handleSubmit = async () => {

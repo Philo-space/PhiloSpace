@@ -33,6 +33,8 @@ export default function PhilosophersSure() {
   const [showPhilosophers, setShowPhilosophers] = useState(false);
 
   const handlePhilosopherSelect = (philosopherId: string) => {
+    // Store where we're coming from so dialogue can navigate back properly
+    sessionStorage.setItem('dialogueReferrer', 'philosophers-sure');
     setLocation(`/dialogue/${philosopherId}`);
   };
 
