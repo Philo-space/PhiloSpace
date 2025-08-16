@@ -171,7 +171,7 @@ export default function Journal() {
   // Full-page note editor
   if (isWriting) {
     return (
-      <div className="fixed inset-0 cosmic-bg flex flex-col z-50">
+      <div className="fixed inset-0 cosmic-bg flex flex-col z-[60]">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm">
           <Button
