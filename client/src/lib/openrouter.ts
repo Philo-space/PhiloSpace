@@ -241,22 +241,40 @@ async function makeAPIRequest(
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    // Better rate limit handling for Together AI's strict limits
-    if (error.status === 429 || error.message?.includes('rate limit')) {
-      console.log(`Rate limit hit, waiting shorter time (attempt ${retryCount + 1}/${maxRetries + 1})`);
+    // Handle rate limit errors with graceful fallback
+    if (error.status === 429 || error.message?.includes('rate limit') || error.message?.includes('Too many requests')) {
+      console.log(`Rate limit hit (attempt ${retryCount + 1}/${maxRetries + 1})`);
       if (retryCount < maxRetries) {
-        // Longer backoff for strict rate limits (0.6 queries per minute)
-        const backoffDelay = Math.pow(2, retryCount) * 2000 + Math.random() * 1000; // 2-6s backoff
+        // Much longer backoff for strict rate limits (Together AI: 0.6 queries per minute = 100 seconds between requests)
+        const baseDelay = 105000; // 105 seconds to be safe
+        const backoffDelay = baseDelay + Math.pow(2, retryCount) * 5000 + Math.random() * 5000; // 105-120s+ backoff
+        console.log(`Waiting ${Math.round(backoffDelay/1000)} seconds before retry...`);
         await new Promise(resolve => setTimeout(resolve, backoffDelay));
         return makeAPIRequest(messages, retryCount + 1, modelParams);
+      } else {
+        // Return a thoughtful fallback response instead of throwing
+        return {
+          choices: [{
+            message: {
+              content: "I'm experiencing a moment of contemplative silence - the cosmic servers are quite busy right now. Please wait a moment and try again, or explore other areas of our philosophical space. Sometimes the most profound insights come during these pauses."
+            }
+          }]
+        };
       }
     } else if (retryCount < maxRetries) {
       console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 800)); // Faster retry
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000)); // Slower retry
       return makeAPIRequest(messages, retryCount + 1, modelParams);
     }
     
-    throw error;
+    // Return a thoughtful error response instead of throwing
+    return {
+      choices: [{
+        message: {
+          content: "I seem to be having difficulty connecting with the philosophical realm at the moment. Please try again in a few minutes, and let's continue our dialogue then."
+        }
+      }]
+    };
   }
 }
 
