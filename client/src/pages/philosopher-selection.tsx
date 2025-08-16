@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import DialogueBubble from "@/components/dialogue-bubble";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function PhilosopherSelection() {
@@ -131,33 +130,61 @@ export default function PhilosopherSelection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl w-full space-y-8"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              <button 
-                onClick={handleArchitectureSearch}
-                className="modern-button modern-button-secondary w-full hover-lift tap-scale"
-                data-testid="button-architecture-search"
-              >
-                In search for architecture of all things
-              </button>
-              <button 
-                onClick={handleSystemicDesign}
-                className="modern-button modern-button-primary w-full hover-lift tap-scale"
-                data-testid="button-systemic-design"
-              >
-                Getting to know the systemic design
-              </button>
-              <button 
-                onClick={handleCriticalInvestigation}
-                className="modern-button modern-button-secondary w-full hover-lift tap-scale"
-                data-testid="button-critical-investigation"
-              >
-                Critical way of investigating
-              </button>
-            </div>
-          </DialogueBubble>
+          {/* Option 1: In search for architecture of all things */}
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            whileHover={{ scale: 1.02 }}
+            onClick={handleArchitectureSearch}
+            className="w-full p-8 bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-xl hover:border-cosmic-cyan/50 transition-all duration-300 text-left group backdrop-blur-sm"
+            data-testid="button-architecture-search"
+          >
+            <h3 className="text-2xl font-bold text-cosmic-cyan mb-2 group-hover:text-cosmic-teal transition-colors">
+              In search for architecture of all things
+            </h3>
+            <p className="text-soft-white/80 text-base">
+              Explore the structure and inner workings of everything from the universe to consciousness
+            </p>
+          </motion.button>
+
+          {/* Option 2: Getting to know the systemic design */}
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            whileHover={{ scale: 1.02 }}
+            onClick={handleSystemicDesign}
+            className="w-full p-8 bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-xl hover:border-cosmic-cyan/50 transition-all duration-300 text-left group backdrop-blur-sm"
+            data-testid="button-systemic-design"
+          >
+            <h3 className="text-2xl font-bold text-cosmic-cyan mb-2 group-hover:text-cosmic-teal transition-colors">
+              Getting to know the systemic design
+            </h3>
+            <p className="text-soft-white/80 text-base">
+              Dive into deeper thinking with critical philosophers and systemic analysis
+            </p>
+          </motion.button>
+
+          {/* Option 3: Critical way of investigating */}
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            whileHover={{ scale: 1.02 }}
+            onClick={handleCriticalInvestigation}
+            className="w-full p-8 bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-xl hover:border-cosmic-cyan/50 transition-all duration-300 text-left group backdrop-blur-sm"
+            data-testid="button-critical-investigation"
+          >
+            <h3 className="text-2xl font-bold text-cosmic-cyan mb-2 group-hover:text-cosmic-teal transition-colors">
+              Critical way of investigating
+            </h3>
+            <p className="text-soft-white/80 text-base">
+              Investigate the mysteries through critical examination and questioning
+            </p>
+          </motion.button>
         </motion.div>
       </main>
     </div>

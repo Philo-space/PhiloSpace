@@ -1,7 +1,6 @@
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import DialogueBubble from "@/components/dialogue-bubble";
 
 const philosophers = [
   {
@@ -59,28 +58,53 @@ export default function DeeperThinking() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
-        >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {philosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => handlePhilosopherSelect(philosopher.id)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-philosopher-${philosopher.id}`}
-                >
+      <main className="flex-1 flex flex-col p-6 pb-24">
+        <div className="text-center mb-8">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-2xl font-bold text-cyan-400 mb-4"
+            data-testid="title-choose-thinker"
+          >
+            Choose Your Critical Thinker
+          </motion.h2>
+          <p className="text-gray-400" data-testid="text-systemic-analysis">
+            Explore systemic patterns and structures with these profound minds
+          </p>
+        </div>
+        
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {philosophers.map((philosopher, index) => (
+            <motion.div
+              key={philosopher.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              className="bg-gray-800/40 rounded-xl border border-cyan-500/20 overflow-hidden hover:border-cyan-400/40 transition-all duration-300 cursor-pointer"
+              onClick={() => handlePhilosopherSelect(philosopher.id)}
+              data-testid={`card-philosopher-${philosopher.id}`}
+            >
+              <div className="aspect-video bg-gradient-to-br from-cosmic-cyan/20 to-cosmic-blue/20 relative overflow-hidden">
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center">
+                    <span className="text-cosmic-blue font-bold text-2xl">{philosopher.name.charAt(0)}</span>
+                  </div>
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-black/80 to-transparent"></div>
+              </div>
+              
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-cyan-400 mb-2">
                   {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
-        </motion.div>
+                </h3>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  {philosopher.description}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </main>
     </div>
   );

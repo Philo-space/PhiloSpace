@@ -1,6 +1,6 @@
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import DialogueBubble from "@/components/dialogue-bubble";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -45,7 +45,7 @@ export default function Uncertainty() {
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
           <Button 
             variant="ghost" 
-            onClick={() => goBack()}
+            onClick={() => setLocation("/why-inquiry")}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back"
           >
@@ -112,20 +112,22 @@ export default function Uncertainty() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <div className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-8 backdrop-blur-sm">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setShowPhilosophers(true)}
-                  className="text-xl text-center text-soft-white transition-colors w-full"
-                  data-testid="button-click-here"
-                >
-                  Please, 
-                  <span className="text-cosmic-cyan hover:text-cosmic-teal underline mx-2 transition-colors">
-                    click here
-                  </span>
-                </motion.button>
-              </div>
+              <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
+                <CardContent className="p-8">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowPhilosophers(true)}
+                    className="text-xl text-center text-soft-white transition-colors w-full"
+                    data-testid="button-click-here"
+                  >
+                    Please, 
+                    <span className="text-cosmic-cyan hover:text-cosmic-teal underline mx-2 transition-colors">
+                      click here
+                    </span>
+                  </motion.button>
+                </CardContent>
+              </Card>
             </motion.div>
           </motion.div>
         </main>
@@ -139,7 +141,7 @@ export default function Uncertainty() {
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
         <Button 
           variant="ghost" 
-          onClick={() => goBack()}
+          onClick={() => setLocation("/why-inquiry")}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
@@ -157,22 +159,36 @@ export default function Uncertainty() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-2xl mx-auto w-full"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {uncertaintyPhilosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => setLocation(`/uncertainty-dialogue/${philosopher.id}`)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-${philosopher.id}`}
-                >
-                  {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          <div className="grid gap-4">
+            {uncertaintyPhilosophers.map((philosopher, index) => (
+              <motion.div
+                key={philosopher.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+              >
+                <Link href={`/uncertainty-dialogue/${philosopher.id}`}>
+                  <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm hover:bg-cosmic-blue/30 transition-all duration-300 cursor-pointer">
+                    <CardContent className="p-6">
+                      <div className="text-center space-y-3">
+                        <h3 className="text-xl font-semibold text-soft-white" data-testid={`text-${philosopher.id}-name`}>
+                          {philosopher.name}
+                        </h3>
+                        <p className="text-soft-white/70 text-sm">
+                          {philosopher.description}
+                        </p>
+                        <p className="text-cosmic-cyan text-sm italic leading-relaxed">
+                          "{philosopher.quote}"
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
       </main>
     </div>

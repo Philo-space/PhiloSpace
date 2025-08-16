@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import DialogueBubble from "@/components/dialogue-bubble";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function NonePhilosophers() {
@@ -174,22 +173,47 @@ export default function NonePhilosophers() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-lg w-full"
+          className="max-w-4xl w-full"
         >
-          <DialogueBubble className="text-center">
-            <div className="space-y-6">
-              {philosophers.map((philosopher, index) => (
-                <button 
-                  key={philosopher.id}
-                  onClick={() => handlePhilosopherSelect(philosopher.id)}
-                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
-                  data-testid={`button-philosopher-${philosopher.id}`}
-                >
-                  {philosopher.name}
-                </button>
-              ))}
-            </div>
-          </DialogueBubble>
+          {/* Philosophers Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {philosophers.map((philosopher, index) => (
+              <motion.button
+                key={philosopher.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                whileHover={{ scale: 1.02 }}
+                onClick={() => handlePhilosopherSelect(philosopher.id)}
+                className={`p-8 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border ${philosopher.borderColor} rounded-xl ${philosopher.hoverColor} transition-all duration-300 text-left group`}
+                data-testid={`button-philosopher-${philosopher.id}`}
+              >
+                <div className="flex flex-col items-center text-center">
+                  {/* Glowing orb for each philosopher */}
+                  <motion.div
+                    animate={{ 
+                      scale: [1, 1.1, 1],
+                      opacity: [0.8, 1, 0.8]
+                    }}
+                    transition={{ 
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                      delay: index * 0.5
+                    }}
+                    className={`w-16 h-16 bg-gradient-to-r ${philosopher.orbColor} rounded-full mb-6 shadow-xl ${philosopher.shadowColor}`}
+                  ></motion.div>
+                  
+                  <h3 className={`text-2xl font-bold ${philosopher.textColor} mb-3 ${philosopher.hoverTextColor} transition-colors`}>
+                    {philosopher.name}
+                  </h3>
+                  <p className="text-gray-400 text-sm">
+                    {philosopher.description}
+                  </p>
+                </div>
+              </motion.button>
+            ))}
+          </div>
         </motion.div>
       </main>
     </div>
