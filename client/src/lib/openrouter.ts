@@ -169,135 +169,185 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Local AI system - fully offline philosophical dialogue generator
-const AI_MODELS = [
-  "local-philosopher" // Local offline philosophical AI
-];
+// Supported AI providers and models
+const AI_PROVIDERS = {
+  openrouter: {
+    name: 'OpenRouter',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    models: [
+      'anthropic/claude-3.5-sonnet',
+      'openai/gpt-4o',
+      'openai/gpt-4o-mini',
+      'meta-llama/llama-3.3-70b-instruct-turbo',
+      'google/gemini-pro-1.5'
+    ]
+  },
+  openai: {
+    name: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    models: [
+      'gpt-4o',
+      'gpt-4o-mini',
+      'gpt-4-turbo',
+      'gpt-3.5-turbo'
+    ]
+  },
+  anthropic: {
+    name: 'Anthropic',
+    baseUrl: 'https://api.anthropic.com/v1',
+    models: [
+      'claude-3-5-sonnet-20241022',
+      'claude-3-5-haiku-20241022',
+      'claude-3-opus-20240229'
+    ]
+  }
+};
 
-// Local offline AI system - no external dependencies required
-
-
-
-
-
-// Local philosophical response generator - works completely offline
-function generatePhilosophicalResponse(userInput: string): string {
-  const input = userInput.toLowerCase();
+// Get API configuration from environment or localStorage
+function getAPIConfig() {
+  // Check for environment variables first
+  const envProvider = import.meta.env.VITE_AI_PROVIDER;
+  const envKey = import.meta.env.VITE_AI_API_KEY;
+  const envModel = import.meta.env.VITE_AI_MODEL;
   
-  // Collection of thoughtful philosophical responses based on common themes
-  const responses = [
-    // Questions about existence and meaning
-    "What fascinates me about your question is how it touches the very core of what it means to exist. When you contemplate this, what do you notice arising in your awareness?",
-    "This brings me back to the fundamental mystery of being itself. Have you ever wondered what it is that makes you, you?",
-    "The depth of your inquiry suggests a soul seeking truth. What would change in your life if you found a clear answer to this question?",
-    
-    // Questions about consciousness and mind
-    "The nature of consciousness remains one of philosophy's greatest mysteries. When you observe your own thinking, what do you discover?",
-    "This touches something profound about the relationship between mind and reality. What is your direct experience of this moment?",
-    "Your question opens doorways to understanding the observer within you. Who or what is it that notices your thoughts?",
-    
-    // Questions about purpose and values
-    "This goes to the heart of what makes a life worth living. What draws you most strongly toward meaning and purpose?",
-    "The question you raise has occupied philosophers for millennia. What does your own experience tell you about this?",
-    "There's wisdom in your uncertainty here. Sometimes the most profound truths emerge from sitting with the questions themselves.",
-    
-    // Questions about ethics and morality  
-    "This ethical dimension you're exploring requires both reasoning and feeling. What does your conscience whisper to you about this?",
-    "The complexity of moral questions often reflects the complexity of human nature itself. How do you navigate between competing values?",
-    "Your concern for what is right reveals something beautiful about your character. What principles guide you when the path is unclear?",
-    
-    // Questions about truth and knowledge
-    "The pursuit of truth is perhaps humanity's noblest endeavor. What convinces you that something is really true?",
-    "This epistemological question cuts deep. How do you distinguish between what you know and what you merely believe?",
-    "Your quest for understanding honors the philosophical tradition. What would it mean to you to know this with certainty?",
-    
-    // Questions about freedom and choice
-    "The question of freedom touches our deepest sense of agency. In what ways do you experience yourself as truly free?",
-    "This brings us to the mystery of choice itself. When you make a decision, what is the source of that choosing?",
-    "Your exploration of freedom reveals a soul that refuses to be confined. How do you understand the relationship between freedom and responsibility?"
-  ];
+  if (envProvider && envKey) {
+    return {
+      provider: envProvider,
+      apiKey: envKey,
+      model: envModel || AI_PROVIDERS[envProvider as keyof typeof AI_PROVIDERS]?.models[0]
+    };
+  }
   
-  // Contextual keywords to influence response selection
-  const keywords = {
-    existence: ["exist", "being", "reality", "life", "alive", "meaning"],
-    consciousness: ["mind", "thought", "think", "aware", "consciousness", "experience"],
-    ethics: ["right", "wrong", "moral", "ethical", "should", "ought", "good", "bad"],
-    truth: ["true", "truth", "know", "knowledge", "believe", "fact", "real"],
-    freedom: ["free", "freedom", "choice", "choose", "will", "agency", "control"]
-  };
-  
-  // Find the most relevant category
-  let bestCategory = "existence"; // default
-  let maxMatches = 0;
-  
-  for (const [category, words] of Object.entries(keywords)) {
-    const matches = words.filter(word => input.includes(word)).length;
-    if (matches > maxMatches) {
-      maxMatches = matches;
-      bestCategory = category;
+  // Fall back to localStorage
+  const storedConfig = localStorage.getItem('philo-ai-config');
+  if (storedConfig) {
+    try {
+      return JSON.parse(storedConfig);
+    } catch (error) {
+      console.error('Failed to parse stored AI config:', error);
     }
   }
   
-  // Select responses by category, with some randomness
-  const categoryRanges = {
-    existence: [0, 3],
-    consciousness: [3, 6], 
-    purpose: [6, 9],
-    ethics: [9, 12],
-    truth: [12, 15],
-    freedom: [15, 18]
-  };
-  
-  const [start, end] = categoryRanges[bestCategory as keyof typeof categoryRanges] || [0, 3];
-  const categoryResponses = responses.slice(start, end);
-  
-  // Add some randomness to prevent repetitive responses
-  const randomIndex = Math.floor(Math.random() * categoryResponses.length);
-  return categoryResponses[randomIndex] || responses[0];
+  return null;
 }
 
-// Local offline AI system that generates philosophical responses
+// AI Provider Integration - supports multiple providers with API keys
+
+
+
+
+
+// Store API configuration
+export function saveAPIConfig(provider: string, apiKey: string, model?: string) {
+  const config = {
+    provider,
+    apiKey,
+    model: model || AI_PROVIDERS[provider as keyof typeof AI_PROVIDERS]?.models[0]
+  };
+  localStorage.setItem('philo-ai-config', JSON.stringify(config));
+  return config;
+}
+
+// Get available providers and models
+export function getAvailableProviders() {
+  return AI_PROVIDERS;
+}
+
+// Make API request to configured AI provider
 async function makeAPIRequest(
   messages: any[], 
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
-  // Simulate AI thinking time for better user experience
-  const thinkingTime = 800 + Math.random() * 1200; // 0.8-2s response time
-  await new Promise(resolve => setTimeout(resolve, thinkingTime));
+  const config = getAPIConfig();
+  
+  if (!config || !config.apiKey) {
+    throw new Error('AI provider not configured. Please set up your API key in settings.');
+  }
+  
+  const provider = AI_PROVIDERS[config.provider as keyof typeof AI_PROVIDERS];
+  if (!provider) {
+    throw new Error(`Unknown AI provider: ${config.provider}`);
+  }
+  
+  const maxRetries = 3;
+  const maxTokens = modelParams.max_tokens || 1000;
+  const temperature = modelParams.temperature || 0.7;
   
   try {
-    const lastMessage = messages[messages.length - 1];
-    const userInput = lastMessage?.content || "";
+    console.log(`Using ${provider.name} with model ${config.model}`);
     
-    // Generate contextual philosophical response based on input
-    let content = generatePhilosophicalResponse(userInput);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
     
-    // Ensure proper formatting
-    content = content.trim();
-    if (content && !content.match(/[.!?]$/)) {
-      content += '.';
+    // Set authorization header based on provider
+    if (config.provider === 'anthropic') {
+      headers['x-api-key'] = config.apiKey;
+      headers['anthropic-version'] = '2023-06-01';
+    } else {
+      headers['Authorization'] = `Bearer ${config.apiKey}`;
     }
     
-    return {
-      choices: [{
-        message: {
-          content: content
-        }
-      }]
+    // Prepare request body based on provider
+    let requestBody: any = {
+      model: config.model,
+      max_tokens: maxTokens,
+      temperature,
     };
+    
+    if (config.provider === 'anthropic') {
+      // Anthropic format
+      requestBody.messages = messages;
+    } else {
+      // OpenAI/OpenRouter format
+      requestBody.messages = messages;
+    }
+    
+    const endpoint = config.provider === 'anthropic' 
+      ? `${provider.baseUrl}/messages`
+      : `${provider.baseUrl}/chat/completions`;
+    
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(requestBody)
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`API Error ${response.status}:`, errorText);
+      throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    
+    // Handle different response formats
+    if (config.provider === 'anthropic') {
+      return {
+        choices: [{
+          message: {
+            content: data.content[0]?.text || 'No response generated'
+          }
+        }]
+      };
+    } else {
+      return data;
+    }
     
   } catch (error: any) {
-    console.error("Local AI processing error:", error);
+    console.error(`${provider.name} API error:`, error);
     
-    // Fallback response for any errors
-    return {
-      choices: [{
-        message: {
-          content: "I find myself contemplating your words deeply. Could you share more about what specifically draws you to explore this question?"
-        }
-      }]
-    };
+    if (error.message?.includes('rate limit') || error.status === 429) {
+      if (retryCount < maxRetries) {
+        const backoffDelay = Math.pow(2, retryCount) * 1000;
+        console.log(`Rate limited, retrying in ${backoffDelay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, backoffDelay));
+        return makeAPIRequest(messages, retryCount + 1, modelParams);
+      }
+    }
+    
+    throw error;
   }
 }
 

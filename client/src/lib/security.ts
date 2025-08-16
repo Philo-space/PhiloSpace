@@ -106,48 +106,16 @@ export class SecurityManager {
   }
 
   /**
-   * Secure localStorage wrapper with encryption
+   * Simple secure validation helper  
    */
-  static storage = {
-    setItem: (key: string, value: any, encrypt: boolean = false): void => {
-      try {
-        const serialized = JSON.stringify(value);
-        const dataToStore = encrypt ? SecurityManager.encrypt(serialized) : serialized;
-        localStorage.setItem(key, dataToStore);
-      } catch (error) {
-        console.error('Secure storage setItem failed:', error);
-      }
-    },
-
-    getItem: (key: string, encrypted: boolean = false): any => {
-      try {
-        const stored = localStorage.getItem(key);
-        if (!stored) return null;
-        
-        const dataToParse = encrypted ? SecurityManager.decrypt(stored) : stored;
-        return JSON.parse(dataToParse);
-      } catch (error) {
-        console.error('Secure storage getItem failed:', error);
-        return null;
-      }
-    },
-
-    removeItem: (key: string): void => {
-      try {
-        localStorage.removeItem(key);
-      } catch (error) {
-        console.error('Secure storage removeItem failed:', error);
-      }
-    },
-
-    clear: (): void => {
-      try {
-        localStorage.clear();
-      } catch (error) {
-        console.error('Secure storage clear failed:', error);
-      }
+  static isSecureData(data: any): boolean {
+    try {
+      const serialized = JSON.stringify(data);
+      return serialized.length < 1000000; // Basic size check
+    } catch {
+      return false;
     }
-  };
+  }
 
   /**
    * Check if the current context is secure
