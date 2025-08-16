@@ -204,9 +204,6 @@ export default function CriticalDialogue() {
             </Button>
           </div>
           
-          <div className="mt-3 text-xs text-cosmic-cyan/70 font-medium">
-            Click Continue Dialogue to send • Shift+Enter for new line
-          </div>
         </DialogueBubble>
       </div>
     </div>

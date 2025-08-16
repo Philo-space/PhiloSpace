@@ -193,7 +193,7 @@ async function makeAPIRequest(
   modelParams: any = {}
 ): Promise<any> {
   const maxRetries = 2; // Reduced retries for faster overall response
-  const maxTokens = modelParams.max_tokens || 150; // Complete responses while maintaining speed
+  const maxTokens = modelParams.max_tokens || 800; // Allow complete responses
   
   // Optimized parameters for fastest generation while maintaining quality
   const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses

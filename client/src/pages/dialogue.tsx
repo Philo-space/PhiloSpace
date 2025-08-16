@@ -225,9 +225,6 @@ export default function Dialogue() {
             </button>
           </div>
           
-          <div className="mt-4 text-sm text-instruction">
-            Click Continue Dialogue to send • Shift+Enter for new line
-          </div>
         </DialogueBubble>
       </div>
     </div>
