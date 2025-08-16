@@ -14,12 +14,9 @@ export default function Home({ onShowBottomNav }: HomeProps) {
 
   const handleDotClick = () => {
     setShowUniverse(true);
+    setShowOptions(true); // Show options immediately
     // Show bottom navigation when dot is clicked
     onShowBottomNav();
-    // Show options after cosmic visualization
-    setTimeout(() => {
-      setShowOptions(true);
-    }, 2000);
   };
 
   const handleOptionClick = (option: string) => {
