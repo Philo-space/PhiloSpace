@@ -182,6 +182,10 @@ const together = new Together({
   apiKey: import.meta.env.VITE_TOGETHER_API_KEY || process.env.TOGETHER_API_KEY
 });
 
+// Simple rate limiting
+let lastRequestTime = 0;
+const MIN_REQUEST_INTERVAL = 2000; // 2 seconds between requests
+
 
 
 
@@ -192,6 +196,17 @@ async function makeAPIRequest(
   modelParams: any = {}
 ): Promise<any> {
   try {
+    // Rate limiting: ensure minimum interval between requests
+    const now = Date.now();
+    const timeSinceLastRequest = now - lastRequestTime;
+    
+    if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
+      const waitTime = MIN_REQUEST_INTERVAL - timeSinceLastRequest;
+      console.log(`Rate limiting: waiting ${waitTime}ms before next request`);
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+    }
+    
+    lastRequestTime = Date.now();
     console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
     
     const response = await together.chat.completions.create({
@@ -204,6 +219,18 @@ async function makeAPIRequest(
     
   } catch (error: any) {
     console.error("Together AI API error:", error);
+    
+    // Handle rate limiting specifically
+    if (error.status === 429 || error.message?.includes('Too many requests')) {
+      console.log("Rate limit detected, providing thoughtful pause response");
+      return {
+        choices: [{
+          message: {
+            content: "I appreciate your patience. Let me take a moment to reflect deeply on your question... *contemplates thoughtfully* Please wait a moment and I'll share my insights with you."
+          }
+        }]
+      };
+    }
     
     // Return a graceful error response
     return {
