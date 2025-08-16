@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { sendMessage as sendMessageToApi } from "@/lib/openrouter";
+import { sendCommercialMessage } from "@/lib/ai-commercial";
 import { PrivacyManager, SecurityManager } from "@/lib/privacy";
 
 interface Message {
@@ -134,8 +134,8 @@ export function useAiDialogue(philosopher: string) {
       ];
       setMessages(messagesWithUser);
       
-      // Then send to API with the current messages context
-      const response = await sendMessageToApi(philosopher, userMessage, messages);
+      // Then send to commercial AI system with the current messages context
+      const response = await sendCommercialMessage(philosopher, userMessage, messages);
       return { response, messagesWithUser };
     },
     onSuccess: ({ response: aiResponse, messagesWithUser }, userMessage) => {

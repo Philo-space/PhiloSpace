@@ -4,14 +4,40 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Star, FileText, Info, Shield, Settings, Database } from "lucide-react";
 import { PrivacySettings } from "@/components/privacy-settings";
+import { CommercialMonitor } from "@/components/commercial-monitor";
 import { PrivacyManager } from "@/lib/privacy";
 
 export default function Profile() {
   const [appearance, setAppearance] = useState("system");
   const [showPrivacySettings, setShowPrivacySettings] = useState(false);
+  const [showCommercialMonitor, setShowCommercialMonitor] = useState(false);
 
   if (showPrivacySettings) {
     return <PrivacySettings onClose={() => setShowPrivacySettings(false)} />;
+  }
+
+  if (showCommercialMonitor) {
+    return (
+      <div className="min-h-screen cosmic-bg text-soft-white flex flex-col pb-24">
+        <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+          <Button 
+            variant="ghost" 
+            onClick={() => setShowCommercialMonitor(false)}
+            className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
+          >
+            <ChevronRight className="w-5 h-5 rotate-180" />
+            <span className="ml-2">Back</span>
+          </Button>
+          <h1 className="text-xl font-semibold text-cosmic-cyan">Commercial AI Monitor</h1>
+          <div className="w-20"></div>
+        </header>
+        <main className="flex-1 p-6 overflow-y-auto">
+          <div className="max-w-6xl mx-auto">
+            <CommercialMonitor />
+          </div>
+        </main>
+      </div>
+    );
   }
 
   const handleRateApp = () => {
@@ -73,6 +99,26 @@ export default function Profile() {
             </CardContent>
           </Card>
 
+          {/* Commercial AI Monitor Access */}
+          <Card className="bg-cosmic-blue/20 border-purple-500/50 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <button
+                onClick={() => setShowCommercialMonitor(true)}
+                className="w-full flex items-center justify-between hover:bg-cosmic-blue/10 transition-colors rounded-lg p-2"
+                data-testid="button-commercial-monitor"
+              >
+                <div className="flex items-center space-x-3">
+                  <Database className="w-6 h-6 text-purple-400" />
+                  <div className="text-left">
+                    <span className="text-soft-white font-medium block">Commercial AI Monitor</span>
+                    <span className="text-purple-300 text-sm">5,000+ concurrent users capacity</span>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-soft-white/50" />
+              </button>
+            </CardContent>
+          </Card>
+
           {/* App Status */}
           <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
             <CardContent className="p-6">
@@ -84,15 +130,15 @@ export default function Profile() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-soft-white/70">Mode:</span>
-                  <span className="text-green-400">Independent</span>
+                  <span className="text-green-400">Commercial Ready</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-soft-white/70">Data Storage:</span>
                   <span className="text-green-400">Local Only</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-soft-white/70">External Dependencies:</span>
-                  <span className="text-yellow-400">AI Only</span>
+                  <span className="text-soft-white/70">AI System:</span>
+                  <span className="text-purple-400">Multi-Provider</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-soft-white/70">Tracking:</span>
