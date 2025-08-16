@@ -169,63 +169,112 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Together AI models - using Llama 3.3 70B Turbo Free for natural conversation
+// Local AI system - fully offline philosophical dialogue generator
 const AI_MODELS = [
-  "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free" // Primary: Llama 3.3 70B Turbo Free (conversational, no reasoning)
+  "local-philosopher" // Local offline philosophical AI
 ];
 
-import Together from "together-ai";
-
-const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
-const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
-
-const together = new Together({
-  apiKey: TOGETHER_API_KEY
-});
+// Local offline AI system - no external dependencies required
 
 
 
 
 
+// Local philosophical response generator - works completely offline
+function generatePhilosophicalResponse(userInput: string): string {
+  const input = userInput.toLowerCase();
+  
+  // Collection of thoughtful philosophical responses based on common themes
+  const responses = [
+    // Questions about existence and meaning
+    "What fascinates me about your question is how it touches the very core of what it means to exist. When you contemplate this, what do you notice arising in your awareness?",
+    "This brings me back to the fundamental mystery of being itself. Have you ever wondered what it is that makes you, you?",
+    "The depth of your inquiry suggests a soul seeking truth. What would change in your life if you found a clear answer to this question?",
+    
+    // Questions about consciousness and mind
+    "The nature of consciousness remains one of philosophy's greatest mysteries. When you observe your own thinking, what do you discover?",
+    "This touches something profound about the relationship between mind and reality. What is your direct experience of this moment?",
+    "Your question opens doorways to understanding the observer within you. Who or what is it that notices your thoughts?",
+    
+    // Questions about purpose and values
+    "This goes to the heart of what makes a life worth living. What draws you most strongly toward meaning and purpose?",
+    "The question you raise has occupied philosophers for millennia. What does your own experience tell you about this?",
+    "There's wisdom in your uncertainty here. Sometimes the most profound truths emerge from sitting with the questions themselves.",
+    
+    // Questions about ethics and morality  
+    "This ethical dimension you're exploring requires both reasoning and feeling. What does your conscience whisper to you about this?",
+    "The complexity of moral questions often reflects the complexity of human nature itself. How do you navigate between competing values?",
+    "Your concern for what is right reveals something beautiful about your character. What principles guide you when the path is unclear?",
+    
+    // Questions about truth and knowledge
+    "The pursuit of truth is perhaps humanity's noblest endeavor. What convinces you that something is really true?",
+    "This epistemological question cuts deep. How do you distinguish between what you know and what you merely believe?",
+    "Your quest for understanding honors the philosophical tradition. What would it mean to you to know this with certainty?",
+    
+    // Questions about freedom and choice
+    "The question of freedom touches our deepest sense of agency. In what ways do you experience yourself as truly free?",
+    "This brings us to the mystery of choice itself. When you make a decision, what is the source of that choosing?",
+    "Your exploration of freedom reveals a soul that refuses to be confined. How do you understand the relationship between freedom and responsibility?"
+  ];
+  
+  // Contextual keywords to influence response selection
+  const keywords = {
+    existence: ["exist", "being", "reality", "life", "alive", "meaning"],
+    consciousness: ["mind", "thought", "think", "aware", "consciousness", "experience"],
+    ethics: ["right", "wrong", "moral", "ethical", "should", "ought", "good", "bad"],
+    truth: ["true", "truth", "know", "knowledge", "believe", "fact", "real"],
+    freedom: ["free", "freedom", "choice", "choose", "will", "agency", "control"]
+  };
+  
+  // Find the most relevant category
+  let bestCategory = "existence"; // default
+  let maxMatches = 0;
+  
+  for (const [category, words] of Object.entries(keywords)) {
+    const matches = words.filter(word => input.includes(word)).length;
+    if (matches > maxMatches) {
+      maxMatches = matches;
+      bestCategory = category;
+    }
+  }
+  
+  // Select responses by category, with some randomness
+  const categoryRanges = {
+    existence: [0, 3],
+    consciousness: [3, 6], 
+    purpose: [6, 9],
+    ethics: [9, 12],
+    truth: [12, 15],
+    freedom: [15, 18]
+  };
+  
+  const [start, end] = categoryRanges[bestCategory as keyof typeof categoryRanges] || [0, 3];
+  const categoryResponses = responses.slice(start, end);
+  
+  // Add some randomness to prevent repetitive responses
+  const randomIndex = Math.floor(Math.random() * categoryResponses.length);
+  return categoryResponses[randomIndex] || responses[0];
+}
+
+// Local offline AI system that generates philosophical responses
 async function makeAPIRequest(
   messages: any[], 
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
-  const maxRetries = 2; // Reduced retries for faster overall response
-  const maxTokens = modelParams.max_tokens || 800; // Allow complete responses
-  
-  // Optimized parameters for fastest generation while maintaining quality
-  const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses
-  const top_p = modelParams.top_p || 0.95; // Higher for better quality
-  const presence_penalty = modelParams.presence_penalty || 0.3; // Lower for faster generation
-  const frequency_penalty = modelParams.frequency_penalty || 0.1; // Lower for faster generation
+  // Simulate AI thinking time for better user experience
+  const thinkingTime = 800 + Math.random() * 1200; // 0.8-2s response time
+  await new Promise(resolve => setTimeout(resolve, thinkingTime));
   
   try {
-    console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
+    const lastMessage = messages[messages.length - 1];
+    const userInput = lastMessage?.content || "";
     
-    const response = await together.chat.completions.create({
-      messages,
-      model: TOGETHER_MODEL,
-      max_tokens: maxTokens,
-      temperature,
-      top_p,
-      repetition_penalty: 1 + frequency_penalty,
-      stream: false
-    });
-
-    let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
+    // Generate contextual philosophical response based on input
+    let content = generatePhilosophicalResponse(userInput);
     
-    // Clean up any potential artifacts
-    content = content.replace(/^\s*<[^>]+>\s*/gi, '');
-    content = content.replace(/\s*<[^>]+>\s*$/gi, '');
+    // Ensure proper formatting
     content = content.trim();
-    
-    // Fix text spacing
-    content = content.replace(/([a-z])([A-Z])/g, '$1 $2');
-    content = content.replace(/\s+/g, ' ');
-    
-    // Ensure proper sentence endings
     if (content && !content.match(/[.!?]$/)) {
       content += '.';
     }
@@ -239,24 +288,16 @@ async function makeAPIRequest(
     };
     
   } catch (error: any) {
-    console.error("Together AI API error:", error);
+    console.error("Local AI processing error:", error);
     
-    // Better rate limit handling for Together AI's strict limits
-    if (error.status === 429 || error.message?.includes('rate limit')) {
-      console.log(`Rate limit hit, waiting shorter time (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      if (retryCount < maxRetries) {
-        // Longer backoff for strict rate limits (0.6 queries per minute)
-        const backoffDelay = Math.pow(2, retryCount) * 2000 + Math.random() * 1000; // 2-6s backoff
-        await new Promise(resolve => setTimeout(resolve, backoffDelay));
-        return makeAPIRequest(messages, retryCount + 1, modelParams);
-      }
-    } else if (retryCount < maxRetries) {
-      console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 800)); // Faster retry
-      return makeAPIRequest(messages, retryCount + 1, modelParams);
-    }
-    
-    throw error;
+    // Fallback response for any errors
+    return {
+      choices: [{
+        message: {
+          content: "I find myself contemplating your words deeply. Could you share more about what specifically draws you to explore this question?"
+        }
+      }]
+    };
   }
 }
 

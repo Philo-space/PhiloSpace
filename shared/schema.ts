@@ -1,74 +1,61 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, json } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
+// Client-side data schemas for local storage
+// No database schemas needed - everything stored locally
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export interface DialogueMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: number;
+}
 
-export const dialogueSessions = pgTable("dialogue_sessions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id),
-  philosopher: text("philosopher").notNull(),
-  philosopherName: text("philosopher_name").notNull(),
-  section: text("section").notNull(), // 'Why', 'What', 'How', 'Dot'
-  messages: json("messages").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export interface DialogueSession {
+  id: string;
+  philosopher: string;
+  title: string;
+  messages: DialogueMessage[];
+  createdAt: number;
+  lastModified: number;
+}
 
-export const journalEntries = pgTable("journal_entries", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id),
-  title: text("title"),
-  content: text("content").notNull(),
-  tags: text("tags").array(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export interface JournalEntry {
+  id: string;
+  title: string;
+  content: string;
+  tags?: string[];
+  createdAt: number;
+  lastModified: number;
+}
 
-export const dotEntries = pgTable("dot_entries", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id),
-  entryType: text("entry_type").notNull(), // 'adding' or 'analyzing'
-  content: text("content").notNull(),
-  sessionId: varchar("session_id"), // for grouping related entries
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export interface AppSettings {
+  theme: 'dark' | 'light' | 'system';
+  language: string;
+  notifications: boolean;
+  privacy: {
+    analytics: boolean;
+    functional: boolean;
+    marketing: boolean;
+  };
+}
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
+// Validation helpers for client-side use
+export const validateDialogueMessage = (message: any): message is DialogueMessage => {
+  return (
+    typeof message === 'object' &&
+    typeof message.id === 'string' &&
+    typeof message.role === 'string' &&
+    ['user', 'assistant'].includes(message.role) &&
+    typeof message.content === 'string' &&
+    typeof message.timestamp === 'number'
+  );
+};
 
-export const insertDialogueSessionSchema = createInsertSchema(dialogueSessions).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertJournalEntrySchema = createInsertSchema(journalEntries).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertDotEntrySchema = createInsertSchema(dotEntries).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
-export type DialogueSession = typeof dialogueSessions.$inferSelect;
-export type InsertDialogueSession = z.infer<typeof insertDialogueSessionSchema>;
-export type JournalEntry = typeof journalEntries.$inferSelect;
-export type InsertJournalEntry = z.infer<typeof insertJournalEntrySchema>;
-export type DotEntry = typeof dotEntries.$inferSelect;
-export type InsertDotEntry = z.infer<typeof insertDotEntrySchema>;
+export const validateJournalEntry = (entry: any): entry is JournalEntry => {
+  return (
+    typeof entry === 'object' &&
+    typeof entry.id === 'string' &&
+    typeof entry.title === 'string' &&
+    typeof entry.content === 'string' &&
+    typeof entry.createdAt === 'number' &&
+    typeof entry.lastModified === 'number'
+  );
+};
