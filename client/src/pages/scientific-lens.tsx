@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Microscope, Lightbulb, Atom, Zap } from "lucide-react";
 import { useLocation } from "wouter";
+import DialogueBubble from "@/components/dialogue-bubble";
 
 const scientists = [
   {
@@ -146,58 +147,28 @@ export default function ScientificLens() {
       </header>
 
       {/* Content */}
-      <main className="flex-1 p-6">
-        <div className="max-w-4xl mx-auto">
-          {/* Intro */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-12"
-          >
-            <p className="text-instruction max-w-3xl mx-auto">
-              Explore the world through the eyes of history's greatest scientific minds. 
-              Each brought a unique lens to understanding reality through curiosity, observation, and wonder.
-            </p>
-          </motion.div>
-
-          {/* Scientists Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {scientists.map((scientist, index) => (
-              <motion.div
-                key={scientist.id}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                onClick={() => handleScientistSelect(scientist.id)}
-                className="group cursor-pointer"
-                data-testid={`card-scientist-${scientist.id}`}
-              >
-                <div className="modern-card hover-lift tap-scale">
-                  <div className="p-8 relative">
-                    <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br ${scientist.gradient} mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                      <div className="text-white">
-                        {scientist.icon}
-                      </div>
-                    </div>
-
-                    <h3 className="text-card-title text-white mb-3 group-hover:text-cyan-400 transition-colors">
-                      {scientist.name}
-                    </h3>
-                    
-                    <p className={`text-${scientist.color}-400 text-option mb-4`}>
-                      {scientist.subtitle}
-                    </p>
-                    
-                    <p className="text-instruction">
-                      {scientist.description}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+      <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-lg w-full"
+        >
+          <DialogueBubble className="text-center">
+            <div className="space-y-6">
+              {scientists.map((scientist, index) => (
+                <button 
+                  key={scientist.id}
+                  onClick={() => handleScientistSelect(scientist.id)}
+                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
+                  data-testid={`button-scientist-${scientist.id}`}
+                >
+                  {scientist.name}
+                </button>
+              ))}
+            </div>
+          </DialogueBubble>
+        </motion.div>
       </main>
     </div>
   );
