@@ -1,13 +1,13 @@
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function PhilosophersNone() {
   const [, setLocation] = useLocation();
+  const { goBack } = useNavigationHistory();
 
   const handlePhilosopherSelect = (philosopherId: string) => {
-    // Store where we're coming from so dialogue can navigate back properly
-    sessionStorage.setItem('dialogueReferrer', 'philosophers-none');
     setLocation(`/dialogue/${philosopherId}`);
   };
 
@@ -39,7 +39,7 @@ export default function PhilosophersNone() {
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
         <button 
-          onClick={() => setLocation("/why-inquiry")}
+          onClick={() => goBack()}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >

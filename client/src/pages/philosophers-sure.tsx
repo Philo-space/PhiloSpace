@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 const philosophers = [
   {
@@ -31,10 +32,9 @@ const philosophers = [
 export default function PhilosophersSure() {
   const [, setLocation] = useLocation();
   const [showPhilosophers, setShowPhilosophers] = useState(false);
+  const { goBack } = useNavigationHistory();
 
   const handlePhilosopherSelect = (philosopherId: string) => {
-    // Store where we're coming from so dialogue can navigate back properly
-    sessionStorage.setItem('dialogueReferrer', 'philosophers-sure');
     setLocation(`/dialogue/${philosopherId}`);
   };
 
@@ -141,7 +141,7 @@ export default function PhilosophersSure() {
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
         <Button 
           variant="ghost" 
-          onClick={() => setLocation("/why-inquiry")}
+          onClick={() => goBack()}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >

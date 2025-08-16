@@ -2,18 +2,18 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function NonePhilosophers() {
   const [, setLocation] = useLocation();
   const [showPhilosophers, setShowPhilosophers] = useState(false);
+  const { goBack } = useNavigationHistory();
 
   const handleBack = () => {
-    setLocation("/why-inquiry");
+    goBack();
   };
 
   const handlePhilosopherSelect = (philosopher: string) => {
-    // Store where we're coming from so dialogue can navigate back properly
-    sessionStorage.setItem('dialogueReferrer', 'none-philosophers');
     setLocation(`/dialogue/${philosopher}`);
   };
 

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
 import { MoreVertical, Share, Trash2, MessageCircle, ArrowLeft, Search } from "lucide-react";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Button } from "@/components/ui/button";
 import { 
@@ -31,6 +32,7 @@ export default function Library() {
   const [selectedDialogue, setSelectedDialogue] = useState<SavedDialogue | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const queryClient = useQueryClient();
+  const { goBack } = useNavigationHistory();
 
   // Load dialogues from both database and localStorage
   const { data: dbDialogues = [], isLoading } = useQuery({

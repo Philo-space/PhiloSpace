@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save, Search } from "lucide-react";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export default function Journal() {
   const [noteTitle, setNoteTitle] = useState("");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const { goBack } = useNavigationHistory();
 
   // Load notes from localStorage on component mount and remove duplicates
   useEffect(() => {
@@ -132,6 +134,7 @@ export default function Journal() {
     setCurrentNote(null);
     setNoteContent("");
     setNoteTitle("");
+    // Don't use navigation history for closing editor as it's an internal state change
   };
 
   const handleEditNote = (note: Note) => {

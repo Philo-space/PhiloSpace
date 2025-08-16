@@ -2,10 +2,12 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function PhilosopherSelection() {
   const [, setLocation] = useLocation();
   const [showOptions, setShowOptions] = useState(false);
+  const { goBack } = useNavigationHistory();
 
   const handleArchitectureSearch = () => {
     setLocation("/architecture-exploration");
@@ -25,7 +27,7 @@ export default function PhilosopherSelection() {
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
           <button 
-            onClick={() => setLocation("/")}
+            onClick={() => goBack()}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back"
           >
@@ -110,7 +112,7 @@ export default function PhilosopherSelection() {
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30 relative z-10">
         <button 
-          onClick={() => setLocation("/")}
+          onClick={() => goBack()}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >

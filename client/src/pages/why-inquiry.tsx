@@ -3,13 +3,15 @@ import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import DialogueBubble from "@/components/dialogue-bubble";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function WhyInquiry() {
   const [, setLocation] = useLocation();
   const [showOptions, setShowOptions] = useState(false);
+  const { goBack } = useNavigationHistory();
 
   const handleBack = () => {
-    setLocation("/");
+    goBack();
   };
 
   const handleNotSure = () => {

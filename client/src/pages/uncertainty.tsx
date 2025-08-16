@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function Uncertainty() {
   const [, setLocation] = useLocation();
   const [showPhilosophers, setShowPhilosophers] = useState(false);
+  const { goBack } = useNavigationHistory();
 
   const uncertaintyPhilosophers = [
     {
