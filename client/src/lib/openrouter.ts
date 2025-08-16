@@ -176,15 +176,12 @@ const AI_MODELS = [
 
 import Together from "together-ai";
 
+const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
 const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
 
 const together = new Together({
-  apiKey: import.meta.env.VITE_TOGETHER_API_KEY || process.env.TOGETHER_API_KEY
+  apiKey: TOGETHER_API_KEY
 });
-
-// Simple rate limiting
-let lastRequestTime = 0;
-const MIN_REQUEST_INTERVAL = 2000; // 2 seconds between requests
 
 
 
@@ -195,74 +192,71 @@ async function makeAPIRequest(
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
+  const maxRetries = 2; // Reduced retries for faster overall response
+  const maxTokens = modelParams.max_tokens || 800; // Allow complete responses
+  
+  // Optimized parameters for fastest generation while maintaining quality
+  const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses
+  const top_p = modelParams.top_p || 0.95; // Higher for better quality
+  const presence_penalty = modelParams.presence_penalty || 0.3; // Lower for faster generation
+  const frequency_penalty = modelParams.frequency_penalty || 0.1; // Lower for faster generation
+  
   try {
-    // Rate limiting: ensure minimum interval between requests
-    const now = Date.now();
-    const timeSinceLastRequest = now - lastRequestTime;
-    
-    if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
-      const waitTime = MIN_REQUEST_INTERVAL - timeSinceLastRequest;
-      console.log(`Rate limiting: waiting ${waitTime}ms before next request`);
-      await new Promise(resolve => setTimeout(resolve, waitTime));
-    }
-    
-    lastRequestTime = Date.now();
     console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
     
     const response = await together.chat.completions.create({
       messages,
-      model: TOGETHER_MODEL
+      model: TOGETHER_MODEL,
+      max_tokens: maxTokens,
+      temperature,
+      top_p,
+      repetition_penalty: 1 + frequency_penalty,
+      stream: false
     });
 
-    // Validate response structure
-    if (!response || !response.choices || !response.choices[0] || !response.choices[0].message) {
-      console.error("Invalid API response structure:", response);
-      throw new Error("Invalid response structure from Together AI");
-    }
-
-    const content = response.choices[0].message.content;
-    console.log("AI Response:", content);
+    let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
     
-    // Ensure we have actual content
-    if (!content || content.trim().length === 0) {
-      console.error("Empty response content from Together AI");
-      throw new Error("Empty response from Together AI");
-    }
-
-    return response;
+    // Clean up any potential artifacts
+    content = content.replace(/^\s*<[^>]+>\s*/gi, '');
+    content = content.replace(/\s*<[^>]+>\s*$/gi, '');
+    content = content.trim();
     
-  } catch (error: any) {
-    console.error("Together AI API error:", error);
-    console.error("Error details:", {
-      message: error.message,
-      status: error.status,
-      cause: error.cause,
-      stack: error.stack
-    });
+    // Fix text spacing
+    content = content.replace(/([a-z])([A-Z])/g, '$1 $2');
+    content = content.replace(/\s+/g, ' ');
     
-    // Handle rate limiting specifically
-    if (error.status === 429 || error.message?.includes('Too many requests') || error.message?.includes('rate limit')) {
-      console.log("Rate limit detected, providing thoughtful pause response");
-      return {
-        choices: [{
-          message: {
-            content: "I appreciate your patience. Let me take a moment to reflect deeply on your question... *contemplates thoughtfully* Please wait a moment and I'll share my insights with you."
-          }
-        }]
-      };
+    // Ensure proper sentence endings
+    if (content && !content.match(/[.!?]$/)) {
+      content += '.';
     }
     
-    // Log the specific error for debugging
-    console.log("Falling back to error response due to:", error.message || "Unknown error");
-    
-    // Return a graceful error response
     return {
       choices: [{
         message: {
-          content: "I'm experiencing a momentary lapse in thought. Could you please rephrase your question? I want to give you the philosophical response you deserve."
+          content: content
         }
       }]
     };
+    
+  } catch (error: any) {
+    console.error("Together AI API error:", error);
+    
+    // Better rate limit handling for Together AI's strict limits
+    if (error.status === 429 || error.message?.includes('rate limit')) {
+      console.log(`Rate limit hit, waiting shorter time (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      if (retryCount < maxRetries) {
+        // Longer backoff for strict rate limits (0.6 queries per minute)
+        const backoffDelay = Math.pow(2, retryCount) * 2000 + Math.random() * 1000; // 2-6s backoff
+        await new Promise(resolve => setTimeout(resolve, backoffDelay));
+        return makeAPIRequest(messages, retryCount + 1, modelParams);
+      }
+    } else if (retryCount < maxRetries) {
+      console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 800)); // Faster retry
+      return makeAPIRequest(messages, retryCount + 1, modelParams);
+    }
+    
+    throw error;
   }
 }
 
@@ -783,7 +777,7 @@ export async function sendMessage(
   const bannedPhrases = [
     "As an AI", "It depends", "some people say", "I appreciate your response", 
     "Let me reflect on what you've shared", "That's a great question", "Thank you for sharing",
-    "I understand your concern", "From my perspective as an AI"
+    "I understand your concern", "From my perspective as an AI", "Socrates", "Plato", "Aristotle"
   ];
 
   const enhancedSystemMessage = `You are ${philosopher}. ${personality}
@@ -827,14 +821,15 @@ Provide complete, thoughtful responses true to your perspective and conversation
 
     let content = data.choices[0].message.content;
     
-    // Filter out only AI-specific banned phrases
+    // Filter out banned phrases and philosopher references
     if (content) {
       bannedPhrases.forEach(phrase => {
         const regex = new RegExp(phrase, 'gi');
         content = content.replace(regex, '');
       });
       
-      // Clean up extra whitespace
+      // Remove references to other philosophers
+      content = content.replace(/\b(Socrates|Plato|Aristotle|Descartes|Buddha|Nietzsche|Kant|Hegel|Marx|Freud|Jung)\b/gi, 'a wise thinker');
       content = content.replace(/\s+/g, ' ').trim();
     }
     

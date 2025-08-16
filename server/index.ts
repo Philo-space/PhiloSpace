@@ -1,15 +1,10 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { setupSecurity, securityErrorHandler } from "./middleware/security";
 
 const app = express();
-
-// Setup security middleware first
-setupSecurity(app);
-
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -44,26 +39,12 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
-  // Security error handler first
-  app.use(securityErrorHandler);
-
-  // General error handler
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
-    
-    // Don't expose internal errors in production
-    const safeMessage = process.env.NODE_ENV === 'production' && status === 500 
-      ? 'Internal Server Error' 
-      : message;
 
-    res.status(status).json({ error: safeMessage });
-    
-    // Log error but don't throw in production
-    console.error('Server error:', err);
-    if (process.env.NODE_ENV !== 'production') {
-      throw err;
-    }
+    res.status(status).json({ message });
+    throw err;
   });
 
   // importantly only setup vite in development and after

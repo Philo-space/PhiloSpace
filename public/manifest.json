@@ -8,8 +8,6 @@
   "theme_color": "#00FFFF",
   "orientation": "portrait-primary",
   "categories": ["education", "philosophy", "productivity"],
-  "prefer_related_applications": false,
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "screenshots": [
     {
       "src": "/screenshot-mobile.png",
