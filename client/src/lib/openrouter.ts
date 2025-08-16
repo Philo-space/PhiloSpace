@@ -214,14 +214,34 @@ async function makeAPIRequest(
       model: TOGETHER_MODEL
     });
 
-    console.log(response.choices[0]?.message?.content);
+    // Validate response structure
+    if (!response || !response.choices || !response.choices[0] || !response.choices[0].message) {
+      console.error("Invalid API response structure:", response);
+      throw new Error("Invalid response structure from Together AI");
+    }
+
+    const content = response.choices[0].message.content;
+    console.log("AI Response:", content);
+    
+    // Ensure we have actual content
+    if (!content || content.trim().length === 0) {
+      console.error("Empty response content from Together AI");
+      throw new Error("Empty response from Together AI");
+    }
+
     return response;
     
   } catch (error: any) {
     console.error("Together AI API error:", error);
+    console.error("Error details:", {
+      message: error.message,
+      status: error.status,
+      cause: error.cause,
+      stack: error.stack
+    });
     
     // Handle rate limiting specifically
-    if (error.status === 429 || error.message?.includes('Too many requests')) {
+    if (error.status === 429 || error.message?.includes('Too many requests') || error.message?.includes('rate limit')) {
       console.log("Rate limit detected, providing thoughtful pause response");
       return {
         choices: [{
@@ -232,11 +252,14 @@ async function makeAPIRequest(
       };
     }
     
+    // Log the specific error for debugging
+    console.log("Falling back to error response due to:", error.message || "Unknown error");
+    
     // Return a graceful error response
     return {
       choices: [{
         message: {
-          content: "I'm taking a moment to gather my thoughts... Please feel free to continue our dialogue, and I'll do my best to respond thoughtfully."
+          content: "I'm experiencing a momentary lapse in thought. Could you please rephrase your question? I want to give you the philosophical response you deserve."
         }
       }]
     };
@@ -760,7 +783,7 @@ export async function sendMessage(
   const bannedPhrases = [
     "As an AI", "It depends", "some people say", "I appreciate your response", 
     "Let me reflect on what you've shared", "That's a great question", "Thank you for sharing",
-    "I understand your concern", "From my perspective as an AI", "Socrates", "Plato", "Aristotle"
+    "I understand your concern", "From my perspective as an AI"
   ];
 
   const enhancedSystemMessage = `You are ${philosopher}. ${personality}
@@ -804,15 +827,14 @@ Provide complete, thoughtful responses true to your perspective and conversation
 
     let content = data.choices[0].message.content;
     
-    // Filter out banned phrases and philosopher references
+    // Filter out only AI-specific banned phrases
     if (content) {
       bannedPhrases.forEach(phrase => {
         const regex = new RegExp(phrase, 'gi');
         content = content.replace(regex, '');
       });
       
-      // Remove references to other philosophers
-      content = content.replace(/\b(Socrates|Plato|Aristotle|Descartes|Buddha|Nietzsche|Kant|Hegel|Marx|Freud|Jung)\b/gi, 'a wise thinker');
+      // Clean up extra whitespace
       content = content.replace(/\s+/g, ' ').trim();
     }
     
