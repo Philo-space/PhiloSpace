@@ -1,8 +1,19 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
-import { MoreVertical, Share, Trash2, MessageCircle, ArrowLeft, Search } from "lucide-react";
+import { 
+  ArrowLeft, 
+  History, 
+  GitBranch, 
+  MoreVertical, 
+  Share, 
+  Trash2, 
+  FileDown,
+  MessageCircle,
+  Download,
+  FileText,
+  Users
+} from "lucide-react";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Button } from "@/components/ui/button";
@@ -10,8 +21,13 @@ import {
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuTrigger 
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
 } from "@/components/ui/dropdown-menu";
+import jsPDF from 'jspdf';
+import { saveAs } from 'file-saver';
 
 interface Message {
   role: "user" | "assistant";
@@ -28,9 +44,20 @@ interface SavedDialogue {
   updatedAt: Date;
 }
 
+interface PhilosopherInfluence {
+  philosopher: string;
+  section: string;
+  topics: string[];
+  connections: {
+    philosopher: string;
+    sharedTopics: string[];
+    strength: number;
+  }[];
+}
+
 export default function Library() {
+  const [currentSection, setCurrentSection] = useState<'main' | 'history' | 'dotmap'>('main');
   const [selectedDialogue, setSelectedDialogue] = useState<SavedDialogue | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
   const queryClient = useQueryClient();
   const { goBack } = useNavigationHistory();
 
@@ -78,15 +105,6 @@ export default function Library() {
     return acc;
   }, []).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 
-  // Filter dialogues based on search query
-  const filteredDialogues = dialogues.filter(dialogue => 
-    dialogue.philosopherName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    dialogue.section.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    dialogue.messages.some(message => 
-      message.content.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-  );
-
   const deleteDialogueMutation = useMutation({
     mutationFn: async (dialogueId: string) => {
       const response = await fetch(`/api/dialogues/${dialogueId}`, {
@@ -126,8 +144,119 @@ export default function Library() {
       });
     } else {
       navigator.clipboard.writeText(shareText);
-      // You could add a toast notification here
     }
+  };
+
+  const exportToDoc = (dialogue: SavedDialogue) => {
+    const content = `DIALOGUE WITH ${dialogue.philosopherName.toUpperCase()}\n` +
+      `Section: ${dialogue.section}\n` +
+      `Date: ${dialogue.createdAt.toLocaleDateString()}\n\n` +
+      dialogue.messages.map(msg => 
+        `${msg.role === 'user' ? 'YOU' : dialogue.philosopherName.toUpperCase()}:\n${msg.content}\n\n`
+      ).join('');
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    saveAs(blob, `dialogue-${dialogue.philosopherName}-${dialogue.createdAt.toLocaleDateString()}.txt`);
+  };
+
+  const exportToPdf = (dialogue: SavedDialogue) => {
+    const pdf = new jsPDF();
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - 2 * margin;
+    let yPosition = 20;
+
+    // Title
+    pdf.setFontSize(16);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text(`Dialogue with ${dialogue.philosopherName}`, margin, yPosition);
+    yPosition += 10;
+
+    // Metadata
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(`Section: ${dialogue.section}`, margin, yPosition);
+    yPosition += 5;
+    pdf.text(`Date: ${dialogue.createdAt.toLocaleDateString()}`, margin, yPosition);
+    yPosition += 15;
+
+    // Messages
+    dialogue.messages.forEach((message) => {
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'bold');
+      const speaker = message.role === 'user' ? 'YOU' : dialogue.philosopherName.toUpperCase();
+      pdf.text(speaker + ':', margin, yPosition);
+      yPosition += 7;
+
+      pdf.setFont('helvetica', 'normal');
+      const lines = pdf.splitTextToSize(message.content, maxWidth);
+      lines.forEach((line: string) => {
+        if (yPosition > pdf.internal.pageSize.getHeight() - 20) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+        pdf.text(line, margin, yPosition);
+        yPosition += 5;
+      });
+      yPosition += 10;
+    });
+
+    pdf.save(`dialogue-${dialogue.philosopherName}-${dialogue.createdAt.toLocaleDateString()}.pdf`);
+  };
+
+  // Generate philosopher influence connections for DotMap
+  const generatePhilosopherInfluences = (): PhilosopherInfluence[] => {
+    const philosopherMap = new Map<string, PhilosopherInfluence>();
+
+    dialogues.forEach(dialogue => {
+      const key = `${dialogue.philosopherName}-${dialogue.section}`;
+      
+      if (!philosopherMap.has(key)) {
+        philosopherMap.set(key, {
+          philosopher: dialogue.philosopherName,
+          section: dialogue.section,
+          topics: [],
+          connections: []
+        });
+      }
+
+      const influence = philosopherMap.get(key)!;
+      
+      // Extract topics from messages (simplified)
+      dialogue.messages.forEach(message => {
+        const words = message.content.toLowerCase()
+          .split(/\W+/)
+          .filter(word => word.length > 4)
+          .slice(0, 5); // Take first 5 significant words as topics
+        influence.topics.push(...words);
+      });
+    });
+
+    // Calculate connections between philosophers
+    const influences = Array.from(philosopherMap.values());
+    influences.forEach(influence => {
+      influences.forEach(other => {
+        if (influence.philosopher !== other.philosopher) {
+          const sharedTopics = influence.topics.filter(topic => 
+            other.topics.includes(topic)
+          );
+          
+          if (sharedTopics.length > 0) {
+            influence.connections.push({
+              philosopher: other.philosopher,
+              sharedTopics: Array.from(new Set(sharedTopics)),
+              strength: sharedTopics.length
+            });
+          }
+        }
+      });
+      
+      // Sort connections by strength
+      influence.connections.sort((a, b) => b.strength - a.strength);
+      influence.connections = influence.connections.slice(0, 3); // Top 3 connections
+    });
+
+    return influences;
   };
 
   const getSectionColor = (section: string) => {
@@ -140,210 +269,416 @@ export default function Library() {
     }
   };
 
-  // Dialogue viewer
-  if (selectedDialogue) {
+  // Main Library Selection
+  if (currentSection === 'main') {
     return (
       <div className="min-h-screen cosmic-bg flex flex-col">
         {/* Header */}
-        <header className="flex items-center justify-between p-6 border-b border-gray-800">
-          <Button
-            variant="ghost"
-            onClick={() => setSelectedDialogue(null)}
-            className="text-gray-400 hover:text-cyan-500 p-2"
+        <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+          <Button 
+            variant="ghost" 
+            onClick={() => goBack()}
+            className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-library">
+            Library
+          </h1>
+          <div className="w-20"></div>
+        </header>
+
+        {/* Main Content */}
+        <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-lg w-full space-y-6"
+          >
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-8 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => setCurrentSection('history')}
+              data-testid="button-history"
+            >
+              <div className="flex items-center space-x-4 mb-4">
+                <History className="w-8 h-8 text-cosmic-cyan" />
+                <h2 className="text-2xl font-bold text-soft-white">History</h2>
+              </div>
+              <p className="text-cosmic-cyan text-center">
+                View all your saved dialogues from Why, What, How, and Dot sections
+              </p>
+            </motion.div>
+
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-8 backdrop-blur-sm cursor-pointer hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300"
+              onClick={() => setCurrentSection('dotmap')}
+              data-testid="button-dotmap"
+            >
+              <div className="flex items-center space-x-4 mb-4">
+                <GitBranch className="w-8 h-8 text-cosmic-cyan" />
+                <h2 className="text-2xl font-bold text-soft-white">DotMap</h2>
+              </div>
+              <p className="text-cosmic-cyan text-center">
+                Explore how different philosophers influenced thoughts and cross-referenced topics
+              </p>
+            </motion.div>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
+
+  // History Section
+  if (currentSection === 'history') {
+    // Dialogue viewer
+    if (selectedDialogue) {
+      return (
+        <div className="min-h-screen cosmic-bg flex flex-col">
+          {/* Header */}
+          <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+            <Button
+              variant="ghost"
+              onClick={() => setSelectedDialogue(null)}
+              className="text-cosmic-cyan hover:text-cosmic-teal p-2"
+              data-testid="button-back-to-history"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div className="text-center">
+              <h2 className="text-lg font-semibold text-cosmic-cyan" data-testid="title-dialogue-viewer">
+                {selectedDialogue.philosopherName}
+              </h2>
+              <p className="text-sm text-cosmic-cyan/70">{selectedDialogue.section} Section</p>
+            </div>
+            <div className="w-8"></div>
+          </header>
+
+          {/* Messages */}
+          <main className="flex-1 p-6 pb-24 overflow-y-auto">
+            <div className="max-w-2xl mx-auto space-y-6">
+              {selectedDialogue.messages.map((message, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                >
+                  <DialogueBubble>
+                    <div className="flex items-start space-x-4">
+                      <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
+                        message.role === 'user' 
+                          ? 'bg-gradient-to-br from-gray-600 to-gray-700' 
+                          : `bg-gradient-to-br from-${getSectionColor(selectedDialogue.section)}-500 to-${getSectionColor(selectedDialogue.section)}-600`
+                      }`}>
+                        <span className="text-white font-bold text-sm">
+                          {message.role === 'user' ? 'Y' : selectedDialogue.philosopherName.charAt(0)}
+                        </span>
+                      </div>
+                      <div className="flex-1">
+                        <h4 className={`font-semibold mb-2 ${
+                          message.role === 'user' ? 'text-soft-white/70' : `text-${getSectionColor(selectedDialogue.section)}-500`
+                        }`}>
+                          {message.role === 'user' ? 'You' : selectedDialogue.philosopherName}
+                        </h4>
+                        <div className="text-soft-white/90 leading-relaxed space-y-4" data-testid={`message-${index}`}>
+                          {message.content.split('\n\n').map((paragraph, pIndex) => (
+                            <p key={pIndex} className="mb-3 last:mb-0">
+                              {paragraph.split('\n').map((line, lIndex) => (
+                                <span key={lIndex}>
+                                  {line}
+                                  {lIndex < paragraph.split('\n').length - 1 && <br />}
+                                </span>
+                              ))}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </DialogueBubble>
+                </motion.div>
+              ))}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen cosmic-bg flex flex-col">
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+          <Button 
+            variant="ghost" 
+            onClick={() => setCurrentSection('main')}
+            className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back-to-library"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div className="text-center">
-            <h2 className="text-lg font-semibold text-cyan-500" data-testid="title-dialogue-viewer">
-              {selectedDialogue.philosopherName}
-            </h2>
-            <p className="text-sm text-gray-400">{selectedDialogue.section} Section</p>
-          </div>
-          <div className="w-8"></div>
+          <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-history">
+            History
+          </h1>
+          <div className="w-20"></div>
         </header>
 
-        {/* Messages */}
-        <main className="flex-1 p-6 pb-24 overflow-y-auto">
-          <div className="max-w-2xl mx-auto space-y-6">
-            {selectedDialogue.messages.map((message, index) => (
+        {/* History Content */}
+        <main className="flex-1 p-6 pb-24">
+          <div className="max-w-4xl mx-auto">
+            {dialogues.length === 0 ? (
               <motion.div
-                key={index}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
+                transition={{ duration: 0.6 }}
               >
                 <DialogueBubble>
-                  <div className="flex items-start space-x-4">
-                    <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
-                      message.role === 'user' 
-                        ? 'bg-gradient-to-br from-gray-600 to-gray-700' 
-                        : `bg-gradient-to-br from-${getSectionColor(selectedDialogue.section)}-500 to-${getSectionColor(selectedDialogue.section)}-600`
-                    }`}>
-                      <span className="text-white font-bold text-sm">
-                        {message.role === 'user' ? 'Y' : selectedDialogue.philosopherName.charAt(0)}
-                      </span>
-                    </div>
-                    <div className="flex-1">
-                      <h4 className={`font-semibold mb-2 ${
-                        message.role === 'user' ? 'text-gray-300' : `text-${getSectionColor(selectedDialogue.section)}-500`
-                      }`}>
-                        {message.role === 'user' ? 'You' : selectedDialogue.philosopherName}
-                      </h4>
-                      <div className="text-gray-300 leading-relaxed space-y-4" data-testid={`message-${index}`}>
-                        {message.content.split('\n\n').map((paragraph, pIndex) => (
-                          <p key={pIndex} className="mb-3 last:mb-0">
-                            {paragraph.split('\n').map((line, lIndex) => (
-                              <span key={lIndex}>
-                                {line}
-                                {lIndex < paragraph.split('\n').length - 1 && <br />}
-                              </span>
-                            ))}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                  <p className="text-soft-white/70 text-center py-12" data-testid="text-history-placeholder">
+                    Your philosophical dialogues will appear here as you interact with thinkers...
+                  </p>
                 </DialogueBubble>
               </motion.div>
-            ))}
+            ) : (
+              <div className="space-y-4">
+                {dialogues.map((dialogue, index) => (
+                  <motion.div
+                    key={dialogue.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 hover:border-cosmic-cyan/50 hover:bg-cosmic-blue/30 transition-all duration-300 cursor-pointer"
+                    onClick={() => setSelectedDialogue(dialogue)}
+                    data-testid={`dialogue-${dialogue.id}`}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center space-x-3 flex-1">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center`} style={{
+                          background: `linear-gradient(to bottom right, var(--${getSectionColor(dialogue.section)}-500), var(--${getSectionColor(dialogue.section)}-600))`
+                        }}>
+                          <MessageCircle className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-cosmic-cyan">
+                            {dialogue.philosopherName}
+                          </h3>
+                          <p className="text-sm text-cosmic-cyan/70">
+                            {dialogue.section} Section • {dialogue.messages.length} messages
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-cosmic-cyan/70 hover:text-cosmic-cyan p-2"
+                            data-testid={`dialogue-menu-${dialogue.id}`}
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent 
+                          align="end" 
+                          className="bg-cosmic-blue/90 border-cosmic-cyan/30 backdrop-blur-sm"
+                        >
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShareDialogue(dialogue);
+                            }}
+                            className="text-soft-white hover:text-cosmic-cyan focus:text-cosmic-cyan"
+                            data-testid={`share-dialogue-${dialogue.id}`}
+                          >
+                            <Share className="w-4 h-4 mr-2" />
+                            Share
+                          </DropdownMenuItem>
+                          
+                          <DropdownMenuSub>
+                            <DropdownMenuSubTrigger className="text-soft-white hover:text-cosmic-cyan focus:text-cosmic-cyan">
+                              <FileDown className="w-4 h-4 mr-2" />
+                              Export
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent className="bg-cosmic-blue/90 border-cosmic-cyan/30 backdrop-blur-sm">
+                              <DropdownMenuItem 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  exportToDoc(dialogue);
+                                }}
+                                className="text-soft-white hover:text-cosmic-cyan focus:text-cosmic-cyan"
+                                data-testid={`export-doc-${dialogue.id}`}
+                              >
+                                <FileText className="w-4 h-4 mr-2" />
+                                Doc
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  exportToPdf(dialogue);
+                                }}
+                                className="text-soft-white hover:text-cosmic-cyan focus:text-cosmic-cyan"
+                                data-testid={`export-pdf-${dialogue.id}`}
+                              >
+                                <Download className="w-4 h-4 mr-2" />
+                                Pdf
+                              </DropdownMenuItem>
+                            </DropdownMenuSubContent>
+                          </DropdownMenuSub>
+                          
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteDialogue(dialogue.id);
+                            }}
+                            className="text-red-400 hover:text-red-300 focus:text-red-300"
+                            data-testid={`delete-dialogue-${dialogue.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                    
+                    <div className="text-sm text-soft-white/70 mb-3">
+                      Last message: {dialogue.messages.length > 0 && 
+                        dialogue.messages[dialogue.messages.length - 1].content.substring(0, 100) + 
+                        (dialogue.messages[dialogue.messages.length - 1].content.length > 100 ? '...' : '')
+                      }
+                    </div>
+                    
+                    <div className="text-xs text-cosmic-cyan/50">
+                      Started: {dialogue.createdAt.toLocaleDateString()} at {dialogue.createdAt.toLocaleTimeString()}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </div>
         </main>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen cosmic-bg flex flex-col">
-      {/* Header */}
-      <header className="text-center py-8 px-6">
-        <h2 className="text-2xl font-semibold text-cyan-500 mb-2" data-testid="title-library">
-          Wisdom Library
-        </h2>
-        <p className="text-gray-400 mb-6" data-testid="text-library-subtitle">
-          Your saved dialogues from philosophical journeys
-        </p>
-        
-        {/* Search Bar */}
-        <div className="max-w-md mx-auto relative">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search dialogues by philosopher or content..."
-              className="w-full bg-gray-800/40 border border-gray-700/50 rounded-lg pl-10 pr-4 py-3 text-white placeholder:text-gray-400 focus:border-cyan-500 focus:outline-none transition-colors"
-              data-testid="input-search-dialogues"
-            />
-          </div>
-        </div>
-      </header>
+  // DotMap Section
+  if (currentSection === 'dotmap') {
+    const influences = generatePhilosopherInfluences();
 
-      {/* Dialogues List */}
-      <main className="flex-1 p-6 pb-24">
-        <div className="max-w-4xl mx-auto">
-          {filteredDialogues.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <DialogueBubble>
-                <p className="text-gray-300 text-center py-12" data-testid="text-library-placeholder">
-                  {searchQuery ? 'No dialogues found matching your search...' : 'Your philosophical dialogues will appear here as you interact with thinkers...'}
-                </p>
-              </DialogueBubble>
-            </motion.div>
-          ) : (
-            <div className="space-y-4">
-              {filteredDialogues.map((dialogue, index) => (
+    return (
+      <div className="min-h-screen cosmic-bg flex flex-col">
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
+          <Button 
+            variant="ghost" 
+            onClick={() => setCurrentSection('main')}
+            className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
+            data-testid="button-back-to-library"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-dotmap">
+            DotMap
+          </h1>
+          <div className="w-20"></div>
+        </header>
+
+        {/* DotMap Content */}
+        <main className="flex-1 p-6 pb-24">
+          <div className="max-w-6xl mx-auto">
+            {influences.length === 0 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+              >
+                <DialogueBubble>
+                  <p className="text-soft-white/70 text-center py-12" data-testid="text-dotmap-placeholder">
+                    Philosopher influence connections will appear here based on your saved dialogues...
+                  </p>
+                </DialogueBubble>
+              </motion.div>
+            ) : (
+              <div className="space-y-8">
                 <motion.div
-                  key={dialogue.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="bg-gray-800/40 rounded-xl border border-gray-700/50 p-6 hover:border-cyan-500/30 transition-colors cursor-pointer"
-                  onClick={() => setSelectedDialogue(dialogue)}
-                  data-testid={`dialogue-${dialogue.id}`}
+                  transition={{ duration: 0.6 }}
+                  className="text-center mb-8"
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center space-x-3 flex-1">
-                      <div className={`w-10 h-10 bg-gradient-to-br from-${getSectionColor(dialogue.section)}-500 to-${getSectionColor(dialogue.section)}-600 rounded-full flex items-center justify-center`}>
-                        <MessageCircle className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-cyan-400">
-                          {dialogue.philosopherName}
-                        </h3>
-                        <p className="text-sm text-gray-500">
-                          {dialogue.section} Section • {dialogue.messages.length} messages
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-gray-400 hover:text-white p-2"
-                          data-testid={`dialogue-menu-${dialogue.id}`}
-                        >
-                          <MoreVertical className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent 
-                        align="end" 
-                        className="bg-gray-800 border-gray-700"
-                      >
-                        <DropdownMenuItem 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleShareDialogue(dialogue);
-                          }}
-                          className="text-gray-300 hover:text-white focus:text-white"
-                          data-testid={`share-dialogue-${dialogue.id}`}
-                        >
-                          <Share className="w-4 h-4 mr-2" />
-                          Share
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteDialogue(dialogue.id);
-                          }}
-                          className="text-red-400 hover:text-red-300 focus:text-red-300"
-                          data-testid={`delete-dialogue-${dialogue.id}`}
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  
-                  <div className="text-sm text-gray-400 mb-3">
-                    Last message: {dialogue.messages.length > 0 && 
-                      dialogue.messages[dialogue.messages.length - 1].content.substring(0, 100) + 
-                      (dialogue.messages[dialogue.messages.length - 1].content.length > 100 ? '...' : '')
-                    }
-                  </div>
-                  
-                  <div className="text-xs text-gray-500">
-                    Started: {dialogue.createdAt.toLocaleDateString()} at {dialogue.createdAt.toLocaleTimeString()}
-                    {dialogue.updatedAt > dialogue.createdAt && (
-                      <span className="ml-2">
-                        • Last updated: {dialogue.updatedAt.toLocaleDateString()} at {dialogue.updatedAt.toLocaleTimeString()}
-                      </span>
-                    )}
-                  </div>
+                  <h2 className="text-2xl font-bold text-cosmic-cyan mb-2">Philosophical Influence Network</h2>
+                  <p className="text-soft-white/70">
+                    Explore how different philosophers influenced thoughts and cross-referenced topics in your dialogues
+                  </p>
                 </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
-  );
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {influences.map((influence, index) => (
+                    <motion.div
+                      key={`${influence.philosopher}-${influence.section}`}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                      className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-6 backdrop-blur-sm"
+                      data-testid={`influence-${influence.philosopher}`}
+                    >
+                      <div className="flex items-center space-x-3 mb-4">
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center`} style={{
+                          background: `linear-gradient(to bottom right, var(--${getSectionColor(influence.section)}-500), var(--${getSectionColor(influence.section)}-600))`
+                        }}>
+                          <Users className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-cosmic-cyan">
+                            {influence.philosopher}
+                          </h3>
+                          <p className="text-sm text-cosmic-cyan/70">{influence.section} Section</p>
+                        </div>
+                      </div>
+
+                      {influence.connections.length > 0 && (
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-soft-white/90">Connected to:</h4>
+                          {influence.connections.map((connection, connIndex) => (
+                            <div 
+                              key={connIndex}
+                              className="bg-cosmic-blue/10 rounded-lg p-3 border border-cosmic-cyan/20"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-cosmic-cyan">
+                                  {connection.philosopher}
+                                </span>
+                                <span className="text-xs text-cosmic-cyan/70">
+                                  {connection.strength} topics
+                                </span>
+                              </div>
+                              <div className="text-xs text-soft-white/70">
+                                Shared: {connection.sharedTopics.slice(0, 3).join(', ')}
+                                {connection.sharedTopics.length > 3 && '...'}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {influence.connections.length === 0 && (
+                        <p className="text-sm text-soft-white/50">
+                          No connections found yet. Continue your philosophical journey to discover links!
+                        </p>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  return null;
 }

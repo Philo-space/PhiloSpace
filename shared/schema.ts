@@ -14,6 +14,8 @@ export const dialogueSessions = pgTable("dialogue_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
   philosopher: text("philosopher").notNull(),
+  philosopherName: text("philosopher_name").notNull(),
+  section: text("section").notNull(), // 'Why', 'What', 'How', 'Dot'
   messages: json("messages").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
