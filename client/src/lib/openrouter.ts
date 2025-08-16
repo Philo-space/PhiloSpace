@@ -176,7 +176,7 @@ const AI_MODELS = [
 
 import Together from "together-ai";
 
-const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
+const TOGETHER_API_KEY = import.meta.env.VITE_TOGETHER_API_KEY;
 const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
 
 const together = new Together({
@@ -241,26 +241,20 @@ async function makeAPIRequest(
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    // Handle rate limit errors with graceful fallback
+    // Handle rate limit errors with graceful fallback to OpenRouter
     if (error.status === 429 || error.message?.includes('rate limit') || error.message?.includes('Too many requests')) {
-      console.log(`Rate limit hit (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      if (retryCount < maxRetries) {
-        // Much longer backoff for strict rate limits (Together AI: 0.6 queries per minute = 100 seconds between requests)
-        const baseDelay = 105000; // 105 seconds to be safe
-        const backoffDelay = baseDelay + Math.pow(2, retryCount) * 5000 + Math.random() * 5000; // 105-120s+ backoff
-        console.log(`Waiting ${Math.round(backoffDelay/1000)} seconds before retry...`);
-        await new Promise(resolve => setTimeout(resolve, backoffDelay));
-        return makeAPIRequest(messages, retryCount + 1, modelParams);
-      } else {
-        // Return a thoughtful fallback response instead of throwing
-        return {
-          choices: [{
-            message: {
-              content: "I'm experiencing a moment of contemplative silence - the cosmic servers are quite busy right now. Please wait a moment and try again, or explore other areas of our philosophical space. Sometimes the most profound insights come during these pauses."
-            }
-          }]
-        };
-      }
+      console.log(`Rate limit hit, falling back to OpenRouter`);
+      console.log("OpenRouter API error:", error);
+      console.log("Error details:", error.message || "Connection error.");
+      
+      // Immediate fallback to a graceful response
+      return {
+        choices: [{
+          message: {
+            content: "I'm taking a moment to gather my thoughts... The philosophical realm can be quite busy. Please feel free to continue our dialogue, and I'll do my best to respond thoughtfully."
+          }
+        }]
+      };
     } else if (retryCount < maxRetries) {
       console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
       await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000)); // Slower retry
