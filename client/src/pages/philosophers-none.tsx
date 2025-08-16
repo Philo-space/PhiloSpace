@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import DialogueBubble from "@/components/dialogue-bubble";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 
 export default function PhilosophersNone() {
@@ -52,38 +53,28 @@ export default function PhilosophersNone() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col p-6 pb-24">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-cosmic-cyan mb-4" data-testid="title-choose-guide">
-            Choose Your Philosophical Guide
-          </h2>
-          <p className="text-soft-white/70" data-testid="text-select-philosopher">
-            Since you chose none, explore any of these diverse philosophical masters
-          </p>
-        </div>
-        
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          {philosophers.map((philosopher, index) => (
-            <motion.div
-              key={philosopher.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="bg-cosmic-blue/20 rounded-xl border border-cosmic-cyan/30 overflow-hidden hover:border-cosmic-cyan/50 transition-all duration-300 cursor-pointer"
-              onClick={() => handlePhilosopherSelect(philosopher.id)}
-              data-testid={`card-philosopher-${philosopher.id}`}
-            >
-              <div className="p-6 text-center space-y-3">
-                <h3 className="text-xl font-bold text-soft-white mb-3" data-testid={`text-${philosopher.id}-name`}>
+      <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-lg w-full"
+        >
+          <DialogueBubble className="text-center">
+            <div className="space-y-6">
+              {philosophers.map((philosopher, index) => (
+                <button 
+                  key={philosopher.id}
+                  onClick={() => handlePhilosopherSelect(philosopher.id)}
+                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
+                  data-testid={`button-philosopher-${philosopher.id}`}
+                >
                   {philosopher.name}
-                </h3>
-                <p className="text-soft-white/80 text-sm leading-relaxed" data-testid={`text-${philosopher.id}-description`}>
-                  {philosopher.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                </button>
+              ))}
+            </div>
+          </DialogueBubble>
+        </motion.div>
       </main>
     </div>
   );
