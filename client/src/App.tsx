@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 import { WelcomeScreen } from "@/components/WelcomeScreen";
 import { useCapacitorIntegration } from "@/components/CapacitorIntegration";
+import { initializePrivacy } from "@/lib/privacy";
 
 import Home from "@/pages/home";
 
@@ -106,6 +107,9 @@ function App() {
   useEffect(() => {
     // Check if app is running as PWA
     setIsStandalone(window.matchMedia('(display-mode: standalone)').matches);
+    
+    // Initialize privacy and security for independent operation
+    initializePrivacy();
   }, []);
 
   if (showWelcome) {

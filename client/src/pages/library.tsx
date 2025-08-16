@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { PrivacyManager } from "@/lib/privacy";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, 
@@ -67,41 +67,48 @@ interface PhilosopherInfluence {
 export default function Library() {
   const [currentSection, setCurrentSection] = useState<'main' | 'history' | 'dotmap'>('main');
   const [selectedDialogue, setSelectedDialogue] = useState<SavedDialogue | null>(null);
-  const queryClient = useQueryClient();
   const { goBack } = useNavigationHistory();
 
-  // Load dialogues from both database and localStorage
-  const { data: dbDialogues = [], isLoading } = useQuery({
-    queryKey: ['/api/dialogues'],
-    queryFn: async () => {
-      const response = await fetch('/api/dialogues');
-      if (!response.ok) {
-        throw new Error('Failed to fetch dialogues');
-      }
-      return response.json();
-    }
-  });
+  // Load dialogues from localStorage only - fully independent
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Also get localStorage dialogues and merge them
-  const [localDialogues, setLocalDialogues] = useState<SavedDialogue[]>([]);
+  // Get dialogues from secure localStorage only
+  const [dialogues, setDialogues] = useState<SavedDialogue[]>([]);
 
   useEffect(() => {
-    const savedDialogues = localStorage.getItem('philoSpace_dialogues');
-    if (savedDialogues) {
-      const parsedDialogues = JSON.parse(savedDialogues);
-      setLocalDialogues(parsedDialogues.map((dialogue: any) => ({
-        ...dialogue,
-        createdAt: new Date(dialogue.createdAt),
-        updatedAt: new Date(dialogue.updatedAt)
-      })));
-    }
+    const loadDialogues = () => {
+      try {
+        const storage = PrivacyManager.getSecureStorage();
+        const savedDialogues = storage.getItem('philoSpace_dialogues');
+        if (savedDialogues) {
+          const parsedDialogues = JSON.parse(savedDialogues);
+          const formattedDialogues = parsedDialogues.map((dialogue: any) => ({
+            id: dialogue.id,
+            philosopherName: dialogue.philosopherName || dialogue.philosopher,
+            philosopherId: dialogue.philosopherId || dialogue.philosopher,
+            section: dialogue.section || 'Other',
+            messages: dialogue.messages || [],
+            createdAt: new Date(dialogue.createdAt),
+            updatedAt: new Date(dialogue.updatedAt)
+          })).sort((a: SavedDialogue, b: SavedDialogue) => b.updatedAt.getTime() - a.updatedAt.getTime());
+          setDialogues(formattedDialogues);
+        }
+      } catch (error) {
+        console.error('Failed to load dialogues from secure storage:', error);
+        setDialogues([]);
+      }
+    };
+    loadDialogues();
   }, []);
 
-  // Combine and deduplicate dialogues from both sources
-  const dialogues = [...dbDialogues, ...localDialogues].reduce((acc: SavedDialogue[], dialogue) => {
-    const existing = acc.find(d => d.id === dialogue.id);
-    if (!existing) {
-      acc.push({
+  // Delete dialogue from secure localStorage only
+  const deleteDialogue = (dialogueId: string) => {
+    try {
+      const storage = PrivacyManager.getSecureStorage();
+      const savedDialogues = JSON.parse(storage.getItem('philoSpace_dialogues') || '[]');
+      const updatedDialogues = savedDialogues.filter((d: any) => d.id !== dialogueId);
+      storage.setItem('philoSpace_dialogues', JSON.stringify(updatedDialogues));
+      setDialogues(updatedDialogues.map((dialogue: any) => ({
         id: dialogue.id,
         philosopherName: dialogue.philosopherName || dialogue.philosopher,
         philosopherId: dialogue.philosopherId || dialogue.philosopher,
@@ -109,35 +116,14 @@ export default function Library() {
         messages: dialogue.messages || [],
         createdAt: new Date(dialogue.createdAt),
         updatedAt: new Date(dialogue.updatedAt)
-      });
+      })).sort((a: SavedDialogue, b: SavedDialogue) => b.updatedAt.getTime() - a.updatedAt.getTime()));
+    } catch (error) {
+      console.error('Failed to delete dialogue from secure storage:', error);
     }
-    return acc;
-  }, []).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-
-  const deleteDialogueMutation = useMutation({
-    mutationFn: async (dialogueId: string) => {
-      const response = await fetch(`/api/dialogues/${dialogueId}`, {
-        method: 'DELETE'
-      });
-      if (!response.ok) {
-        throw new Error('Failed to delete dialogue');
-      }
-      return response.json();
-    },
-    onSuccess: (_, dialogueId) => {
-      // Update localStorage
-      const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
-      const updatedDialogues = savedDialogues.filter((d: any) => d.id !== dialogueId);
-      localStorage.setItem('philoSpace_dialogues', JSON.stringify(updatedDialogues));
-      setLocalDialogues(updatedDialogues);
-      
-      // Refresh database query
-      queryClient.invalidateQueries({ queryKey: ['/api/dialogues'] });
-    }
-  });
+  };
 
   const handleDeleteDialogue = (dialogueId: string) => {
-    deleteDialogueMutation.mutate(dialogueId);
+    deleteDialogue(dialogueId);
   };
 
   const handleShareDialogue = (dialogue: SavedDialogue) => {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { sendMessage as sendMessageToApi } from "@/lib/openrouter";
-import { apiRequest } from "@/lib/queryClient";
+import { PrivacyManager, SecurityManager } from "@/lib/privacy";
 
 interface Message {
   role: "user" | "assistant";
@@ -105,12 +105,13 @@ export function useAiDialogue(philosopher: string) {
         savedDialogues.unshift(localDialogueData);
       }
       
-      // Secure storage with user privacy controls
-      localStorage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
+      // Use secure storage based on privacy settings
+      const storage = PrivacyManager.getSecureStorage();
+      storage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
       
-      // Save privacy preference if not set
-      if (!localStorage.getItem('philoSpace_dataRetention')) {
-        localStorage.setItem('philoSpace_dataRetention', 'local-only');
+      // Ensure privacy settings are maintained
+      if (!localStorage.getItem('philoSpace_privacySettings')) {
+        PrivacyManager.updateSettings(PrivacyManager.getDefaultSettings());
       }
     } catch (error) {
       console.error('Failed to save dialogue locally:', error);

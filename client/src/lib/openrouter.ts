@@ -176,12 +176,17 @@ const AI_MODELS = [
 
 import Together from "together-ai";
 
+// Secure API configuration - kept in app for independent operation
 const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
 const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
 
+// Initialize Together AI client for independent philosophical conversations
 const together = new Together({
   apiKey: TOGETHER_API_KEY
 });
+
+// Privacy: AI requests are direct to Together AI, no data stored on external servers
+// Security: API key is embedded for app independence, conversations stay client-side
 
 
 

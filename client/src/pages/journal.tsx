@@ -11,6 +11,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
+import { PrivacyManager, SecurityManager } from "@/lib/privacy";
 
 interface Note {
   id: string;
@@ -30,9 +31,10 @@ export default function Journal() {
   const [searchQuery, setSearchQuery] = useState("");
   const { goBack } = useNavigationHistory();
 
-  // Load notes from localStorage on component mount and remove duplicates
+  // Load notes from secure storage on component mount and remove duplicates
   useEffect(() => {
-    const savedNotes = localStorage.getItem('philoSpace_notes');
+    const storage = PrivacyManager.getSecureStorage();
+    const savedNotes = storage.getItem('philoSpace_notes');
     if (savedNotes) {
       const parsedNotes = JSON.parse(savedNotes);
       
@@ -49,9 +51,10 @@ export default function Journal() {
       
       setNotes(formattedNotes);
       
-      // Save cleaned notes back to localStorage if duplicates were found
+      // Save cleaned notes back to secure storage if duplicates were found
       if (uniqueNotes.length !== parsedNotes.length) {
-        localStorage.setItem('philoSpace_notes', JSON.stringify(uniqueNotes));
+        const storage = PrivacyManager.getSecureStorage();
+        storage.setItem('philoSpace_notes', JSON.stringify(uniqueNotes));
       }
     }
   }, []);
@@ -100,7 +103,7 @@ export default function Journal() {
           : note
       );
       setNotes(updatedNotes);
-      localStorage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
+      const storage = PrivacyManager.getSecureStorage(); storage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
       setCurrentNote({ ...currentNote, content: noteContent, title, updatedAt: now });
       setSaveMessage("Note updated successfully!");
     } else {
@@ -120,7 +123,7 @@ export default function Journal() {
       };
       const updatedNotes = [newNote, ...notes];
       setNotes(updatedNotes);
-      localStorage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
+      const storage = PrivacyManager.getSecureStorage(); storage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
       setCurrentNote(newNote);
       setSaveMessage("Note saved successfully!");
     }
@@ -147,7 +150,7 @@ export default function Journal() {
   const handleDeleteNote = (noteId: string) => {
     const updatedNotes = notes.filter(note => note.id !== noteId);
     setNotes(updatedNotes);
-    localStorage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
+    const storage = PrivacyManager.getSecureStorage(); storage.setItem('philoSpace_notes', JSON.stringify(updatedNotes));
   };
 
   const handleShareNote = (note: Note) => {

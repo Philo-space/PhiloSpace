@@ -2,10 +2,17 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Star, FileText, Info } from "lucide-react";
+import { ChevronRight, Star, FileText, Info, Shield, Settings, Database } from "lucide-react";
+import { PrivacySettings } from "@/components/privacy-settings";
+import { PrivacyManager } from "@/lib/privacy";
 
 export default function Profile() {
   const [appearance, setAppearance] = useState("system");
+  const [showPrivacySettings, setShowPrivacySettings] = useState(false);
+
+  if (showPrivacySettings) {
+    return <PrivacySettings onClose={() => setShowPrivacySettings(false)} />;
+  }
 
   const handleRateApp = () => {
     // Detect platform and redirect to appropriate store
@@ -46,6 +53,55 @@ export default function Profile() {
           transition={{ duration: 0.6 }}
           className="space-y-6"
         >
+          {/* Privacy & Security - Primary Feature */}
+          <Card className="bg-cosmic-blue/20 border-green-500/50 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <button
+                onClick={() => setShowPrivacySettings(true)}
+                className="w-full flex items-center justify-between hover:bg-cosmic-blue/10 transition-colors rounded-lg p-2"
+                data-testid="button-privacy-settings"
+              >
+                <div className="flex items-center space-x-3">
+                  <Shield className="w-6 h-6 text-green-500" />
+                  <div className="text-left">
+                    <span className="text-soft-white font-medium block">Privacy & Security</span>
+                    <span className="text-green-400 text-sm">{PrivacyManager.getDataRetentionInfo()}</span>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-soft-white/50" />
+              </button>
+            </CardContent>
+          </Card>
+
+          {/* App Status */}
+          <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-4">
+                <Database className="w-5 h-5 text-green-500" />
+                <h3 className="text-lg font-semibold text-cosmic-cyan" data-testid="title-status">App Status</h3>
+              </div>
+              
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-soft-white/70">Mode:</span>
+                  <span className="text-green-400">Independent</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-soft-white/70">Data Storage:</span>
+                  <span className="text-green-400">Local Only</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-soft-white/70">External Dependencies:</span>
+                  <span className="text-yellow-400">AI Only</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-soft-white/70">Tracking:</span>
+                  <span className="text-green-400">None</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Appearance Settings */}
           <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
             <CardContent className="p-6">
