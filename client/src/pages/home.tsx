@@ -9,12 +9,11 @@ interface HomeProps {
 
 export default function Home({ onShowBottomNav }: HomeProps) {
   const [, setLocation] = useLocation();
-  const [showUniverse, setShowUniverse] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
 
   const handleDotClick = () => {
-    setShowOptions(true); // Show options immediately, skip universe visualization
-    // Show bottom navigation when dot is clicked
+    console.log('Cosmic dot clicked!'); // Debug log
+    setShowOptions(true);
     onShowBottomNav();
   };
 
@@ -37,70 +36,55 @@ export default function Home({ onShowBottomNav }: HomeProps) {
 
   if (showOptions) {
     return (
-      <div className="min-h-screen cosmic-bg flex items-center justify-center relative overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8 }}
-          className="flex items-center justify-center p-6"
-        >
-          <div className="modern-card max-w-lg w-full">
-            <div className="text-center mb-10">
-              <h2 className="text-page-header text-cyan-400 mb-4">
-                Are you ready to dive into the dot-verse?
-              </h2>
-              <p className="text-instruction">
-                Choose your path of philosophical inquiry
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-6">
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('why')}
-                className="modern-card p-6 text-left hover-lift tap-scale group"
-                data-testid="button-why"
-              >
-                <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Why?</h3>
-                <p className="text-option">Question the purpose and meaning</p>
-              </motion.button>
-              
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('what')}
-                className="modern-card p-6 text-left hover-lift tap-scale group"
-                data-testid="button-what"
-              >
-                <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">What?</h3>
-                <p className="text-option">Explore the essence and nature</p>
-              </motion.button>
-              
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('how')}
-                className="modern-card p-6 text-left hover-lift tap-scale group"
-                data-testid="button-how"
-              >
-                <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">How?</h3>
-                <p className="text-option">Understand the process and method</p>
-              </motion.button>
-              
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOptionClick('dot')}
-                className="modern-card p-6 text-left hover-lift tap-scale group"
-                data-testid="button-dot"
-              >
-                <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Dot</h3>
-                <p className="text-option">Return to the beginning</p>
-              </motion.button>
-            </div>
+      <div className="min-h-screen cosmic-bg flex items-center justify-center p-6">
+        <div className="modern-card max-w-lg w-full">
+          <div className="text-center mb-10">
+            <h2 className="text-page-header text-cyan-400 mb-4">
+              Are you ready to dive into the dot-verse?
+            </h2>
+            <p className="text-instruction">
+              Choose your path of philosophical inquiry
+            </p>
           </div>
-        </motion.div>
+          
+          <div className="grid grid-cols-2 gap-6">
+            <button
+              onClick={() => handleOptionClick('why')}
+              className="modern-card p-6 text-left hover-lift tap-scale group"
+              data-testid="button-why"
+            >
+              <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Why?</h3>
+              <p className="text-option">Question the purpose and meaning</p>
+            </button>
+            
+            <button
+              onClick={() => handleOptionClick('what')}
+              className="modern-card p-6 text-left hover-lift tap-scale group"
+              data-testid="button-what"
+            >
+              <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">What?</h3>
+              <p className="text-option">Explore the essence and nature</p>
+            </button>
+            
+            <button
+              onClick={() => handleOptionClick('how')}
+              className="modern-card p-6 text-left hover-lift tap-scale group"
+              data-testid="button-how"
+            >
+              <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">How?</h3>
+              <p className="text-option">Understand the process and method</p>
+            </button>
+            
+            <button
+              onClick={() => handleOptionClick('dot')}
+              className="modern-card p-6 text-left hover-lift tap-scale group"
+              data-testid="button-dot"
+            >
+              <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Dot</h3>
+              <p className="text-option">Return to the beginning</p>
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
