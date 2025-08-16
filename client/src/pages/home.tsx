@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
-import CosmicDot from "@/components/cosmic-dot";
 
 interface HomeProps {
   onShowBottomNav: () => void;
@@ -13,10 +12,15 @@ export default function Home({ onShowBottomNav }: HomeProps) {
   const [showOptions, setShowOptions] = useState(false);
 
   const handleDotClick = () => {
+    console.log('Dot clicked - triggering universe');
+    
+    // Immediately trigger all state changes
     setShowUniverse(true);
-    onShowBottomNav(); // Show bottom nav immediately
-    // Show options after cosmic animation
+    onShowBottomNav();
+    
+    // Show options after animation
     setTimeout(() => {
+      console.log('Showing options after delay');
       setShowOptions(true);
     }, 2000);
   };
@@ -159,7 +163,11 @@ export default function Home({ onShowBottomNav }: HomeProps) {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <div className="relative mb-12">
-            <CosmicDot onClick={handleDotClick} data-testid="button-cosmic-dot" />
+            <button 
+              onClick={handleDotClick}
+              className="w-24 h-24 bg-cyan-500 rounded-full animate-pulse-glow cursor-pointer transition-all duration-300 hover:scale-110 relative z-10"
+              data-testid="button-cosmic-dot"
+            />
           </div>
           
           <p className="text-instruction max-w-md mx-auto" data-testid="text-instruction">
