@@ -5,64 +5,34 @@ import DOMPurify from 'dompurify';
 const ENCRYPTION_KEY = 'philo-space-secure-key-2024';
 
 /**
- * Simplified security utilities for client-side data protection
+ * Security utilities for client-side data protection
  */
 export class SecurityManager {
   
   /**
-   * Simple local storage wrapper with basic security
-   */
-  static storage = {
-    setItem(key: string, value: any, encrypt: boolean = false): void {
-      try {
-        const dataToStore = typeof value === 'string' ? value : JSON.stringify(value);
-        // For now, store without encryption to prevent loading issues
-        localStorage.setItem(key, dataToStore);
-      } catch (error) {
-        console.error('Storage setItem failed:', error);
-      }
-    },
-    
-    getItem(key: string, decrypt: boolean = false): any {
-      try {
-        const item = localStorage.getItem(key);
-        if (!item) return null;
-        
-        // Try to parse JSON, fallback to string
-        try {
-          return JSON.parse(item);
-        } catch {
-          return item;
-        }
-      } catch (error) {
-        console.error('Storage getItem failed:', error);
-        return null;
-      }
-    },
-    
-    removeItem(key: string): void {
-      try {
-        localStorage.removeItem(key);
-      } catch (error) {
-        console.error('Storage removeItem failed:', error);
-      }
-    }
-  };
-
-  /**
-   * Simple encrypt (placeholder for future enhancement)
+   * Encrypt sensitive data before storing
    */
   static encrypt(data: string): string {
-    // Simplified - just return data for now to prevent errors
-    return data;
+    try {
+      return CryptoJS.AES.encrypt(data, ENCRYPTION_KEY).toString();
+    } catch (error) {
+      console.error('Encryption failed:', error);
+      return data; // Fallback to unencrypted
+    }
   }
 
   /**
-   * Simple decrypt (placeholder for future enhancement)
+   * Decrypt sensitive data after retrieval
    */
-  static decrypt(data: string): string {
-    // Simplified - just return data for now to prevent errors
-    return data;
+  static decrypt(encryptedData: string): string {
+    try {
+      const bytes = CryptoJS.AES.decrypt(encryptedData, ENCRYPTION_KEY);
+      const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+      return decrypted || encryptedData; // Fallback to original if decryption fails
+    } catch (error) {
+      console.error('Decryption failed:', error);
+      return encryptedData;
+    }
   }
 
   /**
@@ -106,16 +76,48 @@ export class SecurityManager {
   }
 
   /**
-   * Simple secure validation helper  
+   * Secure localStorage wrapper with encryption
    */
-  static isSecureData(data: any): boolean {
-    try {
-      const serialized = JSON.stringify(data);
-      return serialized.length < 1000000; // Basic size check
-    } catch {
-      return false;
+  static storage = {
+    setItem: (key: string, value: any, encrypt: boolean = false): void => {
+      try {
+        const serialized = JSON.stringify(value);
+        const dataToStore = encrypt ? SecurityManager.encrypt(serialized) : serialized;
+        localStorage.setItem(key, dataToStore);
+      } catch (error) {
+        console.error('Secure storage setItem failed:', error);
+      }
+    },
+
+    getItem: (key: string, encrypted: boolean = false): any => {
+      try {
+        const stored = localStorage.getItem(key);
+        if (!stored) return null;
+        
+        const dataToParse = encrypted ? SecurityManager.decrypt(stored) : stored;
+        return JSON.parse(dataToParse);
+      } catch (error) {
+        console.error('Secure storage getItem failed:', error);
+        return null;
+      }
+    },
+
+    removeItem: (key: string): void => {
+      try {
+        localStorage.removeItem(key);
+      } catch (error) {
+        console.error('Secure storage removeItem failed:', error);
+      }
+    },
+
+    clear: (): void => {
+      try {
+        localStorage.clear();
+      } catch (error) {
+        console.error('Secure storage clear failed:', error);
+      }
     }
-  }
+  };
 
   /**
    * Check if the current context is secure

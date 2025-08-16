@@ -169,182 +169,91 @@ The deepest truth cannot be found through accumulating knowledge or achieving sp
 To whomever emptiness is possible, all things are possible. So tell me: How much do you know about the emptiness within yourself? What happens when you look for the one who is looking?`
 };
 
-// Supported AI providers and models
-const AI_PROVIDERS = {
-  openrouter: {
-    name: 'OpenRouter',
-    baseUrl: 'https://openrouter.ai/api/v1',
-    models: [
-      'anthropic/claude-3.5-sonnet',
-      'openai/gpt-4o',
-      'openai/gpt-4o-mini',
-      'meta-llama/llama-3.3-70b-instruct-turbo',
-      'google/gemini-pro-1.5'
-    ]
-  },
-  openai: {
-    name: 'OpenAI',
-    baseUrl: 'https://api.openai.com/v1',
-    models: [
-      'gpt-4o',
-      'gpt-4o-mini',
-      'gpt-4-turbo',
-      'gpt-3.5-turbo'
-    ]
-  },
-  anthropic: {
-    name: 'Anthropic',
-    baseUrl: 'https://api.anthropic.com/v1',
-    models: [
-      'claude-3-5-sonnet-20241022',
-      'claude-3-5-haiku-20241022',
-      'claude-3-opus-20240229'
-    ]
-  }
-};
+// Together AI models - using Llama 3.3 70B Turbo Free for natural conversation
+const AI_MODELS = [
+  "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free" // Primary: Llama 3.3 70B Turbo Free (conversational, no reasoning)
+];
 
-// Get API configuration from environment or localStorage
-function getAPIConfig() {
-  // Check for environment variables first
-  const envProvider = import.meta.env.VITE_AI_PROVIDER;
-  const envKey = import.meta.env.VITE_AI_API_KEY;
-  const envModel = import.meta.env.VITE_AI_MODEL;
-  
-  if (envProvider && envKey) {
-    return {
-      provider: envProvider,
-      apiKey: envKey,
-      model: envModel || AI_PROVIDERS[envProvider as keyof typeof AI_PROVIDERS]?.models[0]
-    };
-  }
-  
-  // Fall back to localStorage
-  const storedConfig = localStorage.getItem('philo-ai-config');
-  if (storedConfig) {
-    try {
-      return JSON.parse(storedConfig);
-    } catch (error) {
-      console.error('Failed to parse stored AI config:', error);
-    }
-  }
-  
-  return null;
-}
+import Together from "together-ai";
 
-// AI Provider Integration - supports multiple providers with API keys
+const TOGETHER_API_KEY = '4ecbc9da21c03ce3a80b54cdecdea3e15ad084209d5c247f445b3d1d047a6a6f';
+const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
+
+const together = new Together({
+  apiKey: TOGETHER_API_KEY
+});
 
 
 
 
 
-// Store API configuration
-export function saveAPIConfig(provider: string, apiKey: string, model?: string) {
-  const config = {
-    provider,
-    apiKey,
-    model: model || AI_PROVIDERS[provider as keyof typeof AI_PROVIDERS]?.models[0]
-  };
-  localStorage.setItem('philo-ai-config', JSON.stringify(config));
-  return config;
-}
-
-// Get available providers and models
-export function getAvailableProviders() {
-  return AI_PROVIDERS;
-}
-
-// Make API request to configured AI provider
 async function makeAPIRequest(
   messages: any[], 
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
-  const config = getAPIConfig();
+  const maxRetries = 2; // Reduced retries for faster overall response
+  const maxTokens = modelParams.max_tokens || 800; // Allow complete responses
   
-  if (!config || !config.apiKey) {
-    throw new Error('AI provider not configured. Please set up your API key in settings.');
-  }
-  
-  const provider = AI_PROVIDERS[config.provider as keyof typeof AI_PROVIDERS];
-  if (!provider) {
-    throw new Error(`Unknown AI provider: ${config.provider}`);
-  }
-  
-  const maxRetries = 3;
-  const maxTokens = modelParams.max_tokens || 1000;
-  const temperature = modelParams.temperature || 0.7;
+  // Optimized parameters for fastest generation while maintaining quality
+  const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses
+  const top_p = modelParams.top_p || 0.95; // Higher for better quality
+  const presence_penalty = modelParams.presence_penalty || 0.3; // Lower for faster generation
+  const frequency_penalty = modelParams.frequency_penalty || 0.1; // Lower for faster generation
   
   try {
-    console.log(`Using ${provider.name} with model ${config.model}`);
+    console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
     
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    
-    // Set authorization header based on provider
-    if (config.provider === 'anthropic') {
-      headers['x-api-key'] = config.apiKey;
-      headers['anthropic-version'] = '2023-06-01';
-    } else {
-      headers['Authorization'] = `Bearer ${config.apiKey}`;
-    }
-    
-    // Prepare request body based on provider
-    let requestBody: any = {
-      model: config.model,
+    const response = await together.chat.completions.create({
+      messages,
+      model: TOGETHER_MODEL,
       max_tokens: maxTokens,
       temperature,
+      top_p,
+      repetition_penalty: 1 + frequency_penalty,
+      stream: false
+    });
+
+    let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
+    
+    // Clean up any potential artifacts
+    content = content.replace(/^\s*<[^>]+>\s*/gi, '');
+    content = content.replace(/\s*<[^>]+>\s*$/gi, '');
+    content = content.trim();
+    
+    // Fix text spacing
+    content = content.replace(/([a-z])([A-Z])/g, '$1 $2');
+    content = content.replace(/\s+/g, ' ');
+    
+    // Ensure proper sentence endings
+    if (content && !content.match(/[.!?]$/)) {
+      content += '.';
+    }
+    
+    return {
+      choices: [{
+        message: {
+          content: content
+        }
+      }]
     };
     
-    if (config.provider === 'anthropic') {
-      // Anthropic format
-      requestBody.messages = messages;
-    } else {
-      // OpenAI/OpenRouter format
-      requestBody.messages = messages;
-    }
-    
-    const endpoint = config.provider === 'anthropic' 
-      ? `${provider.baseUrl}/messages`
-      : `${provider.baseUrl}/chat/completions`;
-    
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(requestBody)
-    });
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`API Error ${response.status}:`, errorText);
-      throw new Error(`API request failed: ${response.status} ${response.statusText}`);
-    }
-    
-    const data = await response.json();
-    
-    // Handle different response formats
-    if (config.provider === 'anthropic') {
-      return {
-        choices: [{
-          message: {
-            content: data.content[0]?.text || 'No response generated'
-          }
-        }]
-      };
-    } else {
-      return data;
-    }
-    
   } catch (error: any) {
-    console.error(`${provider.name} API error:`, error);
+    console.error("Together AI API error:", error);
     
-    if (error.message?.includes('rate limit') || error.status === 429) {
+    // Better rate limit handling for Together AI's strict limits
+    if (error.status === 429 || error.message?.includes('rate limit')) {
+      console.log(`Rate limit hit, waiting shorter time (attempt ${retryCount + 1}/${maxRetries + 1})`);
       if (retryCount < maxRetries) {
-        const backoffDelay = Math.pow(2, retryCount) * 1000;
-        console.log(`Rate limited, retrying in ${backoffDelay}ms...`);
+        // Longer backoff for strict rate limits (0.6 queries per minute)
+        const backoffDelay = Math.pow(2, retryCount) * 2000 + Math.random() * 1000; // 2-6s backoff
         await new Promise(resolve => setTimeout(resolve, backoffDelay));
         return makeAPIRequest(messages, retryCount + 1, modelParams);
       }
+    } else if (retryCount < maxRetries) {
+      console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 800)); // Faster retry
+      return makeAPIRequest(messages, retryCount + 1, modelParams);
     }
     
     throw error;

@@ -2,14 +2,12 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Star, FileText, Info, Shield, Settings } from "lucide-react";
+import { ChevronRight, Star, FileText, Info, Shield } from "lucide-react";
 import PrivacySettings from "@/components/PrivacySettings";
-import { AISettings } from "@/components/AISettings";
 
 export default function Profile() {
   const [appearance, setAppearance] = useState("system");
   const [showPrivacySettings, setShowPrivacySettings] = useState(false);
-  const [showAISettings, setShowAISettings] = useState(false);
 
   const handleRateApp = () => {
     // Detect platform and redirect to appropriate store
@@ -91,36 +89,6 @@ export default function Profile() {
               </button>
             </CardContent>
           </Card>
-
-          {/* AI Configuration */}
-          <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
-            <CardContent className="p-6">
-              <button
-                onClick={() => setShowAISettings(!showAISettings)}
-                className="w-full flex items-center justify-between hover:bg-cosmic-blue/10 transition-colors rounded-lg p-2"
-                data-testid="button-ai-settings"
-              >
-                <div className="flex items-center space-x-3">
-                  <Settings className="w-5 h-5 text-cosmic-cyan" />
-                  <span className="text-soft-white font-medium">AI Configuration</span>
-                </div>
-                <ChevronRight className="w-5 h-5 text-soft-white/50" />
-              </button>
-            </CardContent>
-          </Card>
-
-          {/* AI Settings Panel */}
-          {showAISettings && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden"
-            >
-              <AISettings />
-            </motion.div>
-          )}
 
           {/* Privacy & Security */}
           <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">

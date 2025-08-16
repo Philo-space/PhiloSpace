@@ -75,13 +75,16 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // Serve the app on port 5000 or environment specified port
-  // Independent of external hosting requirements
+  // ALWAYS serve the app on the port specified in the environment variable PORT
+  // Other ports are firewalled. Default to 5000 if not specified.
+  // this serves both the API and the client.
+  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen(port, '0.0.0.0', () => {
+  server.listen({
+    port,
+    host: "0.0.0.0",
+    reusePort: true,
+  }, () => {
     log(`serving on port ${port}`);
-    console.log(`🚀 Philo Space running independently on http://localhost:${port}`);
-    console.log(`📱 PWA available for offline use`);
-    console.log(`🔒 All data stored securely on device`);
   });
 })();

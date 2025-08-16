@@ -14,6 +14,8 @@ const cspConfig = {
         "'unsafe-inline'", // Required for Vite dev mode
         "'unsafe-eval'", // Required for Vite dev mode
         "https://fonts.googleapis.com",
+        "https://together-api.com",
+        "https://openrouter.ai",
         "blob:"
       ],
       styleSrc: [
@@ -34,6 +36,8 @@ const cspConfig = {
       ],
       connectSrc: [
         "'self'",
+        "https://together-api.com",
+        "https://openrouter.ai",
         process.env.NODE_ENV === 'development' ? 'ws://localhost:*' : '',
         process.env.NODE_ENV === 'development' ? 'http://localhost:*' : ''
       ].filter(Boolean),
@@ -96,11 +100,17 @@ const corsOptions = {
       'http://localhost:5000',
       'http://localhost:3000',
       'http://127.0.0.1:5000',
-      'http://127.0.0.1:3000',
-      'file://', // For local file access
-      'capacitor://', // For Capacitor mobile apps
-      'ionic://' // For Ionic mobile apps
+      'http://127.0.0.1:3000'
     ];
+
+    // In production, add your domain
+    if (process.env.NODE_ENV === 'production') {
+      allowedOrigins.push(
+        'https://your-domain.com',
+        'https://*.replit.app',
+        'https://*.repl.co'
+      );
+    }
 
     if (allowedOrigins.some(allowed => 
       allowed.includes('*') ? 
