@@ -176,11 +176,10 @@ const AI_MODELS = [
 
 import Together from "together-ai";
 
-const TOGETHER_API_KEY = import.meta.env.VITE_TOGETHER_API_KEY;
 const TOGETHER_MODEL = "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free";
 
 const together = new Together({
-  apiKey: TOGETHER_API_KEY
+  apiKey: import.meta.env.VITE_TOGETHER_API_KEY || process.env.TOGETHER_API_KEY
 });
 
 
@@ -192,80 +191,25 @@ async function makeAPIRequest(
   retryCount = 0,
   modelParams: any = {}
 ): Promise<any> {
-  const maxRetries = 2; // Reduced retries for faster overall response
-  const maxTokens = modelParams.max_tokens || 800; // Allow complete responses
-  
-  // Optimized parameters for fastest generation while maintaining quality
-  const temperature = modelParams.temperature || 0.5; // Lower for faster, more focused responses
-  const top_p = modelParams.top_p || 0.95; // Higher for better quality
-  const presence_penalty = modelParams.presence_penalty || 0.3; // Lower for faster generation
-  const frequency_penalty = modelParams.frequency_penalty || 0.1; // Lower for faster generation
-  
   try {
     console.log(`Using Together AI with model ${TOGETHER_MODEL}`);
     
     const response = await together.chat.completions.create({
       messages,
-      model: TOGETHER_MODEL,
-      max_tokens: maxTokens,
-      temperature,
-      top_p,
-      repetition_penalty: 1 + frequency_penalty,
-      stream: false
+      model: TOGETHER_MODEL
     });
 
-    let content = response.choices[0]?.message?.content || "I apologize, but I received an incomplete response. Could you please rephrase your question?";
-    
-    // Clean up any potential artifacts
-    content = content.replace(/^\s*<[^>]+>\s*/gi, '');
-    content = content.replace(/\s*<[^>]+>\s*$/gi, '');
-    content = content.trim();
-    
-    // Fix text spacing
-    content = content.replace(/([a-z])([A-Z])/g, '$1 $2');
-    content = content.replace(/\s+/g, ' ');
-    
-    // Ensure proper sentence endings
-    if (content && !content.match(/[.!?]$/)) {
-      content += '.';
-    }
-    
-    return {
-      choices: [{
-        message: {
-          content: content
-        }
-      }]
-    };
+    console.log(response.choices[0]?.message?.content);
+    return response;
     
   } catch (error: any) {
     console.error("Together AI API error:", error);
     
-    // Handle rate limit errors with graceful fallback to OpenRouter
-    if (error.status === 429 || error.message?.includes('rate limit') || error.message?.includes('Too many requests')) {
-      console.log(`Rate limit hit, falling back to OpenRouter`);
-      console.log("OpenRouter API error:", error);
-      console.log("Error details:", error.message || "Connection error.");
-      
-      // Immediate fallback to a graceful response
-      return {
-        choices: [{
-          message: {
-            content: "I'm taking a moment to gather my thoughts... The philosophical realm can be quite busy. Please feel free to continue our dialogue, and I'll do my best to respond thoughtfully."
-          }
-        }]
-      };
-    } else if (retryCount < maxRetries) {
-      console.log(`Retrying Together AI request (attempt ${retryCount + 1}/${maxRetries + 1})`);
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000)); // Slower retry
-      return makeAPIRequest(messages, retryCount + 1, modelParams);
-    }
-    
-    // Return a thoughtful error response instead of throwing
+    // Return a graceful error response
     return {
       choices: [{
         message: {
-          content: "I seem to be having difficulty connecting with the philosophical realm at the moment. Please try again in a few minutes, and let's continue our dialogue then."
+          content: "I'm taking a moment to gather my thoughts... Please feel free to continue our dialogue, and I'll do my best to respond thoughtfully."
         }
       }]
     };
