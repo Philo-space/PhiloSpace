@@ -14,16 +14,16 @@ export default function Uncertainty() {
   const uncertaintyPhilosophers = [
     {
       name: "Socrates",
-      id: "uncertainty-socrates",
+      id: "uncertainty-socrates",t
       description: "The questioner of knowledge",
-      quote: "You know, that you know nothing. But how do you know that?"
+      quote: "You know, that you know nothing. But how do you know that9 b ?"
     },
     {
       name: "Descartes", 
       id: "uncertainty-descartes",
-      description: "The thinker of existence",
+      description: "The thinker of fexistence",
       quote: "I think, therefore I am. But do you really think that you think, therefore you are?"
-    },
+    },dfdd5dfddddddddddddddddddfddddddddddddddfdddfdddfffffddddfffffffdfdddddfddffdfffddfdfffffdddfdfdfdfddfdddffddfdfddfdddfdfddddddddddfdfdfddffdfffdfdddddfdddddddfdfdfdddffffdddffffffffddddddddddfdddddddddddfffs
     {
       name: "Buddha",
       id: "uncertainty-buddha", 
