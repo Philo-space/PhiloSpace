@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import DialogueBubble from "@/components/dialogue-bubble";
 
 const thinkers = [
   {
@@ -54,44 +55,28 @@ export default function CriticalThinkers() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col p-6 pb-24">
-        <div className="text-center mb-8">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-2xl font-bold text-cosmic-cyan mb-4"
-            data-testid="title-choose-critical-thinker"
-          >
-            Choose Your Critical Thinker
-          </motion.h2>
-          <p className="text-soft-white/80" data-testid="text-shake-foundations">
-            Ready to shake the foundations of self with these profound minds
-          </p>
-        </div>
-        
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          {thinkers.map((thinker, index) => (
-            <motion.div
-              key={thinker.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="bg-cosmic-blue/20 rounded-xl border border-cosmic-cyan/30 overflow-hidden hover:border-cosmic-cyan/50 transition-all duration-300 cursor-pointer backdrop-blur-sm"
-              onClick={() => handleThinkerSelect(thinker.id)}
-              data-testid={`card-thinker-${thinker.id}`}
-            >
-              <div className="p-6 text-center space-y-3">
-                <h3 className="text-xl font-semibold text-cosmic-cyan mb-3">
+      <main className="flex-1 flex flex-col items-center justify-center p-6 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-lg w-full"
+        >
+          <DialogueBubble className="text-center">
+            <div className="space-y-6">
+              {thinkers.map((thinker, index) => (
+                <button 
+                  key={thinker.id}
+                  onClick={() => handleThinkerSelect(thinker.id)}
+                  className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale`}
+                  data-testid={`button-thinker-${thinker.id}`}
+                >
                   {thinker.name}
-                </h3>
-                <p className="text-soft-white/80 text-sm leading-relaxed">
-                  {thinker.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                </button>
+              ))}
+            </div>
+          </DialogueBubble>
+        </motion.div>
       </main>
     </div>
   );

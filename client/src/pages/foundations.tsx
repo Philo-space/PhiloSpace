@@ -150,33 +150,27 @@ export default function Foundations() {
             <div className="w-20" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {foundationalQuestions.map((question, index) => (
-              <motion.div
-                key={question.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.05 }}
-              >
-                <button
-                  onClick={() => handleQuestionSelect(question.id)}
-                  className="w-full p-4 rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 border border-cyan-500/20 hover:border-cyan-500/60 transition-all duration-300 hover:scale-105 text-left group"
-                  data-testid={`button-question-${question.id}`}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-cyan-500/20 rounded-full flex items-center justify-center group-hover:bg-cyan-500/40 transition-colors">
-                      <span className="text-cyan-400 font-bold text-sm">
-                        {index + 1}
-                      </span>
-                    </div>
-                    <p className="text-gray-300 group-hover:text-cyan-300 transition-colors">
-                      {question.text}
-                    </p>
-                  </div>
-                </button>
-              </motion.div>
-            ))}
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-lg mx-auto"
+          >
+            <DialogueBubble className="text-center">
+              <div className="space-y-4 max-h-96 overflow-y-auto">
+                {foundationalQuestions.map((question, index) => (
+                  <button 
+                    key={question.id}
+                    onClick={() => handleQuestionSelect(question.id)}
+                    className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale text-sm`}
+                    data-testid={`button-question-${question.id}`}
+                  >
+                    {question.text}
+                  </button>
+                ))}
+              </div>
+            </DialogueBubble>
+          </motion.div>
         </motion.div>
       </div>
     );
