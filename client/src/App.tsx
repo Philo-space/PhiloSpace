@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 import { WelcomeScreen } from "@/components/WelcomeScreen";
 import { useCapacitorIntegration } from "@/components/CapacitorIntegration";
+import NetworkStatus from "@/components/NetworkStatus";
 
 import Home from "@/pages/home";
 
@@ -129,6 +130,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className={`min-h-screen cosmic-bg text-soft-white ${isStandalone ? 'pb-safe' : ''}`}>
+          <NetworkStatus />
           <Router onShowBottomNav={() => setShowBottomNav(true)} />
           {showBottomNav && <BottomNavigation />}
           <Toaster />

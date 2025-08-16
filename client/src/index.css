@@ -60,11 +60,44 @@
 @layer base {
   * {
     @apply border-border;
+    /* Mobile performance optimizations */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  html {
+    /* Prevent zoom on input focus for mobile */
+    -webkit-text-size-adjust: 100%;
+    /* Smooth scrolling for all devices */
+    scroll-behavior: smooth;
+    /* Safe area support for notched devices */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    /* Mobile performance optimizations */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent overscroll bounce */
+    overscroll-behavior: none;
+    /* GPU acceleration */
+    transform: translateZ(0);
+    /* Memory optimization for low-end devices */
+    will-change: auto;
+  }
+  
+  /* Allow text selection for inputs and content areas */
+  input, textarea, [contenteditable] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
   }
 }
 
@@ -291,5 +324,210 @@
   body {
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ========================================
+   MOBILE DEVICE OPTIMIZATIONS
+   ======================================== */
+
+/* Touch-friendly interactive elements */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+  @apply flex items-center justify-center;
+}
+
+/* GPU acceleration for smooth performance */
+.gpu-accelerated {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Mobile-optimized modern cards */
+@media (max-width: 768px) {
+  .modern-card {
+    @apply p-4;
+    transition: all 0.2s ease-out;
+    transform: translateZ(0);
+  }
+  
+  .modern-button {
+    @apply px-4 py-3;
+    min-height: 44px;
+    transition: all 0.2s ease-out;
+  }
+}
+
+/* Touch device interactions */
+@media (hover: none) and (pointer: coarse) {
+  .modern-card:active {
+    @apply border-cyan-500/40 shadow-xl shadow-cyan-500/10;
+    transform: translateY(-1px) translateZ(0);
+  }
+  
+  .modern-button:active {
+    transform: scale(0.98) translateZ(0);
+  }
+  
+  .tap-scale:active {
+    transform: scale(0.95) translateZ(0);
+  }
+  
+  /* Remove hover states on touch devices */
+  .hover-lift:hover {
+    transform: none;
+  }
+}
+
+/* Hover device interactions */
+@media (hover: hover) and (pointer: fine) {
+  .modern-card:hover {
+    transform: translateY(-2px) translateZ(0);
+  }
+  
+  .modern-button:hover {
+    transform: translateY(-1px) translateZ(0);
+  }
+}
+
+/* Low-end device optimizations */
+@media (max-width: 480px), (max-device-width: 480px) {
+  .cosmic-bg {
+    /* Simplified gradient for better performance */
+    background: linear-gradient(180deg, var(--cosmic-black) 0%, var(--cosmic-blue) 100%);
+  }
+  
+  .modern-card {
+    /* Reduce backdrop blur for performance */
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  
+  /* Reduce animation complexity */
+  .animate-pulse-glow {
+    animation: pulse-simple 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulse-simple {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+}
+
+/* Memory optimization for devices with limited RAM */
+@media (max-device-memory: 4GB) {
+  * {
+    will-change: auto;
+  }
+  
+  .gpu-accelerated {
+    will-change: transform;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .animate-pulse-glow,
+  .animate-float,
+  .animate-cosmic-spin {
+    animation: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .modern-card {
+    @apply border-2 border-white;
+  }
+  
+  .text-cyan-400 {
+    @apply text-white;
+  }
+}
+
+/* Dark mode optimization for OLED displays */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cosmic-black: hsl(0, 0%, 0%);
+  }
+  
+  .cosmic-bg {
+    background: linear-gradient(135deg, #000000 0%, #000011 50%, #000022 100%);
+  }
+}
+
+/* Network status and offline optimizations */
+.offline-indicator {
+  @apply fixed top-0 left-0 right-0 bg-red-500/90 backdrop-blur-sm text-white text-center py-2 text-sm z-50;
+  transform: translateY(-100%);
+  transition: transform 0.3s ease-out;
+}
+
+.offline-indicator.show {
+  transform: translateY(0);
+}
+
+/* Loading states for slow connections */
+.mobile-skeleton {
+  @apply animate-pulse bg-gray-700/50 rounded;
+}
+
+/* Responsive typography utilities */
+.text-responsive-sm {
+  @apply text-xs sm:text-sm lg:text-base;
+}
+
+.text-responsive-base {
+  @apply text-sm sm:text-base lg:text-lg;
+}
+
+.text-responsive-lg {
+  @apply text-base sm:text-lg lg:text-xl;
+}
+
+/* Safe area utilities for notched devices */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-left {
+  padding-left: env(safe-area-inset-left);
+}
+
+.safe-right {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Optimized scrolling for mobile */
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Battery saving mode */
+@media (prefers-reduced-data: reduce) {
+  .cosmic-bg {
+    background: var(--cosmic-black);
+  }
+  
+  .modern-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
