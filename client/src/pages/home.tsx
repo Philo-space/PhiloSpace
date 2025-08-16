@@ -12,17 +12,12 @@ export default function Home({ onShowBottomNav }: HomeProps) {
   const [showOptions, setShowOptions] = useState(false);
 
   const handleDotClick = () => {
-    console.log('Dot clicked - triggering universe');
+    if (showUniverse) return; // Prevent multiple clicks
     
-    // Immediately trigger all state changes
+    // Show everything immediately on one click
     setShowUniverse(true);
+    setShowOptions(true);
     onShowBottomNav();
-    
-    // Show options after animation
-    setTimeout(() => {
-      console.log('Showing options after delay');
-      setShowOptions(true);
-    }, 2000);
   };
 
   const handleOptionClick = (option: string) => {
