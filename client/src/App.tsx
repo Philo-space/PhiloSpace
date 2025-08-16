@@ -7,6 +7,8 @@ import { useState, useEffect } from "react";
 import { WelcomeScreen } from "@/components/WelcomeScreen";
 import { useCapacitorIntegration } from "@/components/CapacitorIntegration";
 import NetworkStatus from "@/components/NetworkStatus";
+import PrivacyConsentModal from "@/components/PrivacyConsentModal";
+import { PrivacyManager, SecurityAudit } from "@/lib/security";
 
 import Home from "@/pages/home";
 
@@ -110,17 +112,45 @@ function App() {
   const [isStandalone, setIsStandalone] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
   const [showBottomNav, setShowBottomNav] = useState(false);
+  const [showPrivacyConsent, setShowPrivacyConsent] = useState(false);
+  const [hasValidConsent, setHasValidConsent] = useState(false);
 
   useEffect(() => {
     // Check if app is running as PWA
     setIsStandalone(window.matchMedia('(display-mode: standalone)').matches);
+    
+    // Check privacy consent status
+    const consentStatus = PrivacyManager.hasConsent();
+    setHasValidConsent(consentStatus);
+    
+    // Show privacy consent modal if needed
+    if (!consentStatus) {
+      setShowPrivacyConsent(true);
+    }
+    
+    // Log security initialization
+    SecurityAudit.log('APP_INIT', {
+      standalone: window.matchMedia('(display-mode: standalone)').matches,
+      hasConsent: consentStatus
+    });
   }, []);
+
+  const handleConsentGiven = (preferences: any) => {
+    setHasValidConsent(true);
+    setShowPrivacyConsent(false);
+    SecurityAudit.log('CONSENT_GIVEN', { preferences });
+  };
 
   if (showWelcome) {
     return (
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <WelcomeScreen onComplete={() => setShowWelcome(false)} />
+          <PrivacyConsentModal
+            isOpen={showPrivacyConsent}
+            onClose={() => setShowPrivacyConsent(false)}
+            onConsent={handleConsentGiven}
+          />
         </TooltipProvider>
       </QueryClientProvider>
     );
@@ -134,6 +164,11 @@ function App() {
           <Router onShowBottomNav={() => setShowBottomNav(true)} />
           {showBottomNav && <BottomNavigation />}
           <Toaster />
+          <PrivacyConsentModal
+            isOpen={showPrivacyConsent}
+            onClose={() => setShowPrivacyConsent(false)}
+            onConsent={handleConsentGiven}
+          />
         </div>
       </TooltipProvider>
     </QueryClientProvider>

@@ -2,10 +2,12 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Star, FileText, Info } from "lucide-react";
+import { ChevronRight, Star, FileText, Info, Shield } from "lucide-react";
+import PrivacySettings from "@/components/PrivacySettings";
 
 export default function Profile() {
   const [appearance, setAppearance] = useState("system");
+  const [showPrivacySettings, setShowPrivacySettings] = useState(false);
 
   const handleRateApp = () => {
     // Detect platform and redirect to appropriate store
@@ -87,6 +89,40 @@ export default function Profile() {
               </button>
             </CardContent>
           </Card>
+
+          {/* Privacy & Security */}
+          <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <button
+                onClick={() => setShowPrivacySettings(!showPrivacySettings)}
+                className="w-full flex items-center justify-between hover:bg-cosmic-blue/10 transition-colors rounded-lg p-2"
+                data-testid="button-privacy"
+              >
+                <div className="flex items-center space-x-3">
+                  <Shield className="w-5 h-5 text-cosmic-cyan" />
+                  <span className="text-soft-white font-medium">Privacy & Security</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-soft-white/50" />
+              </button>
+            </CardContent>
+          </Card>
+
+          {/* Privacy Settings Panel */}
+          {showPrivacySettings && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="overflow-hidden"
+            >
+              <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
+                <CardContent className="p-6">
+                  <PrivacySettings />
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
 
           {/* Terms and Conditions */}
           <Card className="bg-cosmic-blue/20 border-cosmic-cyan/30 backdrop-blur-sm">
