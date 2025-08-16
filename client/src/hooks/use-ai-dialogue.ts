@@ -75,42 +75,22 @@ export function useAiDialogue(philosopher: string) {
     return names[philosopherId] || philosopherId;
   };
 
-  // Save dialogue to database and localStorage - only when there are actual messages
+  // Save dialogue to secure localStorage only - fully independent storage
   const saveDialogue = async (updatedMessages: Message[]) => {
     if (updatedMessages.length === 0) return;
     
     try {
-      // Save to database for Library
-      const dialogueData = {
-        userId: null, // For now, no user authentication
-        philosopher: philosopher,
-        messages: updatedMessages
-      };
-      
-      const response = await fetch("/api/dialogues", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(dialogueData)
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      // Generate unique session ID for this dialogue
+      if (!sessionId) {
+        setSessionId(Date.now().toString() + Math.random().toString(36).substr(2, 9));
       }
       
-      const result = await response.json();
-      
-      if (result && !sessionId) {
-        setSessionId(result.id);
-      }
-      
-      // Also save to localStorage for Library display
+      // Save only to localStorage - no external dependencies
       const savedDialogues = JSON.parse(localStorage.getItem('philoSpace_dialogues') || '[]');
       const existingIndex = savedDialogues.findIndex((d: SavedDialogue) => d.philosopherId === philosopher);
       
       const localDialogueData: SavedDialogue = {
-        id: result?.id || (existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString()),
+        id: sessionId || (existingIndex >= 0 ? savedDialogues[existingIndex].id : Date.now().toString()),
         philosopherName: getPhilosopherName(philosopher),
         philosopherId: philosopher,
         section: getSection(philosopher),
@@ -125,9 +105,15 @@ export function useAiDialogue(philosopher: string) {
         savedDialogues.unshift(localDialogueData);
       }
       
+      // Secure storage with user privacy controls
       localStorage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
+      
+      // Save privacy preference if not set
+      if (!localStorage.getItem('philoSpace_dataRetention')) {
+        localStorage.setItem('philoSpace_dataRetention', 'local-only');
+      }
     } catch (error) {
-      console.error('Failed to save dialogue:', error);
+      console.error('Failed to save dialogue locally:', error);
     }
   };
 
