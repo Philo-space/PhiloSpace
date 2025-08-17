@@ -136,13 +136,40 @@ class CommercialAIManager {
     });
   }
 
+  private generateFallbackResponse(philosopher: string): string {
+    const fallbackResponses: { [key: string]: string } = {
+      'aristotle': "I appreciate your inquiry, though I must note that our current discussion platform is experiencing some technical limitations. Perhaps we might explore this topic through the lens of practical wisdom and virtue ethics?",
+      'plato': "While our dialogue is temporarily constrained by technical circumstances, let us consider how this very limitation might reflect the shadows on the cave wall - imperfect representations of deeper truths we seek to understand.",
+      'socrates': "I find myself in an interesting position - knowing that I do not know, and now also constrained by the tools available to us. But tell me, what do you think is the most important question we should be exploring together?",
+      'nietzsche': "How fascinating that even our technological tools reflect the will to power! Though limited, perhaps this constraint forces us to be more creative in our philosophical exploration.",
+      'descartes': "I think, therefore I am - and I think our current technical limitations are an excellent opportunity to practice methodical doubt about our assumptions.",
+      'kant': "Even with these practical limitations, we can still apply reason to examine the moral and philosophical dimensions of our discussion.",
+      'hume': "Interesting how experience teaches us that even our technological systems have limitations. What can we learn from this about the nature of causation and belief?",
+      'locke': "Perhaps this moment of limitation provides us with a blank slate to consider our ideas more carefully, free from external technological dependencies."
+    };
+    
+    return fallbackResponses[philosopher.toLowerCase()] || 
+           "I appreciate your question, though our dialogue system is currently experiencing limitations. Let us proceed with our philosophical inquiry using the reasoning and wisdom at our disposal.";
+  }
+
   private getAvailableProvider(): AIProvider | null {
     const availableProviders = AI_PROVIDERS
       .filter(provider => {
         const usage = this.providerUsage.get(provider.name);
-        return usage && usage.count < provider.rateLimit && provider.apiKey;
+        const hasApiKey = provider.apiKey && provider.apiKey.trim() !== '';
+        return usage && usage.count < provider.rateLimit && hasApiKey;
       })
       .sort((a, b) => a.priority - b.priority);
+
+    // Debug logging to help identify issues
+    if (availableProviders.length === 0) {
+      console.warn('No available AI providers. Checking configurations:');
+      AI_PROVIDERS.forEach(provider => {
+        const usage = this.providerUsage.get(provider.name);
+        const hasApiKey = provider.apiKey && provider.apiKey.trim() !== '';
+        console.warn(`${provider.name}: hasApiKey=${hasApiKey}, usage=${usage?.count}/${provider.rateLimit}`);
+      });
+    }
 
     return availableProviders[0] || null;
   }
@@ -293,14 +320,16 @@ class CommercialAIManager {
         const provider = this.getAvailableProvider();
         
         if (!provider) {
-          // No providers available, requeue with delay
+          // No providers available, use fallback response for development
           if (request.retries < this.MAX_RETRIES) {
             request.retries++;
             setTimeout(() => {
               this.requestQueue.unshift(request);
             }, 1000);
           } else {
-            request.reject(new Error('All AI providers are rate limited'));
+            // Provide a fallback response instead of throwing an error
+            const fallbackResponse = this.generateFallbackResponse(request.philosopher);
+            request.resolve(fallbackResponse);
           }
           continue;
         }
