@@ -29,7 +29,7 @@ const AI_PROVIDERS: AIProvider[] = [
   // Primary: Together AI Paid Tier
   {
     name: 'together-paid',
-    apiKey: process.env.TOGETHER_API_KEY_PAID || '',
+    apiKey: import.meta.env.VITE_TOGETHER_API_KEY_PAID || '',
     baseUrl: 'https://api.together.xyz/v1',
     model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
     rateLimit: 600, // 600 RPM on paid tier
@@ -40,7 +40,7 @@ const AI_PROVIDERS: AIProvider[] = [
   // Secondary: OpenAI GPT-4
   {
     name: 'openai-gpt4',
-    apiKey: process.env.OPENAI_API_KEY || '',
+    apiKey: import.meta.env.VITE_OPENAI_API_KEY || '',
     baseUrl: 'https://api.openai.com/v1',
     model: 'gpt-4-turbo-preview',
     rateLimit: 3000, // 3000 RPM
@@ -51,7 +51,7 @@ const AI_PROVIDERS: AIProvider[] = [
   // Tertiary: Anthropic Claude
   {
     name: 'anthropic-claude',
-    apiKey: process.env.ANTHROPIC_API_KEY || '',
+    apiKey: import.meta.env.VITE_ANTHROPIC_API_KEY || '',
     baseUrl: 'https://api.anthropic.com/v1',
     model: 'claude-3-haiku-20240307',
     rateLimit: 4000, // 4000 RPM
@@ -62,7 +62,7 @@ const AI_PROVIDERS: AIProvider[] = [
   // Backup: Groq (Fast inference)
   {
     name: 'groq-llama',
-    apiKey: process.env.GROQ_API_KEY || '',
+    apiKey: import.meta.env.VITE_GROQ_API_KEY || '',
     baseUrl: 'https://api.groq.com/openai/v1',
     model: 'llama-3.1-70b-versatile',
     rateLimit: 6000, // 6000 RPM
