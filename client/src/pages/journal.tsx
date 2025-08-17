@@ -161,8 +161,60 @@ export default function Journal() {
       });
     } else {
       navigator.clipboard.writeText(note.content);
-      // You could add a toast notification here
+      setSaveMessage("Note copied to clipboard!");
+      setTimeout(() => setSaveMessage(null), 3000);
     }
+  };
+
+  // Text formatting functions
+  const handleFormatText = () => {
+    // Toggle basic formatting - bold for selected text
+    const textarea = document.querySelector('[data-testid="input-note-content"]') as HTMLTextAreaElement;
+    if (textarea) {
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const selectedText = noteContent.substring(start, end);
+      
+      if (selectedText) {
+        const beforeText = noteContent.substring(0, start);
+        const afterText = noteContent.substring(end);
+        const formattedText = `**${selectedText}**`;
+        
+        setNoteContent(beforeText + formattedText + afterText);
+      }
+    }
+  };
+
+  // Undo/Redo state management
+  const [undoStack, setUndoStack] = useState<string[]>([]);
+  const [redoStack, setRedoStack] = useState<string[]>([]);
+
+  const handleUndo = () => {
+    if (undoStack.length > 0) {
+      const previousContent = undoStack[undoStack.length - 1];
+      setRedoStack([...redoStack, noteContent]);
+      setUndoStack(undoStack.slice(0, -1));
+      setNoteContent(previousContent);
+    }
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length > 0) {
+      const nextContent = redoStack[redoStack.length - 1];
+      setUndoStack([...undoStack, noteContent]);
+      setRedoStack(redoStack.slice(0, -1));
+      setNoteContent(nextContent);
+    }
+  };
+
+  // Track content changes for undo/redo
+  const handleContentChange = (newContent: string) => {
+    // Add current content to undo stack before changing
+    if (newContent !== noteContent && noteContent !== '') {
+      setUndoStack(prev => [...prev, noteContent]);
+      setRedoStack([]); // Clear redo stack when new change is made
+    }
+    setNoteContent(newContent);
   };
 
   // Filter notes based on search query
@@ -223,7 +275,7 @@ export default function Journal() {
             <div className="flex-1">
               <Textarea
                 value={noteContent}
-                onChange={(e) => setNoteContent(e.target.value)}
+                onChange={(e) => handleContentChange(e.target.value)}
                 placeholder="Write your thoughts..."
                 className="w-full h-full bg-transparent border-none text-white placeholder:text-gray-500 text-base leading-relaxed resize-none focus:outline-none p-0"
                 data-testid="input-note-content"
@@ -238,6 +290,7 @@ export default function Journal() {
           <div className="max-w-4xl mx-auto flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Button
+                onClick={handleFormatText}
                 variant="ghost"
                 size="sm"
                 className="text-gray-400 hover:text-cyan-500 p-2"
@@ -246,17 +299,21 @@ export default function Journal() {
                 <Type className="w-5 h-5" />
               </Button>
               <Button
+                onClick={handleUndo}
+                disabled={undoStack.length === 0}
                 variant="ghost"
                 size="sm"
-                className="text-gray-400 hover:text-cyan-500 p-2"
+                className="text-gray-400 hover:text-cyan-500 disabled:opacity-30 disabled:cursor-not-allowed p-2"
                 data-testid="button-undo"
               >
                 <Undo className="w-5 h-5" />
               </Button>
               <Button
+                onClick={handleRedo}
+                disabled={redoStack.length === 0}
                 variant="ghost"
                 size="sm"
-                className="text-gray-400 hover:text-cyan-500 p-2"
+                className="text-gray-400 hover:text-cyan-500 disabled:opacity-30 disabled:cursor-not-allowed p-2"
                 data-testid="button-redo"
               >
                 <Redo className="w-5 h-5" />
