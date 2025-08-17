@@ -24,50 +24,16 @@ interface QueuedRequest {
   reject: (error: Error) => void;
 }
 
-// Commercial AI Provider Configuration
+// Together AI Configuration - Llama 3.3 70B Instructor Turbo (Free)
 const AI_PROVIDERS: AIProvider[] = [
-  // Primary: Together AI Paid Tier
   {
-    name: 'together-paid',
-    apiKey: import.meta.env.VITE_TOGETHER_API_KEY_PAID || '',
+    name: 'together-free',
+    apiKey: import.meta.env.VITE_TOGETHER_API_KEY || '',
     baseUrl: 'https://api.together.xyz/v1',
     model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
-    rateLimit: 600, // 600 RPM on paid tier
-    cost: 0.9, // $0.9 per 1M tokens
+    rateLimit: 60, // Free tier rate limit
+    cost: 0, // Free tier
     priority: 1,
-    maxTokens: 4096
-  },
-  // Secondary: OpenAI GPT-4
-  {
-    name: 'openai-gpt4',
-    apiKey: import.meta.env.VITE_OPENAI_API_KEY || '',
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4-turbo-preview',
-    rateLimit: 3000, // 3000 RPM
-    cost: 10, // $10 per 1M tokens
-    priority: 2,
-    maxTokens: 4096
-  },
-  // Tertiary: Anthropic Claude
-  {
-    name: 'anthropic-claude',
-    apiKey: import.meta.env.VITE_ANTHROPIC_API_KEY || '',
-    baseUrl: 'https://api.anthropic.com/v1',
-    model: 'claude-3-haiku-20240307',
-    rateLimit: 4000, // 4000 RPM
-    cost: 0.25, // $0.25 per 1M tokens
-    priority: 3,
-    maxTokens: 4096
-  },
-  // Backup: Groq (Fast inference)
-  {
-    name: 'groq-llama',
-    apiKey: import.meta.env.VITE_GROQ_API_KEY || '',
-    baseUrl: 'https://api.groq.com/openai/v1',
-    model: 'llama-3.1-70b-versatile',
-    rateLimit: 6000, // 6000 RPM
-    cost: 0.59, // $0.59 per 1M tokens
-    priority: 4,
     maxTokens: 4096
   }
 ];
@@ -179,20 +145,7 @@ class CommercialAIManager {
     usage.count++;
 
     try {
-      let response;
-      
-      if (provider.name.startsWith('together')) {
-        response = await this.callTogetherAPI(provider, messages);
-      } else if (provider.name.startsWith('openai')) {
-        response = await this.callOpenAIAPI(provider, messages);
-      } else if (provider.name.startsWith('anthropic')) {
-        response = await this.callAnthropicAPI(provider, messages);
-      } else if (provider.name.startsWith('groq')) {
-        response = await this.callGroqAPI(provider, messages);
-      } else {
-        throw new Error(`Unknown provider: ${provider.name}`);
-      }
-
+      const response = await this.callTogetherAPI(provider, messages);
       return response;
     } catch (error) {
       usage.count--; // Don't count failed requests
@@ -218,80 +171,6 @@ class CommercialAIManager {
 
     if (!response.ok) {
       throw new Error(`Together AI error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data.choices[0]?.message?.content || 'No response received';
-  }
-
-  private async callOpenAIAPI(provider: AIProvider, messages: any[]): Promise<string> {
-    const response = await fetch(`${provider.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${provider.apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: provider.model,
-        messages,
-        max_tokens: provider.maxTokens,
-        temperature: 0.7
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`OpenAI error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data.choices[0]?.message?.content || 'No response received';
-  }
-
-  private async callAnthropicAPI(provider: AIProvider, messages: any[]): Promise<string> {
-    // Convert messages format for Anthropic
-    const systemMessage = messages.find(m => m.role === 'system')?.content || '';
-    const userMessages = messages.filter(m => m.role !== 'system');
-    
-    const response = await fetch(`${provider.baseUrl}/messages`, {
-      method: 'POST',
-      headers: {
-        'x-api-key': provider.apiKey,
-        'Content-Type': 'application/json',
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: provider.model,
-        max_tokens: provider.maxTokens,
-        system: systemMessage,
-        messages: userMessages
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`Anthropic error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data.content[0]?.text || 'No response received';
-  }
-
-  private async callGroqAPI(provider: AIProvider, messages: any[]): Promise<string> {
-    const response = await fetch(`${provider.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${provider.apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: provider.model,
-        messages,
-        max_tokens: provider.maxTokens,
-        temperature: 0.7
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`Groq error: ${response.status}`);
     }
 
     const data = await response.json();
