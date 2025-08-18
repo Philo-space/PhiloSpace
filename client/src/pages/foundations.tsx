@@ -287,76 +287,32 @@ export default function Foundations() {
         <div className="w-20" />
       </header>
 
-      {/* Content */}
-      <main className="flex-1 p-6">
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-4xl mx-auto"
+          className="max-w-lg w-full"
         >
-
-
-          {/* Navigation Options */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              onClick={() => setSelectedSection("foundations")}
-              className="group cursor-pointer"
-              data-testid="card-foundations"
-            >
-              <div className="modern-card hover-lift tap-scale group">
-                <div className="p-10 relative">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-600 mb-8 group-hover:scale-110 transition-transform duration-300">
-                    <BookOpen className="icon-philosopher text-white" />
-                  </div>
-
-                  <h3 className="text-card-title text-white mb-4 group-hover:text-cyan-400 transition-colors">
-                    Searching for Foundations
-                  </h3>
-                  
-                  <p className="text-instruction mb-6">
-                    Explore fundamental questions about existence, meaning, and reality through contemplative inquiry and philosophical reflection.
-                  </p>
-
-                  <div className="text-option text-cyan-400">
-                    19 foundational questions →
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              onClick={handleScientificLens}
-              className="group cursor-pointer"
-              data-testid="card-scientific"
-            >
-              <div className="modern-card hover-lift tap-scale group">
-                <div className="p-10 relative">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 mb-8 group-hover:scale-110 transition-transform duration-300">
-                    <Microscope className="icon-philosopher text-white" />
-                  </div>
-
-                  <h3 className="text-card-title text-white mb-4 group-hover:text-blue-400 transition-colors">
-                    Seeing Through Scientific Lens
-                  </h3>
-                  
-                  <p className="text-instruction mb-6">
-                    Explore through the eyes of history's greatest scientific minds - Newton, Einstein, Tesla, and Leonardo da Vinci.
-                  </p>
-
-                  <div className="text-option text-blue-400">
-                    4 scientific minds →
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+          <DialogueBubble className="text-center">
+            <div className="space-y-6">
+              <button 
+                onClick={() => setSelectedSection("foundations")}
+                className="modern-button modern-button-secondary w-full hover-lift tap-scale"
+                data-testid="button-foundations"
+              >
+                Searching for Foundations
+              </button>
+              <button 
+                onClick={handleScientificLens}
+                className="modern-button modern-button-primary w-full hover-lift tap-scale"
+                data-testid="button-scientific"
+              >
+                Seeing Through Scientific Lens
+              </button>
+            </div>
+          </DialogueBubble>
         </motion.div>
       </main>
     </div>
