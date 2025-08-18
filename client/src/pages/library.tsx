@@ -386,19 +386,10 @@ export default function Library() {
     return (
       <div className="min-h-screen cosmic-bg flex flex-col">
         {/* Header */}
-        <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-          <Button 
-            variant="ghost" 
-            onClick={handleBack}
-            className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
+        <header className="flex items-center justify-center p-6 border-b border-cosmic-blue/30">
           <h1 className="text-xl font-semibold text-cosmic-cyan" data-testid="title-library">
             Library
           </h1>
-          <div className="w-20"></div>
         </header>
 
         {/* Main Content */}
