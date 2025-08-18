@@ -5,25 +5,25 @@ import { ArrowLeft, Microscope, BookOpen } from "lucide-react";
 import DialogueBubble from "@/components/dialogue-bubble";
 
 const foundationalQuestions = [
-  { id: "universe", text: "What is the universe?" },
-  { id: "life", text: "What is life?" },
-  { id: "thought", text: "What is thought?" },
-  { id: "meaning-existence", text: "What is the meaning of existence?" },
-  { id: "philosophy", text: "What is philosophy?" },
-  { id: "science", text: "What is science?" },
-  { id: "ancient-way", text: "What is the ancient way of life?" },
-  { id: "humanity", text: "What is humanity?" },
-  { id: "nature", text: "What is nature?" },
-  { id: "language", text: "What is language?" },
-  { id: "mind", text: "What is mind?" },
-  { id: "mystery", text: "What is mystery?" },
-  { id: "emotion", text: "What is emotion?" },
-  { id: "human-body", text: "What is the human body?" },
-  { id: "wisdom", text: "What is wisdom?" },
-  { id: "knowledge", text: "What is knowledge?" },
-  { id: "virtue", text: "What is virtue?" },
-  { id: "friendship", text: "What is friendship?" },
-  { id: "relationship", text: "What is a relationship?" }
+  { id: "universe", text: "What is the universe?", number: 1 },
+  { id: "life", text: "What is life?", number: 2 },
+  { id: "thought", text: "What is thought?", number: 3 },
+  { id: "meaning-existence", text: "What is the meaning of existence?", number: 4 },
+  { id: "philosophy", text: "What is philosophy?", number: 5 },
+  { id: "science", text: "What is science?", number: 6 },
+  { id: "ancient-way", text: "What is the ancient way of life?", number: 7 },
+  { id: "humanity", text: "What is humanity?", number: 8 },
+  { id: "nature", text: "What is nature?", number: 9 },
+  { id: "language", text: "What is language?", number: 10 },
+  { id: "mind", text: "What is mind?", number: 11 },
+  { id: "mystery", text: "What is mystery?", number: 12 },
+  { id: "emotion", text: "What is emotion?", number: 13 },
+  { id: "human-body", text: "What is the human body?", number: 14 },
+  { id: "wisdom", text: "What is wisdom?", number: 15 },
+  { id: "knowledge", text: "What is knowledge?", number: 16 },
+  { id: "virtue", text: "What is virtue?", number: 17 },
+  { id: "friendship", text: "What is friendship?", number: 18 },
+  { id: "relationship", text: "What is a relationship?", number: 19 }
 ];
 
 export default function Foundations() {
@@ -150,27 +150,33 @@ export default function Foundations() {
             <div className="w-20" />
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-lg mx-auto"
-          >
-            <DialogueBubble className="text-center">
-              <div className="space-y-4 max-h-96 overflow-y-auto">
-                {foundationalQuestions.map((question, index) => (
-                  <button 
-                    key={question.id}
-                    onClick={() => handleQuestionSelect(question.id)}
-                    className={`modern-button ${index % 2 === 0 ? 'modern-button-secondary' : 'modern-button-primary'} w-full hover-lift tap-scale text-sm`}
-                    data-testid={`button-question-${question.id}`}
-                  >
-                    {question.text}
-                  </button>
-                ))}
-              </div>
-            </DialogueBubble>
-          </motion.div>
+          <div className="max-w-4xl mx-auto w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {foundationalQuestions.map((question, index) => (
+                <motion.button
+                  key={question.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.05 }}
+                  whileHover={{ scale: 1.02 }}
+                  onClick={() => handleQuestionSelect(question.id)}
+                  className="p-6 bg-gradient-to-br from-gray-800/40 to-gray-900/60 border border-cyan-500/20 rounded-xl hover:border-cyan-400/40 transition-all duration-300 text-left group"
+                  data-testid={`button-question-${question.id}`}
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className="w-10 h-10 bg-cyan-500/20 rounded-full flex items-center justify-center group-hover:bg-cyan-500/30 transition-colors">
+                      <span className="text-cyan-400 font-bold text-lg">
+                        {question.number}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-200 group-hover:text-cyan-300 transition-colors">
+                      {question.text}
+                    </h3>
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </div>
         </motion.div>
       </div>
     );
