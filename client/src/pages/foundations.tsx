@@ -269,7 +269,7 @@ export default function Foundations() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg text-white">
+    <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
         <button 
