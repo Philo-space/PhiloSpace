@@ -11,7 +11,8 @@ export default function WhyInquiry() {
   const { goBack } = useNavigationHistory();
 
   const handleBack = () => {
-    goBack();
+    // Force navigation back to home page
+    setLocation('/');
   };
 
   const handleNotSure = () => {

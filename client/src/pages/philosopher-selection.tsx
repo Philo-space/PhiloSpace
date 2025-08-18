@@ -28,7 +28,7 @@ export default function PhilosopherSelection() {
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
           <button 
-            onClick={() => goBack()}
+            onClick={() => setLocation('/')}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back"
           >
@@ -113,7 +113,7 @@ export default function PhilosopherSelection() {
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30 relative z-10">
         <button 
-          onClick={() => goBack()}
+          onClick={() => setLocation('/')}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
         >
