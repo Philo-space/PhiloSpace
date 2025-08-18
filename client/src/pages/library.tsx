@@ -126,6 +126,14 @@ export default function Library() {
     deleteDialogue(dialogueId);
   };
 
+  const handleBack = () => {
+    if (currentSection !== 'main') {
+      setCurrentSection('main');
+    } else {
+      goBack();
+    }
+  };
+
   const handleShareDialogue = (dialogue: SavedDialogue) => {
     const shareText = `Dialogue with ${dialogue.philosopherName}:\n\n` + 
       dialogue.messages.map(msg => 
@@ -381,7 +389,7 @@ export default function Library() {
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
           <Button 
             variant="ghost" 
-            onClick={() => goBack()}
+            onClick={handleBack}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back"
           >
@@ -448,7 +456,7 @@ export default function Library() {
           <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
             <Button
               variant="ghost"
-              onClick={() => setSelectedDialogue(null)}
+              onClick={handleBack}
               className="text-cosmic-cyan hover:text-cosmic-teal p-2"
               data-testid="button-back-to-history"
             >
@@ -519,7 +527,7 @@ export default function Library() {
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
           <Button 
             variant="ghost" 
-            onClick={() => setCurrentSection('main')}
+            onClick={handleBack}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back-to-library"
           >
@@ -678,7 +686,7 @@ export default function Library() {
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
           <Button 
             variant="ghost" 
-            onClick={() => setCurrentSection('main')}
+            onClick={handleBack}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back-to-library"
           >
