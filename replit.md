@@ -1,61 +1,57 @@
-# Overview
+# Philo Space - Philosophical Inquiry App
 
-Philo Space is a Progressive Web Application (PWA) designed for philosophical inquiry and mindful exploration. The app provides an interactive cosmic-themed interface that facilitates AI-powered dialogues with historical philosophers and thinkers. Users can engage in Socratic conversations, explore fundamental questions about existence, science, and critical thinking, while maintaining a journal for personal reflections. The application serves as a contemplative space for intellectual exploration with support for both web and mobile platforms.
+## Overview
 
-# User Preferences
+Philo Space is a Progressive Web Application (PWA) designed for philosophical inquiry and mindful exploration. The app provides an interactive cosmic-themed interface that guides users through AI-powered dialogues with historical philosophers like Socrates, Descartes, Buddha, and Bodhidharma. The application features a "Choose Your Own Adventure" style navigation system with three main inquiry paths: Why (foundational questions), What (exploration of concepts), and How (practical applications). The app includes cosmic visualizations, journal functionality, and supports both web and mobile platforms through Capacitor.
+
+## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
-# System Architecture
+## System Architecture
 
-## Frontend Architecture
-The application uses React 18.3.1 with TypeScript for type safety and modern development practices. The UI is built with Tailwind CSS and shadcn/ui components to achieve a cosmic/space aesthetic. Framer Motion provides smooth animations throughout the user experience. The frontend follows a Single Page Application (SPA) pattern with client-side routing using Wouter. The app implements a Progressive Web App (PWA) architecture with service workers for offline functionality and mobile app-like experience.
+### Frontend Architecture
+The application uses a React-based Single Page Application (SPA) with TypeScript for type safety. The UI is built with Tailwind CSS and shadcn/ui components to achieve a cosmic/space aesthetic while maintaining accessibility. Framer Motion provides smooth animations and transitions throughout the user experience. The routing system uses Wouter for lightweight client-side navigation. The app implements a Progressive Web App (PWA) architecture with service workers for offline functionality and app-like experience on mobile devices.
 
-## Backend Architecture
-The backend follows a minimal Express.js API pattern with TypeScript for consistency. The server handles health checks, security middleware, rate limiting, and basic routing. Input sanitization and CORS protection are implemented for security. The architecture supports graceful degradation when AI providers are unavailable and includes performance monitoring utilities for production deployment.
+### Backend Architecture
+The backend follows a minimal Express.js API pattern with TypeScript. The server handles health checks, security middleware, and basic routing. Input sanitization and rate limiting protect against common attacks. The architecture prioritizes simplicity and includes comprehensive error handling and logging utilities for production monitoring. Performance monitoring tracks response times and system health for commercial scaling.
 
-## Mobile and Cross-Platform Support
-Capacitor framework enables native mobile app deployment for Android and iOS from the same codebase. The configuration includes status bar styling, keyboard handling, and hardware back button management for native mobile experience. The app can be published to Google Play Store and Apple App Store with proper signing and metadata configuration.
+### Data Storage Solutions
+PostgreSQL database with Drizzle ORM provides type-safe database operations. The schema supports user management, dialogue session persistence, journal entries, and "dot entries" for reflection exercises. The system includes fallback to in-memory storage when database is unavailable. Data retention policies allow users to control how long their conversations and journal entries are stored locally or in the database.
 
-## Data Storage Solutions
-PostgreSQL database with Drizzle ORM provides type-safe database operations. The schema supports user management, dialogue session persistence, journal entries, and "dot entries" for reflection exercises. The application includes fallback to in-memory storage for development and graceful operation without database connectivity.
+### Authentication and Authorization
+The system supports optional user authentication with a simple username/password schema. The app is designed to work primarily in anonymous mode, allowing immediate access to philosophical dialogues without registration. Privacy-first approach with local storage options and comprehensive privacy settings management.
 
-## Authentication and Authorization
-The system supports optional user authentication with a simple username/password schema. The app is designed to work primarily in anonymous mode, allowing immediate access to philosophical dialogues without registration barriers. Privacy settings allow users to control data retention policies including local-only, session-only, or no data storage options.
+### AI Integration Architecture
+Multi-provider AI system with fallback capabilities using Together AI (Llama 3.3 70B), OpenAI GPT-4, Anthropic Claude, and Groq. The system includes rate limiting, request queuing, response caching (10-minute cache), and sophisticated prompt engineering with persona-specific configurations. Commercial scaling support for 5,000+ concurrent users with load balancing and queue management. Persona validation ensures historically accurate and philosophically authentic responses.
 
-## AI Integration Architecture
-Multi-provider AI system with fallback capabilities using Together AI (Llama 3.3 70B), OpenAI GPT-4, Anthropic Claude, and Groq. The system includes rate limiting, request queuing, response caching (10-minute cache), and automatic provider switching for high availability. Commercial configuration supports 5,000+ concurrent users with load balancing across providers. Each philosopher persona has specific prompt engineering with doctrine anchors, canonical sources, and conversation constraints.
+### Mobile and Cross-Platform Support
+Capacitor framework enables native mobile app deployment for Android and iOS from the same codebase. Status bar styling, keyboard handling, and hardware back button management are configured for native app experience. PWA features provide app-like functionality in web browsers with offline capability and home screen installation.
 
-## Privacy and Security Architecture
-Comprehensive privacy management system with configurable data retention policies. Security features include input sanitization, rate limiting, CORS protection, and secure headers. The application can operate independently without external dependencies for maximum user privacy and data sovereignty.
+## External Dependencies
 
-# External Dependencies
+### Core AI Providers
+- **Together AI**: Primary AI provider using Llama 3.3 70B Instruct Turbo model for philosophical dialogues
+- **OpenAI**: Secondary provider with GPT-4 for enhanced conversation quality
+- **Anthropic Claude**: Tertiary provider for dialogue diversity
+- **Groq**: Backup provider for fast inference when others are unavailable
 
-## Core AI Providers
-- **Together AI**: Primary AI provider using Llama 3.3 70B Instruct Turbo model for philosophical dialogues with 600 requests/minute capacity
-- **OpenAI**: Secondary provider with GPT-4 for enhanced conversation quality (3,000 requests/minute)
-- **Anthropic Claude**: Tertiary provider using Claude-3-haiku for dialogue diversity (4,000 requests/minute)
-- **Groq**: Backup provider for fast inference using Llama-3.1-70b-versatile (6,000 requests/minute)
+### Database and Storage
+- **Neon PostgreSQL**: Serverless PostgreSQL database for data persistence
+- **Drizzle ORM**: Type-safe database operations and migrations
+- **Browser Storage**: Local storage and session storage for temporary data
 
-## Database and Storage
-- **Neon PostgreSQL**: Serverless PostgreSQL database for data persistence with connection pooling
-- **Drizzle ORM**: Type-safe database operations and schema migrations
-- **Browser Storage**: Local storage and session storage for privacy-conscious temporary data management
+### Development and Deployment
+- **Vite**: Build tool and development server
+- **Capacitor**: Cross-platform mobile app deployment
+- **Vercel/Railway**: Potential deployment platforms (based on config)
 
-## Development and Deployment Infrastructure
-- **Vite**: Modern build tool and development server with hot module replacement
-- **Capacitor**: Cross-platform mobile app deployment framework for Android and iOS
-- **ESBuild**: Fast bundling for production builds
-- **TypeScript**: Type safety across frontend, backend, and shared schemas
-
-## UI and User Experience
-- **shadcn/ui**: Component library built on Radix UI primitives for accessible design
-- **Radix UI**: Headless UI components for accessibility and customization
-- **Framer Motion**: Animation library for smooth transitions and cosmic visualizations
-- **Tailwind CSS**: Utility-first CSS framework for rapid UI development
+### UI and Animation
+- **shadcn/ui**: Component library built on Radix UI primitives
+- **Framer Motion**: Animation library for smooth transitions
+- **Tailwind CSS**: Utility-first CSS framework with cosmic theme customization
 - **Lucide React**: Icon library for consistent iconography
 
-## Security and Performance
-- **Zod**: Runtime type validation for API endpoints and user inputs
-- **React Hook Form**: Form management with validation integration
-- **TanStack Query**: Data fetching, caching, and synchronization for optimal performance
+### Mobile Platform Integration
+- **Capacitor Plugins**: App, StatusBar, Keyboard, and Haptics for native mobile features
+- **PWA Service Worker**: Offline functionality and caching strategy
