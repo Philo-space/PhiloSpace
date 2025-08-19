@@ -87,7 +87,7 @@ The current architecture includes database schemas for user management but imple
 **Framer Motion**: Animation library providing smooth, performant animations crucial for the contemplative user experience and cosmic visualization effects.
 
 ### Deployment and Hosting
-**Replit**: Development and hosting platform with integrated deployment pipeline. The configuration includes Replit-specific optimizations for development experience and runtime performance.
+**Hosting Platforms**: The app can be deployed on various platforms including Vercel, Netlify, Railway, or any Node.js hosting service. The configuration is platform-agnostic and supports multiple deployment strategies.
 
 ## Future Development Vision
 

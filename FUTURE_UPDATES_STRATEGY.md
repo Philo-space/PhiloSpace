@@ -5,7 +5,7 @@
 ### 1. Version Control & Release Management
 
 **Current Setup:**
-- Git-based version control via Replit
+- Git-based version control via GitHub/GitLab
 - Feature branch development
 - Automated deployment pipeline
 
@@ -220,7 +220,7 @@ const updateNotification = {
 ### 10. Continuous Deployment Pipeline
 
 **Current Process:**
-- Replit-based deployment
+- Cloud-based deployment (Vercel, Netlify, Railway)
 - Automatic builds on code changes
 
 **Production Pipeline:**
