@@ -9,8 +9,11 @@ build
 .next
 out
 
-# Environment variables
+# Environment variables (exclude from all directories)
 .env
+**/.env
+client/.env
+server/.env
 .env.local
 .env.development.local
 .env.test.local
@@ -99,6 +102,9 @@ Thumbs.db
 # Project specific
 server/public
 vite.config.ts.*
+attached_assets/
+*.bak
+*.old
 
 # Database
 *.db
