@@ -202,6 +202,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
+- Created by **Orgilbold Ochirbat**
 - Built with modern web technologies and AI services
 - Inspired by Socratic dialogue and contemplative practices
 - Thanks to the open-source community for the amazing tools and libraries
