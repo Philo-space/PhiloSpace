@@ -43,7 +43,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
           <div className="space-y-4 text-lg text-soft-white/90 leading-relaxed">
             <p>Dear friend,</p>
             
-            <p>You are going to <span className="text-cosmic-cyan font-semibold">Philo Space</span>, where you can talk with philosophers and get answers for some curious questions.</p>
+            <p>You are going to <span className="text-cosmic-cyan font-semibold">Philo Space</span>, where you can experience authentic conversations with the world’s greatest thinkers..</p>
             
             <p>But please remember.</p>
             

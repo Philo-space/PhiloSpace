@@ -2,130 +2,57 @@
 
 ## Overview
 
-Philo Space is a Progressive Web Application (PWA) designed for philosophical inquiry and mindful exploration. The app provides an interactive cosmic visualization interface that guides users through Socratic dialogues with AI-powered philosophers. Built as a modern web application, it combines contemplative design with real-time AI conversations to create an immersive philosophical learning experience.
-
-The application features a unique onboarding flow that uses cosmic imagery and interactive elements to introduce users to philosophical thinking, followed by AI-driven dialogues with historical philosophers like Socrates, Descartes, Buddha, and Bodhidharma.
+Philo Space is a Progressive Web Application (PWA) designed for philosophical inquiry and mindful exploration. The app provides an interactive cosmic-themed interface that guides users through AI-powered dialogues with historical philosophers like Socrates, Descartes, Buddha, and Bodhidharma. The application features multiple philosophical exploration paths including foundational questions ("What is the universe?", "What is life?"), scientific inquiry perspectives, and critical thinking exercises. Built as a cross-platform application, it works on web browsers, Android, and iOS devices from a single TypeScript codebase.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
-AI Philosopher Requirements (Updated August 2025):
-- AI models must fully embody their historical roles with complete authenticity
-- Maintain character timeline, philosophy, tone, methods, and worldview consistency
-- Be highly adaptive and responsive to user conversation style
-- Continue natural dialogue until user chooses to stop
-- Avoid generic responses - personalize every interaction
-- Show genuine curiosity and build on user's specific input
-
 ## System Architecture
 
 ### Frontend Architecture
-The application uses a React-based Single Page Application (SPA) architecture with the following key decisions:
-
-**UI Framework**: React with TypeScript for type safety and modern development practices. The choice of React enables component-based architecture that aligns well with the modular nature of philosophical dialogue interfaces.
-
-**Styling System**: Tailwind CSS combined with shadcn/ui components provides a design system that can achieve the cosmic/space theme while maintaining accessibility and responsive design. Custom CSS variables enable dark theme support which is essential for the cosmic aesthetic.
-
-**State Management**: React Query (@tanstack/react-query) handles server state management and caching for AI dialogue interactions, while local React state manages UI interactions and form inputs.
-
-**Routing**: Wouter provides lightweight client-side routing suitable for the app's simple navigation structure between different philosophical journeys and dialogue sessions.
-
-**Animation**: Framer Motion enables smooth cosmic animations and transitions that enhance the contemplative user experience without overwhelming the philosophical content.
+The application uses a React-based Single Page Application (SPA) with TypeScript for type safety. The UI is built with Tailwind CSS and shadcn/ui components to achieve a cosmic/space aesthetic while maintaining accessibility. Wouter provides lightweight client-side routing, while Framer Motion handles animations and transitions. React Query manages server state and caching for AI dialogue interactions. The app implements PWA features including service workers for offline functionality and responsive design optimized for mobile-first experiences.
 
 ### Backend Architecture
-The backend follows a minimal Express.js API architecture:
-
-**Server Framework**: Express.js provides a lightweight HTTP server for the few API endpoints needed (primarily health checks). The backend is intentionally minimal since AI dialogue is handled client-side.
-
-**Development Setup**: The architecture separates client and server concerns with independent build processes, allowing for optimal deployment strategies.
+The backend follows a minimal Express.js API pattern with TypeScript. The server handles health checks, security middleware, and basic routing. Input sanitization and rate limiting protect against common security threats. The architecture is designed to be lightweight since the primary AI functionality is handled through external APIs rather than complex backend processing.
 
 ### Data Storage Solutions
-**Database**: PostgreSQL with Drizzle ORM provides type-safe database operations. The schema supports user management, dialogue session persistence, and journal entries.
-
-**Session Management**: Basic user sessions are supported through the database schema, though the current implementation focuses on anonymous usage patterns.
-
-**Local Storage**: Browser-based storage handles temporary dialogue state and user preferences, appropriate for the contemplative, personal nature of philosophical inquiry.
+PostgreSQL database with Drizzle ORM provides type-safe database operations. The schema supports user management, dialogue session persistence, journal entries, and "dot entries" for reflection exercises. Browser localStorage handles temporary dialogue state and user preferences. Session management is basic, supporting both authenticated users and anonymous usage patterns appropriate for philosophical inquiry.
 
 ### Authentication and Authorization
-The current architecture includes database schemas for user management but implements a simplified approach focusing on anonymous usage. This design choice prioritizes accessibility and removes barriers to philosophical exploration while maintaining the option to add full authentication later.
+The system supports optional user authentication with a simple username/password schema. The app is designed to work primarily in anonymous mode, allowing immediate access to philosophical dialogues without registration barriers. Privacy-focused design includes local-only data storage options and minimal data collection.
 
-### PWA and Native Mobile Implementation
-**Progressive Web App**: Custom service worker implementation enables offline functionality and app-like behavior. This design choice supports contemplative practices that may occur without reliable internet connectivity.
+### AI Integration Architecture
+Multi-provider AI system with fallback capabilities using Together AI (Llama 3.3 70B), OpenAI GPT-4, Anthropic Claude, and Groq. The system includes rate limiting, request queuing, response caching (10-minute cache), and automatic provider switching for reliability. Philosopher personalities are implemented through structured prompts with persona-specific configurations including temperature, token limits, and model preferences. Commercial scaling configuration supports 5,000+ concurrent users through load balancing and queue management.
 
-**Native Mobile Apps**: Capacitor integration enables deployment to Android and iOS app stores while maintaining a single codebase. Native plugins provide access to device features like haptic feedback, status bar control, and keyboard management.
-
-**Capacitor Configuration**: Optimized for philosophical apps with dark theme status bar, proper keyboard handling, and cosmic background colors that match the app's aesthetic.
-
-**Cross-Platform**: Single React codebase serves web browsers, PWA installation, Android apps, and iOS apps with native performance and features.
-
-**Responsive Design**: Mobile-first approach with bottom navigation optimized for mobile philosophical journeying while supporting desktop contemplation.
+### Mobile and Cross-Platform Support
+Capacitor framework enables native mobile app deployment for Android and iOS from the same codebase. Status bar styling, keyboard handling, and hardware back button management are configured for native mobile experiences. PWA features include offline functionality, app icons, and native app-like behaviors in mobile browsers.
 
 ## External Dependencies
 
-### AI Services
-**OpenRouter API**: Primary AI service for philosophical dialogues. The service provides access to multiple language models, allowing for different philosopher personalities and dialogue styles. API key management supports both environment variables and fallback configurations.
+### Core AI Providers
+- **Together AI**: Primary AI provider using Llama 3.3 70B Instruct Turbo model for philosophical dialogues
+- **OpenAI**: Secondary provider with GPT-4 for enhanced conversation quality
+- **Anthropic Claude**: Tertiary provider for dialogue diversity
+- **Groq**: Backup provider for fast inference when others are unavailable
 
-### UI Component Library
-**Radix UI**: Provides accessible, unstyled UI primitives that form the foundation of the design system. This choice ensures accessibility compliance while allowing complete visual customization for the cosmic theme.
+### Database and Storage
+- **Neon PostgreSQL**: Serverless PostgreSQL database for data persistence
+- **Drizzle ORM**: Type-safe database operations and migrations
+- **Browser Storage**: Local storage and session storage for temporary data
 
-**shadcn/ui**: Pre-built components built on Radix UI that accelerate development while maintaining design consistency and accessibility standards.
+### Development and Deployment
+- **Vite**: Build tool and development server
+- **Capacitor**: Cross-platform mobile app deployment
+- **Vercel/Railway**: Potential deployment platforms (based on config)
 
-### Development and Build Tools
-**Vite**: Development server and build tool optimized for modern React development. Provides fast hot module replacement essential for iterative UI development.
+### UI and Animation
+- **shadcn/ui**: Component library built on Radix UI primitives
+- **Tailwind CSS**: Utility-first CSS framework
+- **Framer Motion**: Animation library for cosmic UI effects
+- **Lucide React**: Icon library
 
-**TypeScript**: Ensures type safety across the full stack, particularly important for API integrations and complex state management in dialogue systems.
-
-### Database and ORM
-**Neon Database**: Serverless PostgreSQL database providing scalable data storage with minimal operational overhead.
-
-**Drizzle ORM**: Type-safe database operations with excellent TypeScript integration, supporting the app's need for reliable data persistence without complex ORM overhead.
-
-### Styling and Animation
-**Tailwind CSS**: Utility-first CSS framework enabling rapid development of the cosmic-themed interface while maintaining consistent design tokens.
-
-**Framer Motion**: Animation library providing smooth, performant animations crucial for the contemplative user experience and cosmic visualization effects.
-
-### Deployment and Hosting
-**Hosting Platforms**: The app can be deployed on various platforms including Vercel, Netlify, Railway, or any Node.js hosting service. The configuration is platform-agnostic and supports multiple deployment strategies.
-
-## Future Development Vision
-
-Philo Space is positioned for significant expansion across multiple dimensions:
-
-### Immediate Priorities (Next 6 months)
-- Enhanced AI dialogue memory and personality refinement
-- Content expansion with modern philosophers and Eastern traditions
-- iOS App Store deployment and desktop application development
-- Advanced journal features with rich text and search capabilities
-
-### Technical Evolution
-- Transition to microservices architecture for scalability
-- Custom philosophy-specific AI model training
-- Real-time collaboration features with WebSocket integration
-- Advanced caching and global CDN deployment
-
-### Market Expansion
-- Educational institution partnerships and B2B licensing
-- Multilingual support for global accessibility  
-- Freemium monetization model with premium features
-- Academic research partnerships and conference presence
-
-### Innovation Roadmap
-- AR/VR integration for immersive philosophical environments
-- Voice and multimodal AI interactions
-- Blockchain-based knowledge verification systems
-- Community-driven content creation and peer review
-
-### Elon Musk-Inspired Vision (Added August 2025)
-Based on first principles thinking and transformational technology approach:
-- Neural interface preparation for direct thought-to-philosophy communication
-- Global philosophy network via Starlink for universal wisdom access
-- AI consciousness exploration laboratory for human-AI coexistence
-- Multi-planetary philosophy features for Mars colonization ethics
-- X (Twitter) integration for viral philosophical discourse
-- Sustainable, carbon-negative wisdom production systems
-- Manufacturing-scale philosophy generation with quality control
-- Quantum processing for breakthrough philosophical insights
-
-The app's current architecture supports this scaling vision through its modular design, comprehensive PWA foundation, and cross-platform Capacitor integration.
+### Additional Services
+- **Google Cloud Storage**: Optional file storage capabilities
+- **PWA Service Workers**: Offline functionality and caching
+- **Security Headers**: CORS, rate limiting, and input sanitization
