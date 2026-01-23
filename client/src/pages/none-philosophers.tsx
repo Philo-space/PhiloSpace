@@ -26,14 +26,14 @@ export default function NonePhilosophers() {
       quote: "The Tao that can be told is not the eternal Tao. If the path cannot be spoken, how do we find our way?"
     },
     {
-      id: "aristotle", 
+      id: "aristotle",
       name: "Aristotle",
       description: "Ancient Greek philosopher and polymath",
       quote: "All men by nature desire to know. But what if the desire to know leads us away from wisdom?"
     },
     {
       id: "nagarjuna",
-      name: "Nagarjuna", 
+      name: "Nagarjuna",
       description: "Buddhist philosopher and founder of Madhyamaka",
       quote: "Neither from itself nor from another, nor from both, nor without a cause, does anything whatever, anywhere arise. So what is the nature of existence?"
     },
@@ -50,7 +50,7 @@ export default function NonePhilosophers() {
       <div className="min-h-screen cosmic-bg text-white flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-gray-800">
-          <button 
+          <button
             onClick={handleBack}
             className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
             data-testid="button-back"
@@ -76,12 +76,12 @@ export default function NonePhilosophers() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-3xl font-bold text-cosmic-cyan mb-8" 
+                className="text-3xl font-bold text-cosmic-cyan mb-8"
                 data-testid="text-universe-questions"
               >
                 The universe is full of questions.
               </motion.h2>
-              
+
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -91,7 +91,7 @@ export default function NonePhilosophers() {
               >
                 Let's try to find out
               </motion.p>
-              
+
               {/* Blue dot */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -100,21 +100,21 @@ export default function NonePhilosophers() {
                 className="flex justify-center mb-8"
               >
                 <motion.button
-                  animate={{ 
+                  animate={{
                     scale: [1, 1.2, 1],
                     opacity: [0.7, 1, 0.7]
                   }}
-                  transition={{ 
+                  transition={{
                     duration: 2,
                     repeat: Infinity,
                     ease: "easeInOut"
                   }}
                   onClick={() => setShowPhilosophers(true)}
-                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300"
                   data-testid="button-intro-dot"
                 />
               </motion.div>
-              
+
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -135,7 +135,7 @@ export default function NonePhilosophers() {
     <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
-        <button 
+        <button
           onClick={handleBack}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"

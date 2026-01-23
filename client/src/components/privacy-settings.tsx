@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PrivacyManager, type PrivacySettings } from "@/lib/privacy";
+import { BYOKManager } from "@/lib/byok";
 
 interface PrivacySettingsProps {
   onClose: () => void;
@@ -33,8 +34,8 @@ export function PrivacySettings({ onClose }: PrivacySettingsProps) {
     <div className="fixed inset-0 cosmic-bg flex flex-col z-50">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           onClick={onClose}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"
@@ -81,7 +82,12 @@ export function PrivacySettings({ onClose }: PrivacySettingsProps) {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-soft-white/70">AI Provider:</span>
-                  <span className="text-yellow-400">Together AI (Conversations Only)</span>
+                  <span className={BYOKManager.hasApiKey() ? "text-green-400" : "text-yellow-400"}>
+                    {BYOKManager.hasApiKey()
+                      ? `${BYOKManager.getProviderName(BYOKManager.getSettings().provider)}${BYOKManager.getSettings().modelName ? ` (${BYOKManager.getSettings().modelName})` : ''}`
+                      : 'Not Configured'
+                    }
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -116,7 +122,7 @@ export function PrivacySettings({ onClose }: PrivacySettingsProps) {
                       data-testid="switch-conversation-history"
                     />
                   </div>
-                  
+
                   <div className="flex items-center justify-between">
                     <Label htmlFor="journal-backup" className="text-soft-white">
                       Keep journal entries
@@ -200,7 +206,7 @@ export function PrivacySettings({ onClose }: PrivacySettingsProps) {
                     data-testid="switch-analytics"
                   />
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <Label htmlFor="crash-reporting" className="text-soft-white">
                     Crash reporting

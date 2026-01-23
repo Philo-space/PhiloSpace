@@ -55,7 +55,7 @@ export default function Foundations() {
       <div className="min-h-screen cosmic-bg text-white flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-gray-800">
-          <button 
+          <button
             onClick={handleBack}
             className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
             data-testid="button-back"
@@ -86,7 +86,7 @@ export default function Foundations() {
               >
                 Explore life's fundamental questions. Each inquiry opens a pathway to deeper understanding.
               </motion.p>
-              
+
               {/* Animated dot */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -95,21 +95,21 @@ export default function Foundations() {
                 className="flex justify-center mb-8"
               >
                 <motion.button
-                  animate={{ 
+                  animate={{
                     scale: [1, 1.2, 1],
                     opacity: [0.7, 1, 0.7]
                   }}
-                  transition={{ 
+                  transition={{
                     duration: 2,
                     repeat: Infinity,
                     ease: "easeInOut"
                   }}
                   onClick={() => setShowFoundationsQuestions(true)}
-                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300"
                   data-testid="button-intro-dot"
                 />
               </motion.div>
-              
+
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -137,7 +137,7 @@ export default function Foundations() {
         >
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
-            <button 
+            <button
               onClick={handleBack}
               className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
               data-testid="button-back"
@@ -187,7 +187,7 @@ export default function Foundations() {
       <div className="min-h-screen cosmic-bg text-white flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-gray-800">
-          <button 
+          <button
             onClick={() => setLocation("/")}
             className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
             data-testid="button-back"
@@ -213,12 +213,12 @@ export default function Foundations() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-3xl font-bold text-cosmic-cyan mb-8" 
+                className="text-3xl font-bold text-cosmic-cyan mb-8"
                 data-testid="text-universe-wonder"
               >
                 The universe is full of wonder.
               </motion.h2>
-              
+
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -228,7 +228,7 @@ export default function Foundations() {
               >
                 Don't let your curiosity die.
               </motion.p>
-              
+
               {/* Animated dot */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -237,21 +237,21 @@ export default function Foundations() {
                 className="flex justify-center mb-8"
               >
                 <motion.button
-                  animate={{ 
+                  animate={{
                     scale: [1, 1.2, 1],
                     opacity: [0.7, 1, 0.7]
                   }}
-                  transition={{ 
+                  transition={{
                     duration: 2,
                     repeat: Infinity,
                     ease: "easeInOut"
                   }}
                   onClick={() => setShowOptions(true)}
-                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300"
                   data-testid="button-intro-dot"
                 />
               </motion.div>
-              
+
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -272,18 +272,18 @@ export default function Foundations() {
     <div className="min-h-screen cosmic-bg text-white flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between p-8 border-b border-gray-700/30">
-        <button 
+        <button
           onClick={() => setLocation("/")}
           className="icon-nav hover-lift tap-scale p-2 rounded-lg"
           data-testid="button-back"
         >
           <ArrowLeft className="icon-nav" />
         </button>
-        
+
         <h1 className="text-page-header text-cyan-400" data-testid="title-what">
           What?
         </h1>
-        
+
         <div className="w-20" />
       </header>
 
@@ -297,14 +297,14 @@ export default function Foundations() {
         >
           <DialogueBubble className="text-center">
             <div className="space-y-6">
-              <button 
+              <button
                 onClick={() => setSelectedSection("foundations")}
                 className="modern-button modern-button-secondary w-full hover-lift tap-scale"
                 data-testid="button-foundations"
               >
                 Searching for Foundations
               </button>
-              <button 
+              <button
                 onClick={handleScientificLens}
                 className="modern-button modern-button-primary w-full hover-lift tap-scale"
                 data-testid="button-scientific"

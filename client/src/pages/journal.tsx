@@ -1,15 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, MoreVertical, Edit, Share, Trash2, ArrowLeft, Save, Search, Type, Undo, Redo, Check } from "lucide-react";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
+import { useKeyboard } from "@/hooks/use-keyboard";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { PrivacyManager, SecurityManager } from "@/lib/privacy";
 
@@ -30,6 +31,9 @@ export default function Journal() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const { goBack } = useNavigationHistory();
+  const { isVisible: isKeyboardVisible, keyboardHeight } = useKeyboard();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
 
   // Load notes from secure storage on component mount and remove duplicates
   useEffect(() => {
@@ -37,20 +41,20 @@ export default function Journal() {
     const savedNotes = storage.getItem('philoSpace_notes');
     if (savedNotes) {
       const parsedNotes = JSON.parse(savedNotes);
-      
+
       // Remove duplicate notes based on content
-      const uniqueNotes = parsedNotes.filter((note: any, index: number, arr: any[]) => 
+      const uniqueNotes = parsedNotes.filter((note: any, index: number, arr: any[]) =>
         arr.findIndex(n => n.content.trim() === note.content.trim()) === index
       );
-      
+
       const formattedNotes = uniqueNotes.map((note: any) => ({
         ...note,
         createdAt: new Date(note.createdAt),
         updatedAt: new Date(note.updatedAt)
       }));
-      
+
       setNotes(formattedNotes);
-      
+
       // Save cleaned notes back to secure storage if duplicates were found
       if (uniqueNotes.length !== parsedNotes.length) {
         const storage = PrivacyManager.getSecureStorage();
@@ -74,6 +78,17 @@ export default function Journal() {
     }
   }, [isWriting, noteContent, noteTitle, currentNote]);
 
+  // Scroll textarea into view when keyboard becomes visible
+  useEffect(() => {
+    if (isKeyboardVisible && isWriting && textareaRef.current) {
+      // Small delay to allow keyboard animation to complete
+      const timer = setTimeout(() => {
+        textareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isKeyboardVisible, isWriting]);
+
   const generateNoteTitle = (content: string): string => {
     const firstLine = content.split('\n')[0].trim();
     if (firstLine.length > 50) {
@@ -94,11 +109,11 @@ export default function Journal() {
 
     const now = new Date();
     const title = noteTitle || generateNoteTitle(noteContent);
-    
+
     if (currentNote) {
       // Update existing note
-      const updatedNotes = notes.map(note => 
-        note.id === currentNote.id 
+      const updatedNotes = notes.map(note =>
+        note.id === currentNote.id
           ? { ...note, content: noteContent, title, updatedAt: now }
           : note
       );
@@ -113,7 +128,7 @@ export default function Journal() {
         setSaveMessage("This note already exists!");
         return;
       }
-      
+
       const newNote: Note = {
         id: Date.now().toString(),
         content: noteContent,
@@ -127,7 +142,7 @@ export default function Journal() {
       setCurrentNote(newNote);
       setSaveMessage("Note saved successfully!");
     }
-    
+
     // Clear save message after 3 seconds
     setTimeout(() => setSaveMessage(null), 3000);
   };
@@ -174,12 +189,12 @@ export default function Journal() {
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
       const selectedText = noteContent.substring(start, end);
-      
+
       if (selectedText) {
         const beforeText = noteContent.substring(0, start);
         const afterText = noteContent.substring(end);
         const formattedText = `**${selectedText}**`;
-        
+
         setNoteContent(beforeText + formattedText + afterText);
       }
     }
@@ -218,7 +233,7 @@ export default function Journal() {
   };
 
   // Filter notes based on search query
-  const filteredNotes = notes.filter(note => 
+  const filteredNotes = notes.filter(note =>
     note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     note.content.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -235,9 +250,9 @@ export default function Journal() {
     };
 
     return (
-      <div className="fixed inset-0 cosmic-bg flex flex-col z-[60]">
+      <div className="editor-page-container">
         {/* Minimal Header */}
-        <header className="flex items-center justify-between p-4 bg-transparent">
+        <header className="editor-header">
           <Button
             variant="ghost"
             onClick={handleCloseEditor}
@@ -246,7 +261,7 @@ export default function Journal() {
           >
             <ArrowLeft className="w-6 h-6" />
           </Button>
-          
+
           <div className="text-center">
             {currentNote && (
               <p className="text-sm text-gray-400" data-testid="text-edit-timestamp">
@@ -254,12 +269,12 @@ export default function Journal() {
               </p>
             )}
           </div>
-          
+
           <div className="w-10"></div>
         </header>
 
-        {/* Editor Content */}
-        <main className="flex-1 px-6 pb-20 overflow-hidden">
+        {/* Editor Content - Uses editor-content class for proper scrolling and safe areas */}
+        <main className="editor-content">
           <div className="h-full max-w-4xl mx-auto flex flex-col space-y-4">
             {/* Title input */}
             <input
@@ -267,28 +282,31 @@ export default function Journal() {
               value={noteTitle}
               onChange={(e) => setNoteTitle(e.target.value)}
               placeholder="Title"
-              className="w-full bg-transparent border-none text-xl font-medium text-white placeholder:text-gray-500 focus:outline-none py-2"
+              className="w-full bg-transparent border-none text-xl font-medium text-white placeholder:text-gray-500 focus:outline-none py-2 flex-shrink-0"
               data-testid="input-note-title"
             />
 
             {/* Content textarea */}
-            <div className="flex-1">
+            <div className="flex-1 min-h-0">
               <Textarea
+                ref={textareaRef}
                 value={noteContent}
                 onChange={(e) => handleContentChange(e.target.value)}
                 placeholder="Write your thoughts..."
                 className="w-full h-full bg-transparent border-none text-white placeholder:text-gray-500 text-base leading-relaxed resize-none focus:outline-none p-0"
                 data-testid="input-note-content"
-                style={{ minHeight: 'calc(100vh - 200px)' }}
+                style={{
+                  minHeight: 'calc(100vh - 200px)'
+                }}
               />
             </div>
           </div>
         </main>
 
-        {/* Bottom Toolbar */}
-        <footer className="fixed bottom-0 left-0 right-0 bg-gray-900/80 backdrop-blur-sm border-t border-gray-700/50 px-6 py-4 z-70">
+        {/* Bottom Toolbar - Uses editor-footer class for proper positioning */}
+        <footer className="editor-footer">
           <div className="max-w-4xl mx-auto flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-3">
               <Button
                 onClick={handleFormatText}
                 variant="ghost"
@@ -319,7 +337,7 @@ export default function Journal() {
                 <Redo className="w-5 h-5" />
               </Button>
             </div>
-            
+
             <Button
               onClick={handleSaveNote}
               disabled={!noteContent.trim()}
@@ -331,7 +349,7 @@ export default function Journal() {
               <Check className="w-5 h-5" />
             </Button>
           </div>
-          
+
           {/* Save status message */}
           {saveMessage && (
             <div className="text-center mt-2">
@@ -346,7 +364,7 @@ export default function Journal() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg flex flex-col">
+    <div className="page-container flex flex-col">
       {/* Header */}
       <header className="text-center py-8 px-6">
         <h2 className="text-2xl font-semibold text-cyan-500 mb-2" data-testid="title-journal">
@@ -355,7 +373,7 @@ export default function Journal() {
         <p className="text-gray-400 mb-6" data-testid="text-journal-subtitle">
           Record your insights and reflections
         </p>
-        
+
         {/* Search Bar */}
         <div className="max-w-md mx-auto relative">
           <div className="relative">
@@ -413,11 +431,11 @@ export default function Journal() {
                           <MoreVertical className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent 
-                        align="end" 
+                      <DropdownMenuContent
+                        align="end"
                         className="bg-gray-800 border-gray-700"
                       >
-                        <DropdownMenuItem 
+                        <DropdownMenuItem
                           onClick={() => handleEditNote(note)}
                           className="text-gray-300 hover:text-white focus:text-white"
                           data-testid={`edit-note-${note.id}`}
@@ -425,7 +443,7 @@ export default function Journal() {
                           <Edit className="w-4 h-4 mr-2" />
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem 
+                        <DropdownMenuItem
                           onClick={() => handleShareNote(note)}
                           className="text-gray-300 hover:text-white focus:text-white"
                           data-testid={`share-note-${note.id}`}
@@ -433,7 +451,7 @@ export default function Journal() {
                           <Share className="w-4 h-4 mr-2" />
                           Share
                         </DropdownMenuItem>
-                        <DropdownMenuItem 
+                        <DropdownMenuItem
                           onClick={() => handleDeleteNote(note.id)}
                           className="text-red-400 hover:text-red-300 focus:text-red-300"
                           data-testid={`delete-note-${note.id}`}
@@ -444,11 +462,11 @@ export default function Journal() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
-                  
+
                   <p className="text-gray-300 leading-relaxed mb-3 line-clamp-3">
                     {note.content}
                   </p>
-                  
+
                   <div className="text-xs text-gray-500">
                     Created: {note.createdAt.toLocaleDateString()} at {note.createdAt.toLocaleTimeString()}
                     {note.updatedAt > note.createdAt && (

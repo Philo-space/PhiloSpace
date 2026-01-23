@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft, Send } from "lucide-react";
@@ -6,6 +6,7 @@ import DialogueBubble from "@/components/dialogue-bubble";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAiDialogue } from "@/hooks/use-ai-dialogue";
+import { useKeyboard } from "@/hooks/use-keyboard";
 
 const categoryInfo = {
   universe: {
@@ -21,7 +22,7 @@ const categoryInfo = {
     description: "Stars are the universe's great furnaces—massive spheres of plasma where gravity and nuclear fusion engage in a billion-year balancing act. In their cores, hydrogen transforms into helium at millions of degrees, generating the light that travels across vast distances to reach us. Each star's architecture depends on its mass: some burn steady for billions of years like our Sun, while others live fast and die dramatically as supernovas, scattering heavy elements that become the building blocks for planets and life. What feelings arise when you think about starlight touching your skin?"
   },
   planets: {
-    name: "Planets", 
+    name: "Planets",
     description: "Planets are cosmic laboratories where matter organizes itself into complex, layered systems. Each planet's architecture reflects its formation history—rocky cores, flowing mantles, protective atmospheres, and dynamic surfaces shaped by geology, weather, and sometimes life itself. From Mercury's extreme temperature swings to Jupiter's storm systems larger than Earth, each world represents a unique experiment in how gravity, chemistry, and energy can create stable yet dynamic systems. What makes Earth's architecture so special for life?"
   },
   world: {
@@ -37,7 +38,7 @@ const categoryInfo = {
     description: "Nature is the great interconnected web where every element—from soil microbes to towering trees, from flowing rivers to migrating animals—participates in cycles of energy and matter. Its architecture operates on principles of balance, adaptation, and renewal, where waste from one process becomes food for another. Seasons, food webs, nutrient cycles, and ecological succession create a self-regulating system that has sustained itself for billions of years. When you're in nature, what do you sense about these invisible connections?"
   },
   "animal-kingdom": {
-    name: "Animal Kingdom", 
+    name: "Animal Kingdom",
     description: "The animal kingdom represents life's architectural diversity—millions of solutions to the challenges of movement, feeding, reproduction, and survival. From the microscopic rotifer to the blue whale, each species embodies a unique blueprint for navigating their environment. Social structures, hunting strategies, communication systems, and survival adaptations reveal the endless creativity of evolutionary architecture. Whether it's the complex society of ants or the emotional intelligence of elephants, animals demonstrate that consciousness takes many forms. What animal behavior most fascinates you?"
   },
   fauna: {
@@ -57,7 +58,7 @@ const categoryInfo = {
     description: "Science is humanity's systematic architecture for understanding reality—a method of asking questions, forming hypotheses, testing ideas, and building reliable knowledge about how the world works. Its structure includes observation, experimentation, peer review, and the gradual construction of theories that explain ever-wider ranges of phenomena. From the scientific revolution to quantum mechanics to climate science, this architecture of inquiry has revealed the hidden patterns governing everything from atoms to galaxies. What questions about reality most intrigue you?"
   },
   society: {
-    name: "Society", 
+    name: "Society",
     description: "Society is the collective architecture humans create to live together—institutions, norms, laws, and shared meanings that coordinate individual actions into larger patterns of cooperation and conflict. Its structure includes families, communities, organizations, and governments, all held together by agreements about how we should treat each other and share resources. Social architecture is constantly evolving, shaped by technology, ideas, crises, and the ongoing negotiation between individual freedom and collective needs. What aspects of society do you find most puzzling or inspiring?"
   },
   states: {
@@ -85,7 +86,7 @@ const categoryInfo = {
     description: "Psychology is the architecture of understanding how minds work—the scientific study of behavior, thought, emotion, and experience. Its structure includes various schools of thought, research methods, and therapeutic approaches that attempt to map the inner landscape of human experience. From cognitive processes to unconscious motivations, from individual development to social behavior, psychology seeks to understand the patterns that govern how we think, feel, and act. The field reveals that our inner world operates according to discoverable principles, yet remains wonderfully complex and individual. What aspects of human psychology most intrigue you?"
   },
   mystery: {
-    name: "Mystery", 
+    name: "Mystery",
     description: "Mystery is the architecture of the unknown—the vast realm of what we don't yet understand, may never understand, or perhaps cannot understand with our current ways of knowing. Its structure includes the questions that keep us awake at night, the phenomena that science cannot yet explain, the depths of consciousness, the nature of existence itself, and the possibility that reality is far stranger than we imagine. Mystery is not the absence of knowledge but the presence of wonder—the recognition that every answer opens new questions. What mysteries call to you most strongly?"
   }
 };
@@ -93,20 +94,32 @@ const categoryInfo = {
 export default function ArchitectureCategory() {
   const [, setLocation] = useLocation();
   const [input, setInput] = useState("");
+  const { isVisible: isKeyboardVisible, keyboardHeight } = useKeyboard();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const pathParts = window.location.pathname.split('/');
   const categoryId = pathParts[pathParts.length - 1] as keyof typeof categoryInfo;
-  
+
   const category = categoryInfo[categoryId];
-  
+
   const {
     messages,
     sendMessage,
     isLoading
   } = useAiDialogue(`architecture-${categoryId}`);
 
+
+
+  // Auto-scroll to bottom when messages change or keyboard appears
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isKeyboardVisible]);
+
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
-    
+
     const userMessage = input.trim();
     setInput("");
     await sendMessage(userMessage);
@@ -128,21 +141,23 @@ export default function ArchitectureCategory() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg text-white flex flex-col">
+    <div
+      className="min-h-screen cosmic-bg text-white flex flex-col"
+    >
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800">
-        <button 
+        <button
           onClick={handleBack}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        
+
         <h1 className="text-xl font-semibold text-cyan-500" data-testid="title-category">
           {category.name}
         </h1>
-        
+
         <div className="w-20" />
       </header>
 
@@ -164,7 +179,7 @@ export default function ArchitectureCategory() {
       )}
 
       {/* Messages */}
-      <main className="flex-1 overflow-y-auto pb-20">
+      <main className="flex-1 overflow-y-auto" style={{ paddingBottom: '140px' }}>
         <div className="p-6 space-y-6">
           <div className="max-w-4xl mx-auto space-y-6">
             {messages.map((message, index) => (
@@ -175,9 +190,9 @@ export default function ArchitectureCategory() {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
               >
-                <DialogueBubble 
-                  className={message.role === 'user' 
-                    ? 'bg-gray-700 max-w-md' 
+                <DialogueBubble
+                  className={message.role === 'user'
+                    ? 'bg-gray-700 max-w-md'
                     : 'bg-gradient-to-br from-cyan-900/20 to-blue-800/20 border border-cyan-500/20 max-w-2xl'
                   }
                 >
@@ -187,7 +202,7 @@ export default function ArchitectureCategory() {
                 </DialogueBubble>
               </motion.div>
             ))}
-            
+
             {isLoading && (
               <motion.div
                 initial={{ opacity: 0 }}
@@ -198,36 +213,49 @@ export default function ArchitectureCategory() {
                   <div className="flex items-center space-x-2">
                     <div className="flex space-x-1">
                       <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" />
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}} />
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}} />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
                     </div>
                     <span className="text-gray-400 text-sm">Exploring...</span>
                   </div>
                 </DialogueBubble>
               </motion.div>
             )}
+            <div ref={messagesEndRef} />
           </div>
         </div>
       </main>
 
-      {/* Input - Fixed positioning */}
-      <footer className="fixed bottom-0 left-0 right-0 p-4 pb-20 bg-gradient-to-t from-gray-900 via-gray-900/95 to-gray-900/80 border-t border-gray-800 backdrop-blur-sm">
+      {/* Input Bar - Fixed at bottom, KeyboardResize.Body handles positioning */}
+      <footer
+        className="fixed left-0 right-0 p-4 bg-gradient-to-t from-gray-900 via-gray-900/95 to-gray-900/80 border-t border-gray-800 backdrop-blur-sm z-50"
+        style={{
+          bottom: 0,
+          paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))'
+        }}
+      >
         <div className="max-w-4xl mx-auto">
           <div className="flex items-end space-x-4">
             <div className="flex-1">
               <Textarea
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
+                onFocus={() => {
+                  setTimeout(() => {
+                    inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 300);
+                }}
                 placeholder={`Explore ${category.name} further...`}
                 className="min-h-[100px] bg-gray-800/50 border-gray-700 text-white placeholder:text-gray-400 resize-none"
                 data-testid="input-message"
               />
             </div>
-            <Button 
+            <Button
               onClick={handleSend}
               disabled={!input.trim() || isLoading}
-              className="bg-gradient-to-r from-cyan-600 to-blue-500 hover:from-cyan-500 hover:to-blue-400 text-white px-6 py-3 h-12"
+              className="bg-gradient-to-r from-cyan-600 to-blue-500 hover:from-cyan-500 hover:to-blue-400 text-white px-6 py-3 h-12 self-end"
               data-testid="button-send"
             >
               <Send className="w-5 h-5" />

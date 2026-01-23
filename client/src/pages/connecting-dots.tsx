@@ -17,7 +17,7 @@ export default function ConnectingDots() {
     <div className="min-h-screen cosmic-bg text-white flex flex-col relative overflow-hidden">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-gray-800 relative z-10">
-        <button 
+        <button
           onClick={handleBack}
           className="flex items-center text-gray-400 hover:text-cyan-500 transition-colors"
           data-testid="button-back"
@@ -51,21 +51,21 @@ export default function ConnectingDots() {
           className="flex justify-center mb-8"
         >
           <motion.button
-            animate={{ 
+            animate={{
               scale: [1, 1.2, 1],
               opacity: [0.7, 1, 0.7]
             }}
-            transition={{ 
+            transition={{
               duration: 2,
               repeat: Infinity,
               ease: "easeInOut"
             }}
             onClick={handleDotClick}
-            className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+            className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300"
             data-testid="button-connecting-dot"
           />
         </motion.div>
-        
+
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

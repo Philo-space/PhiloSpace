@@ -14,7 +14,7 @@ const philosophers = [
     quote: "You cannot step twice into the same river. But if everything changes, what remains constant in your identity?"
   },
   {
-    id: "zhuangzi", 
+    id: "zhuangzi",
     name: "Zhuangzi",
     description: "The Daoist master of transformation",
     quote: "Once Zhuangzi dreamt he was a butterfly. Upon waking, he wondered: am I a man who dreamt of being a butterfly, or a butterfly dreaming of being a man?"
@@ -47,8 +47,8 @@ export default function PhilosophersSure() {
       <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={() => setLocation("/why-inquiry")}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back"
@@ -74,12 +74,12 @@ export default function PhilosophersSure() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-3xl font-bold text-cosmic-cyan mb-6" 
+                className="text-3xl font-bold text-cosmic-cyan mb-6"
                 data-testid="text-great-thinking"
               >
                 Great. Thinking itself can be delusional.
               </motion.h2>
-              
+
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -99,7 +99,7 @@ export default function PhilosophersSure() {
               >
                 Let's dive in
               </motion.p>
-              
+
               {/* Animated dot */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -108,21 +108,21 @@ export default function PhilosophersSure() {
                 className="flex justify-center mb-8"
               >
                 <motion.button
-                  animate={{ 
+                  animate={{
                     scale: [1, 1.2, 1],
                     opacity: [0.7, 1, 0.7]
                   }}
-                  transition={{ 
+                  transition={{
                     duration: 2,
                     repeat: Infinity,
                     ease: "easeInOut"
                   }}
                   onClick={() => setShowPhilosophers(true)}
-                  className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+                  className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300"
                   data-testid="button-intro-dot"
                 />
               </motion.div>
-              
+
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -143,8 +143,8 @@ export default function PhilosophersSure() {
     <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           onClick={() => goBack()}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"

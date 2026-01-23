@@ -12,6 +12,8 @@ export function useCapacitorIntegration() {
         await StatusBar.setBackgroundColor({ color: '#0B0F1C' });
 
         // Configure keyboard
+        // Using 'body' resize mode - Capacitor automatically resizes the body when keyboard appears
+        // This is more reliable on native devices than manual control
         await Keyboard.setAccessoryBarVisible({ isVisible: false });
         await Keyboard.setStyle({ style: KeyboardStyle.Dark });
         await Keyboard.setResizeMode({ mode: KeyboardResize.Body });
@@ -21,14 +23,8 @@ export function useCapacitorIntegration() {
           console.log('App state changed. Is active?', isActive);
         });
 
-        // Handle back button on Android
-        App.addListener('backButton', ({ canGoBack }) => {
-          if (!canGoBack) {
-            App.exitApp();
-          } else {
-            window.history.back();
-          }
-        });
+        // Note: Back button handling is now done by useBackButtonHandler hook
+        // which properly integrates with wouter navigation
 
       } catch (error) {
         console.log('Capacitor not available or error:', error);

@@ -19,14 +19,14 @@ export default function Uncertainty() {
       quote: "You know, that you know nothing. But how do you know that?"
     },
     {
-      name: "Descartes", 
+      name: "Descartes",
       id: "uncertainty-descartes",
       description: "The thinker of existence",
       quote: "I think, therefore I am. But do you really think that you think, therefore you are?"
     },
     {
       name: "Buddha",
-      id: "uncertainty-buddha", 
+      id: "uncertainty-buddha",
       description: "The observer of mind",
       quote: "The mind is everything. What you think you become. However, have you ever been observing what you are becoming?"
     },
@@ -43,8 +43,8 @@ export default function Uncertainty() {
       <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={() => goBack()}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back"
@@ -74,7 +74,7 @@ export default function Uncertainty() {
             >
               Uncertainty
             </motion.h2>
-            
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -93,16 +93,16 @@ export default function Uncertainty() {
               className="flex justify-center mb-8"
             >
               <motion.div
-                animate={{ 
+                animate={{
                   scale: [1, 1.2, 1],
                   opacity: [0.7, 1, 0.7]
                 }}
-                transition={{ 
+                transition={{
                   duration: 2,
                   repeat: Infinity,
                   ease: "easeInOut"
                 }}
-                className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50"
+                className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50"
                 data-testid="pulsating-dot"
               />
             </motion.div>
@@ -112,20 +112,18 @@ export default function Uncertainty() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <div className="bg-cosmic-blue/20 border border-cosmic-cyan/30 rounded-2xl p-8 backdrop-blur-sm">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setShowPhilosophers(true)}
-                  className="text-xl text-center text-soft-white transition-colors w-full"
-                  data-testid="button-click-here"
-                >
-                  Please, 
-                  <span className="text-cosmic-cyan hover:text-cosmic-teal underline mx-2 transition-colors">
-                    click here
-                  </span>
-                </motion.button>
-              </div>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowPhilosophers(true)}
+                className="text-xl text-center text-soft-white transition-colors w-full"
+                data-testid="button-click-here"
+              >
+                Please,
+                <span className="text-cosmic-cyan hover:text-cosmic-teal underline mx-2 transition-colors">
+                  click here
+                </span>
+              </motion.button>
             </motion.div>
           </motion.div>
         </main>
@@ -137,8 +135,8 @@ export default function Uncertainty() {
     <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           onClick={() => goBack()}
           className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
           data-testid="button-back"

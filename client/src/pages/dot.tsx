@@ -17,7 +17,7 @@ export default function Dot() {
     <div className="min-h-screen cosmic-bg text-white flex flex-col relative overflow-hidden">
       {/* Header */}
       <header className="flex items-center justify-between p-8 border-b border-gray-700/30 relative z-10">
-        <button 
+        <button
           onClick={handleBack}
           className="icon-nav hover-lift tap-scale p-2 rounded-lg"
           data-testid="button-back"
@@ -54,21 +54,21 @@ export default function Dot() {
           className="flex justify-center mb-8"
         >
           <motion.button
-            animate={{ 
+            animate={{
               scale: [1, 1.2, 1],
               opacity: [0.7, 1, 0.7]
             }}
-            transition={{ 
+            transition={{
               duration: 2,
               repeat: Infinity,
               ease: "easeInOut"
             }}
             onClick={handleDotClick}
-            className="w-16 h-16 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50 hover:shadow-blue-500/80 transition-all duration-300"
+            className="w-16 h-16 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300"
             data-testid="button-universe-dot"
           />
         </motion.div>
-        
+
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

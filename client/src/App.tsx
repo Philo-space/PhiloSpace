@@ -7,6 +7,9 @@ import { useState, useEffect } from "react";
 import { WelcomeScreen } from "@/components/WelcomeScreen";
 import { useCapacitorIntegration } from "@/components/CapacitorIntegration";
 import { initializePrivacy } from "@/lib/privacy";
+import { useBackButtonHandler, resetNavigationStack } from "@/hooks/use-back-button";
+import { useKeyboard } from "@/hooks/use-keyboard";
+import { Capacitor } from "@capacitor/core";
 
 import Home from "@/pages/home";
 
@@ -42,19 +45,27 @@ import Dialogue from "@/pages/dialogue";
 import Journal from "@/pages/journal";
 import Library from "@/pages/library";
 import Profile from "@/pages/profile";
+import TermsOfService from "@/pages/terms-of-service";
+import PrivacyPolicy from "@/pages/privacy-policy";
 import NotFound from "@/pages/not-found";
 import BottomNavigation from "@/components/bottom-navigation";
 import UncertaintyDialogue from "@/pages/uncertainty-dialogue";
 
 function Router() {
   const [location, setLocation] = useLocation();
-  
+
+  // Initialize back button handler for Android
+  useBackButtonHandler();
+
   useEffect(() => {
     // Force navigation to home on app restart (when component mounts)
     // Only redirect if not already on home page
     if (location !== '/') {
       setLocation('/');
     }
+
+    // Reset navigation stack to start fresh
+    resetNavigationStack();
   }, []); // Empty dependency array ensures this runs only once on mount
 
   return (
@@ -92,6 +103,8 @@ function Router() {
       <Route path="/journal" component={Journal} />
       <Route path="/library" component={Library} />
       <Route path="/profile" component={Profile} />
+      <Route path="/terms-of-service" component={TermsOfService} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -100,14 +113,25 @@ function Router() {
 function App() {
   // Initialize Capacitor integration
   useCapacitorIntegration();
-  
+
   const [isStandalone, setIsStandalone] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
+  const { isVisible: isKeyboardVisible } = useKeyboard();
+  const [location] = useLocation();
+
+  // Check if current route is a dialogue page
+  const isDialoguePage = location.includes('/dialogue') ||
+    location.includes('/socrates-dialogue') ||
+    location.includes('/foundation-dialogue') ||
+    location.includes('/scientific-dialogue') ||
+    location.includes('/systemic-dialogue') ||
+    location.includes('/critical-dialogue') ||
+    location.includes('/uncertainty-dialogue');
 
   useEffect(() => {
     // Check if app is running as PWA
     setIsStandalone(window.matchMedia('(display-mode: standalone)').matches);
-    
+
     // Initialize privacy and security for independent operation
     initializePrivacy();
   }, []);
@@ -122,12 +146,36 @@ function App() {
     );
   }
 
+  const isNative = Capacitor.isNativePlatform();
+
+  // For dialogue pages, use fixed position with no scroll - all scrolling happens inside the dialogue component
+  const containerStyle = isDialoguePage
+    ? {
+      position: 'fixed' as const,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      overflow: 'hidden' as const,
+    }
+    : {
+      height: isNative ? '100%' : '100vh',
+      minHeight: isNative ? '100%' : '100vh',
+      display: 'flex',
+      flexDirection: 'column' as const,
+      position: 'relative' as const,
+      overflow: 'auto' as const,
+    };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className={`min-h-screen cosmic-bg text-soft-white ${isStandalone ? 'pb-safe' : ''}`}>
+        <div
+          className={`cosmic-bg text-soft-white ${isStandalone ? 'pb-safe' : ''}`}
+          style={containerStyle}
+        >
           <Router />
-          <BottomNavigation />
+          {!isDialoguePage && !isKeyboardVisible && <BottomNavigation />}
           <Toaster />
         </div>
       </TooltipProvider>

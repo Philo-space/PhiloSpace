@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
       backgroundColor: '#0B0F1C'
     },
     Keyboard: {
-      resize: 'body',
+      resize: 'none',
       style: 'dark'
     }
   }

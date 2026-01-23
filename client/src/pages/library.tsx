@@ -1,26 +1,28 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { PrivacyManager } from "@/lib/privacy";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  ArrowLeft, 
-  History, 
-  GitBranch, 
-  MoreVertical, 
-  Share, 
-  Trash2, 
+import {
+  ArrowLeft,
+  History,
+  GitBranch,
+  MoreVertical,
+  Share,
+  Trash2,
   FileDown,
   MessageCircle,
   Download,
   FileText,
-  Users
+  Users,
+  MessageSquare
 } from "lucide-react";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import DialogueBubble from "@/components/dialogue-bubble";
 import { Button } from "@/components/ui/button";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -126,17 +128,52 @@ export default function Library() {
     deleteDialogue(dialogueId);
   };
 
+  const [, setLocation] = useLocation();
+
   const handleBack = () => {
-    if (currentSection !== 'main') {
+    if (selectedDialogue) {
+      setSelectedDialogue(null);
+    } else if (currentSection !== 'main') {
       setCurrentSection('main');
     } else {
       goBack();
     }
   };
 
+  // Continue dialogue - navigate to dialogue page with saved messages for continuation
+  const handleContinueDialogue = (dialogue: SavedDialogue) => {
+    const storage = PrivacyManager.getSecureStorage();
+
+    // Set flag indicating user came from history - for navigation back
+    storage.setItem('philoSpace_cameFromHistory', 'true');
+
+    // Save the messages to continue from - the dialogue page will load these
+    storage.setItem('philoSpace_continueMessages', JSON.stringify(dialogue.messages));
+    storage.setItem('philoSpace_continuePhilosopherId', dialogue.philosopherId);
+
+    // Navigate to the appropriate dialogue page based on the philosopher ID
+    const philosopherId = dialogue.philosopherId;
+
+    if (philosopherId.startsWith('foundation-')) {
+      setLocation(`/foundation-dialogue/${philosopherId.replace('foundation-', '')}`);
+    } else if (philosopherId.startsWith('scientific-')) {
+      setLocation(`/scientific-dialogue/${philosopherId.replace('scientific-', '')}`);
+    } else if (philosopherId.startsWith('architecture-')) {
+      setLocation(`/architecture-dialogue/${philosopherId.replace('architecture-', '')}`);
+    } else if (philosopherId.startsWith('systemic-')) {
+      setLocation(`/systemic-dialogue/${philosopherId.replace('systemic-', '')}`);
+    } else if (philosopherId.startsWith('critical-')) {
+      setLocation(`/critical-dialogue/${philosopherId.replace('critical-', '')}`);
+    } else if (philosopherId.startsWith('uncertainty-')) {
+      setLocation(`/uncertainty-dialogue/${philosopherId}`);
+    } else {
+      setLocation(`/dialogue/${philosopherId}`);
+    }
+  };
+
   const handleShareDialogue = (dialogue: SavedDialogue) => {
-    const shareText = `Dialogue with ${dialogue.philosopherName}:\n\n` + 
-      dialogue.messages.map(msg => 
+    const shareText = `Dialogue with ${dialogue.philosopherName}:\n\n` +
+      dialogue.messages.map(msg =>
         `${msg.role === 'user' ? 'You' : dialogue.philosopherName}: ${msg.content}`
       ).join('\n\n');
 
@@ -154,7 +191,7 @@ export default function Library() {
     const content = `DIALOGUE WITH ${dialogue.philosopherName.toUpperCase()}\n` +
       `Section: ${dialogue.section}\n` +
       `Date: ${dialogue.createdAt.toLocaleDateString()}\n\n` +
-      dialogue.messages.map(msg => 
+      dialogue.messages.map(msg =>
         `${msg.role === 'user' ? 'YOU' : dialogue.philosopherName.toUpperCase()}:\n${msg.content}\n\n`
       ).join('');
 
@@ -292,7 +329,7 @@ export default function Library() {
 
     dialogues.forEach(dialogue => {
       const key = `${dialogue.philosopherName}-${dialogue.section}`;
-      
+
       if (!philosopherMap.has(key)) {
         philosopherMap.set(key, {
           philosopher: dialogue.philosopherName,
@@ -306,7 +343,7 @@ export default function Library() {
       }
 
       const influence = philosopherMap.get(key)!;
-      
+
       // Extract philosophical elements from all messages in the dialogue
       dialogue.messages.forEach(message => {
         const elements = extractPhilosophicalElements(message.content);
@@ -332,9 +369,9 @@ export default function Library() {
           const sharedConcepts = influence.concepts.filter(concept => other.concepts.includes(concept));
           const sharedThemes = influence.themes.filter(theme => other.themes.includes(theme));
           const sharedMethods = influence.methods.filter(method => other.methods.includes(method));
-          
+
           const totalShared = sharedIdeas.length + sharedConcepts.length + sharedThemes.length + sharedMethods.length;
-          
+
           if (totalShared > 0) {
             // Determine primary connection type
             let connectionType = 'General';
@@ -362,7 +399,7 @@ export default function Library() {
           }
         }
       });
-      
+
       // Sort connections by strength
       influence.connections.sort((a, b) => b.strength - a.strength);
       influence.connections = influence.connections.slice(0, 4); // Top 4 connections
@@ -463,7 +500,7 @@ export default function Library() {
           </header>
 
           {/* Messages */}
-          <main className="flex-1 p-6 pb-24 overflow-y-auto">
+          <main className="flex-1 p-6 pb-40 overflow-y-auto">
             <div className="max-w-2xl mx-auto space-y-6">
               {selectedDialogue.messages.map((message, index) => (
                 <motion.div
@@ -474,19 +511,17 @@ export default function Library() {
                 >
                   <DialogueBubble>
                     <div className="flex items-start space-x-4">
-                      <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${
-                        message.role === 'user' 
-                          ? 'bg-gradient-to-br from-gray-600 to-gray-700' 
-                          : `bg-gradient-to-br from-${getSectionColor(selectedDialogue.section)}-500 to-${getSectionColor(selectedDialogue.section)}-600`
-                      }`}>
+                      <div className={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center ${message.role === 'user'
+                        ? 'bg-gradient-to-br from-gray-600 to-gray-700'
+                        : `bg-gradient-to-br from-${getSectionColor(selectedDialogue.section)}-500 to-${getSectionColor(selectedDialogue.section)}-600`
+                        }`}>
                         <span className="text-white font-bold text-sm">
                           {message.role === 'user' ? 'Y' : selectedDialogue.philosopherName.charAt(0)}
                         </span>
                       </div>
                       <div className="flex-1">
-                        <h4 className={`font-semibold mb-2 ${
-                          message.role === 'user' ? 'text-soft-white/70' : `text-${getSectionColor(selectedDialogue.section)}-500`
-                        }`}>
+                        <h4 className={`font-semibold mb-2 ${message.role === 'user' ? 'text-soft-white/70' : `text-${getSectionColor(selectedDialogue.section)}-500`
+                          }`}>
                           {message.role === 'user' ? 'You' : selectedDialogue.philosopherName}
                         </h4>
                         <div className="text-soft-white/90 leading-relaxed space-y-4" data-testid={`message-${index}`}>
@@ -508,6 +543,28 @@ export default function Library() {
               ))}
             </div>
           </main>
+
+          {/* Continue Dialogue Button - Fixed above bottom navigation */}
+          <div
+            className="fixed left-0 right-0 p-4 bg-gradient-to-t from-cosmic-black via-cosmic-black/95 to-transparent"
+            style={{
+              bottom: 'calc(4.5rem + env(safe-area-inset-bottom, 0px))',
+              paddingBottom: 'env(safe-area-inset-bottom, 0.5rem)'
+            }}
+          >
+            <div className="max-w-2xl mx-auto">
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => handleContinueDialogue(selectedDialogue)}
+                className="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white font-semibold rounded-xl shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all duration-300 flex items-center justify-center space-x-3"
+                data-testid="button-continue-dialogue"
+              >
+                <MessageSquare className="w-5 h-5" />
+                <span>Continue Dialogue</span>
+              </motion.button>
+            </div>
+          </div>
         </div>
       );
     }
@@ -516,8 +573,8 @@ export default function Library() {
       <div className="min-h-screen cosmic-bg flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={handleBack}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back-to-library"
@@ -573,7 +630,7 @@ export default function Library() {
                           </p>
                         </div>
                       </div>
-                      
+
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                           <Button
@@ -585,11 +642,11 @@ export default function Library() {
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent 
-                          align="end" 
+                        <DropdownMenuContent
+                          align="end"
                           className="bg-cosmic-blue/90 border-cosmic-cyan/30 backdrop-blur-sm"
                         >
-                          <DropdownMenuItem 
+                          <DropdownMenuItem
                             onClick={(e) => {
                               e.stopPropagation();
                               handleShareDialogue(dialogue);
@@ -600,14 +657,14 @@ export default function Library() {
                             <Share className="w-4 h-4 mr-2" />
                             Share
                           </DropdownMenuItem>
-                          
+
                           <DropdownMenuSub>
                             <DropdownMenuSubTrigger className="text-soft-white hover:text-cosmic-cyan focus:text-cosmic-cyan">
                               <FileDown className="w-4 h-4 mr-2" />
                               Export
                             </DropdownMenuSubTrigger>
                             <DropdownMenuSubContent className="bg-cosmic-blue/90 border-cosmic-cyan/30 backdrop-blur-sm">
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   exportToDoc(dialogue);
@@ -618,7 +675,7 @@ export default function Library() {
                                 <FileText className="w-4 h-4 mr-2" />
                                 Doc
                               </DropdownMenuItem>
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   exportToPdf(dialogue);
@@ -631,8 +688,8 @@ export default function Library() {
                               </DropdownMenuItem>
                             </DropdownMenuSubContent>
                           </DropdownMenuSub>
-                          
-                          <DropdownMenuItem 
+
+                          <DropdownMenuItem
                             onClick={(e) => {
                               e.stopPropagation();
                               handleDeleteDialogue(dialogue.id);
@@ -646,14 +703,14 @@ export default function Library() {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
-                    
+
                     <div className="text-sm text-soft-white/70 mb-3">
-                      Last message: {dialogue.messages.length > 0 && 
-                        dialogue.messages[dialogue.messages.length - 1].content.substring(0, 100) + 
+                      Last message: {dialogue.messages.length > 0 &&
+                        dialogue.messages[dialogue.messages.length - 1].content.substring(0, 100) +
                         (dialogue.messages[dialogue.messages.length - 1].content.length > 100 ? '...' : '')
                       }
                     </div>
-                    
+
                     <div className="text-xs text-cosmic-cyan/50">
                       Started: {dialogue.createdAt.toLocaleDateString()} at {dialogue.createdAt.toLocaleTimeString()}
                     </div>
@@ -675,8 +732,8 @@ export default function Library() {
       <div className="min-h-screen cosmic-bg flex flex-col">
         {/* Header */}
         <header className="flex items-center justify-between p-6 border-b border-cosmic-blue/30">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={handleBack}
             className="flex items-center text-cosmic-cyan hover:text-cosmic-teal transition-colors"
             data-testid="button-back-to-library"
@@ -746,7 +803,7 @@ export default function Library() {
                         <div className="space-y-3">
                           <h4 className="text-sm font-semibold text-soft-white/90">Connected to:</h4>
                           {influence.connections.map((connection, connIndex) => (
-                            <div 
+                            <div
                               key={connIndex}
                               className="bg-cosmic-blue/10 rounded-lg p-4 border border-cosmic-cyan/20"
                             >
@@ -763,7 +820,7 @@ export default function Library() {
                                   </span>
                                 </div>
                               </div>
-                              
+
                               {connection.sharedElements.ideas.length > 0 && (
                                 <div className="mb-2">
                                   <span className="text-xs font-medium text-blue-400">Ideas: </span>
@@ -773,7 +830,7 @@ export default function Library() {
                                   </span>
                                 </div>
                               )}
-                              
+
                               {connection.sharedElements.concepts.length > 0 && (
                                 <div className="mb-2">
                                   <span className="text-xs font-medium text-purple-400">Concepts: </span>
@@ -783,7 +840,7 @@ export default function Library() {
                                   </span>
                                 </div>
                               )}
-                              
+
                               {connection.sharedElements.themes.length > 0 && (
                                 <div className="mb-2">
                                   <span className="text-xs font-medium text-green-400">Themes: </span>
@@ -793,7 +850,7 @@ export default function Library() {
                                   </span>
                                 </div>
                               )}
-                              
+
                               {connection.sharedElements.methods.length > 0 && (
                                 <div>
                                   <span className="text-xs font-medium text-yellow-400">Methods: </span>

@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link } from 'wouter';
+import { useState, useEffect, useRef } from 'react';
+import { useParams, Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, Send } from 'lucide-react';
 import { useAiDialogue } from '@/hooks/use-ai-dialogue';
+import { PrivacyManager } from '@/lib/privacy';
+import { useKeyboard } from '@/hooks/use-keyboard';
+import { Capacitor } from '@capacitor/core';
 
 const uncertaintyPhilosophers: Record<string, {
   name: string;
@@ -26,7 +29,7 @@ Your responses should:
 - Keep responses authentic to your character and time period`
   },
   'uncertainty-descartes': {
-    name: 'Descartes', 
+    name: 'Descartes',
     initialQuestion: 'I think, therefore I am. But do you really think that you think, therefore you are?',
     personality: `You are René Descartes. You approach everything through methodical doubt and systematic skepticism. You seek absolute certainty by doubting everything that can be doubted until you reach indubitable truths.
 
@@ -77,20 +80,59 @@ export default function UncertaintyDialogue() {
   const philosopher = uncertaintyPhilosophers[id as string];
   const [userInput, setUserInput] = useState('');
   const [hasStarted, setHasStarted] = useState(false);
+  const { isVisible: isKeyboardVisible, keyboardHeight } = useKeyboard();
+  const isNative = Capacitor.isNativePlatform();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const { messages, sendMessage, isLoading, setMessages } = useAiDialogue(
     id as string
   );
 
-  // Initialize with philosopher's opening quote
+
+  // Track if we loaded messages from continuation (to prevent overwriting with initial quote)
+  const hasLoadedContinuation = useRef(false);
+
+  // Initialize with philosopher's opening quote ONLY if starting fresh (not continuing)
   useEffect(() => {
-    if (philosopher && messages.length === 0) {
+    const storage = PrivacyManager.getSecureStorage();
+    const continuePhilosopherId = storage.getItem('philoSpace_continuePhilosopherId');
+    const isContinuing = continuePhilosopherId === id;
+
+    // If we're continuing from history, mark it and don't initialize
+    if (isContinuing) {
+      hasLoadedContinuation.current = true;
+      // Clear the continuation flags now that we've checked them
+      storage.removeItem('philoSpace_continueMessages');
+      storage.removeItem('philoSpace_continuePhilosopherId');
+      return;
+    }
+
+    // If messages were loaded from continuation (length > 0), don't initialize
+    if (messages.length > 0) {
+      hasLoadedContinuation.current = true;
+      return;
+    }
+
+    // Only add initial quote if we haven't loaded continuation and messages are empty
+    if (philosopher && messages.length === 0 && !hasLoadedContinuation.current) {
       setMessages([{
         role: 'assistant',
         content: philosopher.initialQuestion
       }]);
     }
-  }, [philosopher, setMessages]);
+  }, [philosopher, messages.length, setMessages, id]);
+
+  // Auto-scroll to bottom when messages change or keyboard appears
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      // On native with KeyboardResize.Body, wait for body resize animation
+      const delay = isNative && isKeyboardVisible ? 300 : 100;
+      setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }, delay);
+    }
+  }, [messages, isKeyboardVisible, isNative]);
 
 
 
@@ -118,115 +160,184 @@ export default function UncertaintyDialogue() {
     );
   }
 
+  const [, setLocation] = useLocation();
+
+  const handleBack = () => {
+    const storage = PrivacyManager.getSecureStorage();
+    const cameFromHistory = storage.getItem('philoSpace_cameFromHistory');
+
+    if (cameFromHistory === 'true') {
+      storage.removeItem('philoSpace_cameFromHistory');
+      setLocation('/library');
+    } else {
+      setLocation('/uncertainty');
+    }
+  };
+
   return (
-    <div className="min-h-screen cosmic-bg text-soft-white flex flex-col">
-      {/* Header */}
-      <header className="flex items-center justify-between p-6">
-        <Link href="/uncertainty">
-          <Button variant="ghost" size="sm" className="text-cosmic-cyan hover:text-cosmic-teal transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-        </Link>
-        
-        <h1 className="text-xl font-semibold text-cosmic-cyan text-center">
-          Dialogue with {philosopher.name}
-        </h1>
-        
-        <div className="w-20"></div> {/* Spacer for centering */}
+    <div
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        background: 'linear-gradient(135deg, #000000 0%, #001a33 50%, #00111f 100%)',
+        color: '#e5e7eb'
+      }}
+    >
+      {/* Header - FIXED at top, NOT scrollable */}
+      <header
+        style={{
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '16px',
+          paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))',
+          paddingLeft: 'calc(16px + env(safe-area-inset-left, 0px))',
+          paddingRight: 'calc(16px + env(safe-area-inset-right, 0px))',
+          backgroundColor: 'rgba(11, 15, 28, 0.95)',
+          zIndex: 10
+        }}
+      >
+        <button
+          onClick={handleBack}
+          className="text-cosmic-cyan hover:text-cosmic-teal p-2 transition-colors"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <h2 className="text-xl font-semibold text-cosmic-cyan" data-testid={`title-dialogue-${id}`}>
+          {philosopher.name}
+        </h2>
+        <div className="w-8"></div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col px-4 py-4">
-        <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col">
-
-          {/* Messages */}
-          <div className="space-y-4 mb-6 max-h-[50vh] overflow-y-auto flex-1 pb-6">
-            {messages.map((message: any, index: number) => (
-              <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <Card className={`max-w-[80%] ${
-                  message.role === 'user' 
-                    ? 'bg-cosmic-cyan/20 border-cosmic-cyan/30' 
-                    : 'bg-cosmic-blue/20 border-cosmic-blue/30'
+      {/* Messages Area - SCROLLABLE */}
+      <div
+        className="scrollable-area"
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehavior: 'contain',
+          touchAction: 'pan-y',
+          padding: '16px',
+          paddingLeft: 'calc(16px + env(safe-area-inset-left, 0px))',
+          paddingRight: 'calc(16px + env(safe-area-inset-right, 0px))'
+        }}
+      >
+        <div className="max-w-4xl mx-auto w-full space-y-4 py-4">
+          {messages.map((message: any, index: number) => (
+            <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <Card className={`max-w-[80%] ${message.role === 'user'
+                ? 'bg-cosmic-cyan/20 border-cosmic-cyan/30'
+                : 'bg-cosmic-blue/20 border-cosmic-blue/30'
                 }`}>
                 <CardContent className="p-4">
-                    {message.role === 'assistant' && (
-                      <div className="flex items-center mb-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center text-cosmic-blue font-semibold text-sm mr-3">
-                          {philosopher.name.charAt(0)}
-                        </div>
-                        <span className="font-medium text-cosmic-cyan">{philosopher.name}</span>
-                      </div>
-                    )}
-                    
-                    {message.role === 'user' && (
-                      <div className="flex items-center justify-end mb-2">
-                        <span className="font-medium text-cosmic-teal mr-3">You</span>
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-teal to-cosmic-cyan flex items-center justify-center text-cosmic-blue font-semibold text-sm">
-                          Y
-                        </div>
-                      </div>
-                    )}
-                    
-                    <p className="text-soft-white/90 whitespace-pre-wrap leading-relaxed">
-                      {message.content}
-                    </p>
-                </CardContent>
-              </Card>
-            </div>
-          ))}
-          
-            {isLoading && (
-              <div className="flex justify-start">
-                <Card className="max-w-[80%] bg-cosmic-blue/20 border-cosmic-blue/30">
-                  <CardContent className="p-4">
+                  {message.role === 'assistant' && (
                     <div className="flex items-center mb-2">
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center text-cosmic-blue font-semibold text-sm mr-3">
                         {philosopher.name.charAt(0)}
                       </div>
                       <span className="font-medium text-cosmic-cyan">{philosopher.name}</span>
                     </div>
-                    <div className="flex space-x-1">
-                      <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce delay-100"></div>
-                      <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce delay-200"></div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-          </div>
+                  )}
 
-          {/* Input Area */}
-          <Card className="bg-gradient-to-r from-cosmic-blue/30 to-cosmic-blue/20 border-cosmic-cyan/40 backdrop-blur-sm shadow-lg shadow-cosmic-cyan/10 mb-20">
-            <CardContent className="p-5">
-              <h4 className="font-semibold text-cosmic-cyan mb-3 text-sm uppercase tracking-wide">Your Response</h4>
-              <div className="flex space-x-4">
-                <Textarea
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder="Share your thoughts and continue the philosophical dialogue..."
-                  className="flex-1 bg-cosmic-blue/30 border-cosmic-cyan/50 text-white placeholder-gray-400 min-h-[90px] resize-none focus:ring-0 focus-visible:ring-0 focus:border-cosmic-cyan focus:shadow-lg focus:shadow-cosmic-cyan/20 transition-all duration-300 rounded-lg"
-                  disabled={isLoading}
-                  data-testid="input-user-message"
-                />
-                <Button
-                  onClick={handleSendMessage}
-                  disabled={!userInput.trim() || isLoading}
-                  size="lg"
-                  className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal hover:from-cosmic-teal hover:to-cosmic-cyan text-cosmic-blue font-semibold self-end px-6 py-3 rounded-lg shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 transform hover:scale-105"
-                  data-testid="button-send-message"
-                >
-                  <Send className="w-5 h-5" />
-                </Button>
-              </div>
-              
-              <div className="mt-3 text-xs text-cosmic-cyan/70 font-medium">
-                Click Send to continue dialogue • Shift+Enter for new line
-              </div>
-            </CardContent>
-          </Card>
+                  {message.role === 'user' && (
+                    <div className="flex items-center justify-end mb-2">
+                      <span className="font-medium text-cosmic-teal mr-3">You</span>
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-teal to-cosmic-cyan flex items-center justify-center text-cosmic-blue font-semibold text-sm">
+                        Y
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-soft-white/90 whitespace-pre-wrap leading-relaxed">
+                    {message.content}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+
+          {isLoading && (
+            <div className="flex justify-start">
+              <Card className="max-w-[80%] bg-cosmic-blue/20 border-cosmic-blue/30">
+                <CardContent className="p-4">
+                  <div className="flex items-center mb-2">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-cyan to-cosmic-teal flex items-center justify-center text-cosmic-blue font-semibold text-sm mr-3">
+                      {philosopher.name.charAt(0)}
+                    </div>
+                    <span className="font-medium text-cosmic-cyan">{philosopher.name}</span>
+                  </div>
+                  <div className="flex space-x-1">
+                    <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce delay-100"></div>
+                    <div className="w-2 h-2 bg-cosmic-cyan rounded-full animate-bounce delay-200"></div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
         </div>
-      </main>
+      </div>
+
+      {/* Input Area - FIXED at bottom, NOT scrollable */}
+      <div
+        style={{
+          flexShrink: 0,
+          padding: '8px 16px',
+          paddingBottom: isKeyboardVisible && isNative
+            ? `${keyboardHeight + 8}px`
+            : 'max(24px, calc(8px + env(safe-area-inset-bottom, 16px)))',
+          paddingLeft: 'calc(16px + env(safe-area-inset-left, 0px))',
+          paddingRight: 'calc(16px + env(safe-area-inset-right, 0px))',
+          backgroundColor: 'rgba(15, 23, 42, 0.95)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderTop: '1px solid rgba(34, 211, 238, 0.2)',
+          zIndex: 50,
+          transition: 'padding-bottom 0.15s ease-out'
+        }}
+      >
+        <Card className="max-w-4xl mx-auto bg-gradient-to-r from-cosmic-blue/40 to-cosmic-blue/30 border-cosmic-cyan/40 shadow-lg shadow-cosmic-cyan/10">
+          <CardContent className="p-4">
+            <h4 className="font-semibold text-cosmic-cyan mb-2 text-sm uppercase tracking-wide">Your Response</h4>
+            <div className="flex space-x-3">
+              <Textarea
+                ref={inputRef}
+                value={userInput}
+                onChange={(e) => setUserInput(e.target.value)}
+                onFocus={() => {
+                  setTimeout(() => {
+                    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+                  }, 300);
+                }}
+                placeholder="Share your thoughts and continue the philosophical dialogue..."
+                className="flex-1 bg-cosmic-blue/30 border-cosmic-cyan/50 text-white placeholder-gray-400 min-h-[80px] resize-none focus:ring-0 focus-visible:ring-0 focus:border-cosmic-cyan focus:shadow-lg focus:shadow-cosmic-cyan/20 transition-all duration-300 rounded-lg"
+                disabled={isLoading}
+                data-testid="input-user-message"
+              />
+              <Button
+                onClick={handleSendMessage}
+                disabled={!userInput.trim() || isLoading}
+                size="lg"
+                className="bg-gradient-to-r from-cosmic-cyan to-cosmic-teal hover:from-cosmic-teal hover:to-cosmic-cyan text-cosmic-blue font-semibold self-end px-6 py-3 rounded-lg shadow-lg hover:shadow-cosmic-cyan/30 transition-all duration-300 transform hover:scale-105"
+                data-testid="button-send-message"
+              >
+                <Send className="w-5 h-5" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

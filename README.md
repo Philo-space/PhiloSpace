@@ -1,212 +1,266 @@
-# 🌌 Philo Space - Philosophical Inquiry App
 
-Philo Space is a Progressive Web Application (PWA) designed for philosophical inquiry and mindful exploration. The app provides an interactive cosmic visualization interface that guides users through Socratic dialogues with AI-powered philosophers.
+## 🌌 What is Philo Space?
 
-![Philo Space](https://img.shields.io/badge/License-MIT-blue.svg)
-![React](https://img.shields.io/badge/React-18.3.1-blue)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.6.3-blue)
-![Express](https://img.shields.io/badge/Express-4.21.2-green)
+Philo Space is an **open-source philosophical inquiry app** that guides you through AI-powered dialogues with history's greatest thinkers. It's not a chatbot — it's a structured journey through fundamental questions about existence, knowledge, and meaning.
 
-## ✨ Features
+Unlike typical AI apps, Philo Space:
+- **Uses YOUR API keys** (BYOK — Bring Your Own Key)
+- **Stores everything locally** — no accounts, no cloud, no tracking
+- **Structures inquiry philosophically** — not just chat, but guided exploration
+- **Is 100% open source** under GPL-3.0
 
-- **AI-Powered Philosophical Dialogues**: Engage with historical philosophers like Socrates, Descartes, Buddha, and Bodhidharma
-- **Cosmic Interactive Interface**: Immersive space-themed visualization for contemplative exploration
-- **Cross-Platform Support**: Web, PWA, Android, and iOS applications from a single codebase
-- **Progressive Web App**: Offline functionality with service worker implementation
-- **Mobile-First Design**: Optimized for both mobile and desktop philosophical journeys
-- **Dark Theme Support**: Cosmic aesthetic with accessibility-focused design
-- **Journal Integration**: Persistent note-taking for philosophical insights
+> *"The unexamined life is not worth living."* — Socrates
+
+---
+
+## 🔮 The Journey: Why/What/How/Dot
+
+Philo Space isn't organized by features — it's organized by **fundamental questions**:
+
+| Section | The Question | What You'll Explore |
+|---------|--------------|---------------------|
+| **Why** | *Why do I exist? Why do I wonder?* | Existential inquiry, uncertainty, meaning |
+| **What** | *What is reality? What is knowledge?* | Foundations, science, nature of truth |
+| **How** | *How do I think? How do systems work?* | Critical thinking, systemic design, depth |
+| **Dot** | **.** | The irreducible point of curiosity itself |
+
+The **Dot** (.) is the origin — a singularity from which all questions emerge. Like the Big Bang, like Descartes' *cogito*, like Zen's beginner's mind. You click it to begin.
+
+---
+
+## ✨ Key Features
+
+### 🗣️ AI-Powered Philosophical Dialogues
+Engage with simulated personas of:
+- **Philosophers**: Socrates, Nietzsche, Descartes, Kant, Buddha, Camus, and more
+- **Scientists**: Einstein, Tesla, Sagan, Feynman
+- **Critical Thinkers**: Chomsky, Foucault, Žižek
+
+### 🔐 Bring Your Own Key (BYOK)
+- Use **your own API keys** from Anthropic, OpenAI, Google, Grok, or Together AI
+- **No subscription** — pay only for what you use directly to providers
+- **No middleman** — your conversations go directly to your chosen AI
+- **Budget tracking** — monitor estimated costs and set spending limits
+
+### 📓 Philosophical Journal
+- Capture insights and reflections
+- Rich text editing with formatting
+- Voice notes (with transcription on Android)
+- Local storage — your thoughts stay on your device
+
+### 🗺️ DotMap: Influence Network
+- Visualize how ideas connect across philosophers
+- See conceptual relationships emerge from your dialogues
+- Track your philosophical genealogy
+
+### 🌍 Cross-Platform
+- **Web** — Works in any modern browser
+- **PWA** — Install as an app with offline support
+- **Android** — Native app via Capacitor
+- **iOS** — Native app via Capacitor
+
+---
+
+## 🔒 Privacy & Data
+
+**Your data stays on your device. Period.**
+
+| What | Where It Goes |
+|------|---------------|
+| Dialogues & Notes | Local storage only |
+| API Keys | Local storage only |
+| Usage Statistics | Local storage only |
+| Personal Information | We don't collect any |
+
+When you use AI features, your conversation is sent **directly** to your chosen AI provider (Anthropic, OpenAI, etc.) using **your** API key. We never see it. We have no servers. We have no database.
+
+Read our full [Privacy Policy](PRIVACY_POLICY.md).
+
+---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-
-- Node.js (v18 or higher)
+- Node.js 18+
 - npm or yarn
-- PostgreSQL database (or use the built-in Neon database)
+- An API key from a supported AI provider
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/your-username/philo-space.git
-   cd philo-space
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` with your API keys (see [Environment Variables](#environment-variables))
-
-4. **Set up the database**
-   ```bash
-   npm run db:push
-   ```
-
-5. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-6. **Open your browser**
-   Navigate to `http://localhost:5000`
-
-## 🌍 Environment Variables
-
-Create a `.env` file in the root directory with the following variables:
-
 ```bash
-# Database (Required)
-DATABASE_URL=your_postgresql_connection_string
+# Clone the repository
+git clone https://github.com/Oyut11/PhiloSpace.git
+cd PhiloSpace
 
-# AI Provider API Keys (At least one required)
-OPENAI_API_KEY=your_openai_api_key_here
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-TOGETHER_API_KEY_PAID=your_together_paid_api_key_here
-GROQ_API_KEY=your_groq_api_key_here
+# Install dependencies
+npm install
 
-# Optional: Google Cloud Storage (for file uploads)
-GOOGLE_APPLICATION_CREDENTIALS=path_to_service_account.json
+# Start development server
+npm run dev
 ```
 
-### Getting API Keys
+Open `http://localhost:5000` in your browser.
 
-- **OpenAI**: Visit [OpenAI API](https://platform.openai.com/api-keys)
-- **Anthropic**: Visit [Anthropic Console](https://console.anthropic.com/)
-- **Together AI**: Visit [Together AI](https://api.together.xyz/)
-- **Groq**: Visit [Groq Console](https://console.groq.com/)
+### Setting Up Your AI Provider
 
-## 📱 Mobile App Development
+1. Open the app and go to **Profile**
+2. Find **BYOK (Bring Your Own Key)** section
+3. Select your AI provider
+4. Enter your API key
+5. Choose a model
+6. Start exploring!
+
+### Supported AI Providers
+
+| Provider | Models | Get API Key |
+|----------|--------|-------------|
+| **Anthropic** | Claude 3.5 Sonnet, Claude 3 Haiku, Claude 3 Opus | [console.anthropic.com](https://console.anthropic.com/) |
+| **OpenAI** | GPT-4o, GPT-4o-mini, GPT-4 Turbo | [platform.openai.com](https://platform.openai.com/api-keys) |
+| **Google** | Gemini 1.5 Pro, Gemini 1.5 Flash | [aistudio.google.com](https://aistudio.google.com/app/apikey) |
+| **xAI** | Grok Beta, Grok 2 | [console.x.ai](https://console.x.ai/) |
+| **Together AI** | Llama 3.3 70B, Llama 3.2 | [api.together.xyz](https://api.together.xyz/) |
+| **Custom** | Any OpenAI-compatible endpoint | Your provider |
+
+---
+
+## 📱 Mobile Development
 
 ### Android
 
-1. **Build the web app**
-   ```bash
-   npm run build
-   ```
+```bash
+# Build the web app
+npm run build
 
-2. **Sync with Capacitor**
-   ```bash
-   npx cap sync android
-   ```
+# Sync with Capacitor
+npx cap sync android
 
-3. **Open in Android Studio**
-   ```bash
-   npx cap open android
-   ```
+# Open in Android Studio
+npx cap open android
+```
 
 ### iOS
 
-1. **Build the web app**
-   ```bash
-   npm run build
-   ```
+```bash
+# Build the web app
+npm run build
 
-2. **Sync with Capacitor**
-   ```bash
-   npx cap sync ios
-   ```
+# Sync with Capacitor
+npx cap sync ios
 
-3. **Open in Xcode**
-   ```bash
-   npx cap open ios
-   ```
+# Open in Xcode
+npx cap open ios
+```
+
+---
 
 ## 🏗️ Project Structure
 
 ```
-philo-space/
+PhiloSpace/
 ├── client/                 # React frontend
 │   ├── src/
 │   │   ├── components/     # Reusable UI components
-│   │   ├── pages/          # Page components
+│   │   ├── pages/          # Page components (Why/What/How/Dot)
 │   │   ├── hooks/          # Custom React hooks
-│   │   └── lib/            # Utilities and services
-├── server/                 # Express.js backend
-│   ├── routes.ts          # API routes
-│   ├── storage.ts         # Database interface
-│   └── db.ts              # Database connection
-├── shared/                # Shared types and schemas
-├── android/               # Android Capacitor project
-├── ios/                   # iOS Capacitor project
-├── public/                # Static assets
-└── config/                # Configuration files
+│   │   └── lib/            # Utilities, AI integration, BYOK
+│   └── public/             # Static assets, PWA manifest
+├── android/                # Android Capacitor project
+├── ios/                    # iOS Capacitor project
+├── TERMS_OF_SERVICE.md     # Terms of Service
+├── PRIVACY_POLICY.md       # Privacy Policy
+└── LICENSE                 # GPL-3.0 License
 ```
-
-## 🛠️ Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run check` - Type check with TypeScript
-- `npm run db:push` - Push database schema changes
-
-## 🎯 Technology Stack
-
-### Frontend
-- **React** - UI framework
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Styling
-- **shadcn/ui** - Component library
-- **Framer Motion** - Animations
-- **Wouter** - Routing
-- **React Query** - State management
-
-### Backend
-- **Express.js** - Web server
-- **PostgreSQL** - Database
-- **Drizzle ORM** - Database toolkit
-- **Zod** - Schema validation
-
-### Mobile
-- **Capacitor** - Native app deployment
-- **PWA** - Progressive web app features
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-### Development Workflow
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Run tests and linting
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🌟 Features Roadmap
-
-- [ ] Enhanced AI dialogue memory
-- [ ] Voice interactions
-- [ ] AR/VR support
-- [ ] Multiplayer philosophical discussions
-- [ ] Advanced journal features
-- [ ] Multilingual support
-
-## 📞 Support
-
-- 📫 Issues: [GitHub Issues](https://github.com/Oyut11/philo-space/issues)
-- 💬 Discussions: [GitHub Discussions](https://github.com/Oyut11/philo-space/discussions)
-
-## 🙏 Acknowledgments
-
-- Created by **Orgilbold Ochirbat**
-- Built with modern web technologies and AI services
-- Inspired by Socratic dialogue and contemplative practices
-- Thanks to the open-source community for the amazing tools and libraries
 
 ---
 
-*Embark on a journey of philosophical discovery through the cosmos of human thought.* 🌌✨
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **UI Framework** | React 18 |
+| **Language** | TypeScript |
+| **Styling** | Tailwind CSS |
+| **Components** | shadcn/ui |
+| **Animations** | Framer Motion |
+| **Routing** | Wouter |
+| **State** | React Query, Zustand |
+| **Mobile** | Capacitor 6 |
+| **PWA** | Workbox |
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Philo Space is GPL-3.0 licensed, meaning any modifications must also be open source.
+
+### How to Contribute
+
+1. **Fork** the repository
+2. **Create** a feature branch (`git checkout -b feature/your-feature`)
+3. **Make** your changes
+4. **Test** thoroughly
+5. **Commit** (`git commit -m 'Add your feature'`)
+6. **Push** (`git push origin feature/your-feature`)
+7. **Open** a Pull Request
+
+### Areas for Contribution
+
+- 🌍 Translations and i18n
+- 🎨 UI/UX improvements
+- 🧠 New philosopher personas
+- 📱 Mobile-specific features
+- 🧪 Testing and QA
+- 📖 Documentation
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
+
+---
+
+## 📋 Roadmap
+
+- [ ] Voice dialogues (speech-to-text, text-to-speech)
+- [ ] Multi-language support
+- [ ] Extended philosopher library
+- [ ] Dialogue export and sharing
+- [ ] AR/VR contemplative experiences
+- [ ] Meditation timer integration
+
+---
+
+## 📄 License
+
+Philo Space is licensed under the **GNU General Public License v3.0** (GPL-3.0).
+
+This means:
+- ✅ You can use, modify, and distribute freely
+- ✅ You can use it commercially
+- ⚠️ Modifications must also be open source under GPL
+- ⚠️ You must include the original license and copyright
+
+See [LICENSE](LICENSE) for the full text.
+
+---
+
+## 📞 Support & Community
+
+- 🐛 **Bug Reports**: [GitHub Issues](https://github.com/Oyut11/PhiloSpace/issues)
+- 💬 **Discussions**: [GitHub Discussions](https://github.com/Oyut11/PhiloSpace/discussions)
+- 📧 **Contact**: Through GitHub
+
+---
+
+## 🙏 Acknowledgments
+
+Created by **Orgilbold Ochirbat** — a curious mind from Mongolia.
+
+Built with gratitude for:
+- The philosophers whose ideas transcend centuries
+- The open-source community and its generous spirit
+- The AI labs pushing the boundaries of what's possible
+- Everyone who believes that examined life is worth living
+
+---
+
+ This app is for users 18 years and older.
+Philo Space is not a substitute for professional mental health care, therapy, or medical advice.
+
