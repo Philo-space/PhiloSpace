@@ -88,11 +88,18 @@ async function getAIProviders(): Promise<AIProvider[]> {
 
   const config = providerConfigs[provider];
 
+  // Use the model the user explicitly selected in Settings.
+  // Fall back to the provider's sensible default only if nothing was chosen.
+  const resolvedModel =
+    provider === 'custom'
+      ? (byokSettings.customModelName || config.model!)  // custom uses customModelName
+      : (byokSettings.modelName || config.model!);       // all others use modelName
+
   return [{
     name: config.name!,
     apiKey: byokSettings.apiKey,
     baseUrl: config.baseUrl!,
-    model: config.model!,
+    model: resolvedModel,
     rateLimit: 60,
     cost: 0,
     priority: 1,
@@ -763,8 +770,13 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
         if (request.retries < this.MAX_RETRIES) {
           request.retries++;
-          console.log(`[AI] Retrying request (${request.retries}/${this.MAX_RETRIES})`);
-          this.requestQueue.push(request);
+          console.log(`[AI] Scheduling retry ${request.retries}/${this.MAX_RETRIES} in 500ms`);
+          // Delay the retry so we don't hammer the API immediately
+          setTimeout(() => {
+            this.requestQueue.unshift(request);
+          }, 500 * request.retries); // exponential-ish back-off: 500ms, 1000ms, 1500ms
+          // Break out of the while loop — the setInterval will re-process after the delay
+          break;
         } else {
           console.error(`[AI] Max retries reached, rejecting request for ${request.philosopher}`);
           request.reject(error as Error);

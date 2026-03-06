@@ -14,9 +14,25 @@ interface PrivacySettingsProps {
 
 export function PrivacySettings({ onClose }: PrivacySettingsProps) {
   const [settings, setSettings] = useState<PrivacySettings>(PrivacyManager.getDefaultSettings());
+  // AI provider display info — loaded async because BYOK getSettings() decrypts the key
+  const [aiProviderLabel, setAiProviderLabel] = useState<string | null>(null);
 
   useEffect(() => {
     setSettings(PrivacyManager.getSettings());
+  }, []);
+
+  // Load BYOK info for the status card
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([BYOKManager.hasApiKey(), BYOKManager.getSettings()]).then(([hasKey, s]) => {
+      if (cancelled) return;
+      setAiProviderLabel(
+        hasKey
+          ? `${BYOKManager.getProviderName(s.provider)}${s.modelName ? ` (${s.modelName})` : ''}`
+          : null
+      );
+    });
+    return () => { cancelled = true; };
   }, []);
 
   const updateSetting = (key: keyof PrivacySettings, value: any) => {
@@ -82,11 +98,8 @@ export function PrivacySettings({ onClose }: PrivacySettingsProps) {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-soft-white/70">AI Provider:</span>
-                  <span className={BYOKManager.hasApiKey() ? "text-green-400" : "text-yellow-400"}>
-                    {BYOKManager.hasApiKey()
-                      ? `${BYOKManager.getProviderName(BYOKManager.getSettings().provider)}${BYOKManager.getSettings().modelName ? ` (${BYOKManager.getSettings().modelName})` : ''}`
-                      : 'Not Configured'
-                    }
+                  <span className={aiProviderLabel ? "text-green-400" : "text-yellow-400"}>
+                    {aiProviderLabel ?? 'Not Configured'}
                   </span>
                 </div>
               </CardContent>

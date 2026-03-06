@@ -24,19 +24,23 @@ export default function Profile() {
   const [customEndpoint, setCustomEndpoint] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
 
-  // Load BYOK settings on mount
+  // Load BYOK settings on mount — getSettings() is async (decrypts the stored key)
   useEffect(() => {
-    const settings = BYOKManager.getSettings();
-    setSelectedProvider(settings.provider);
-    setApiKey(settings.apiKey);
-    setSelectedModel(settings.modelName || '');
-    setCustomModelName(settings.customModelName || '');
-    setCustomEndpoint(settings.customEndpoint || '');
+    let cancelled = false;
+    BYOKManager.getSettings().then((settings) => {
+      if (cancelled) return;
+      setSelectedProvider(settings.provider);
+      setApiKey(settings.apiKey);
+      setSelectedModel(settings.modelName || '');
+      setCustomModelName(settings.customModelName || '');
+      setCustomEndpoint(settings.customEndpoint || '');
+    });
+    return () => { cancelled = true; };
   }, []);
 
-  // Save BYOK settings
-  const handleSaveBYOK = () => {
-    BYOKManager.updateSettings({
+  // Save BYOK settings — updateSettings() is also async
+  const handleSaveBYOK = async () => {
+    await BYOKManager.updateSettings({
       provider: selectedProvider,
       apiKey: apiKey,
       modelName: selectedModel,
@@ -45,7 +49,7 @@ export default function Profile() {
     });
   };
 
-  // Auto-save when provider or apiKey changes
+  // Auto-save when any BYOK field changes
   useEffect(() => {
     if (apiKey || selectedProvider !== 'anthropic') {
       handleSaveBYOK();

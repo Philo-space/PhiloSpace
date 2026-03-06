@@ -185,7 +185,7 @@ export class UsageTracker {
 
   // Get pricing for current provider/model
   getPricing(): { input: number; output: number } {
-    const settings = BYOKManager.getSettings();
+    const settings = BYOKManager.getSettingsSync(); // sync accessor is safe here
     const providerPricing = TOKEN_PRICING[settings.provider] || TOKEN_PRICING.custom;
     const modelName = settings.modelName || 'default';
     return providerPricing[modelName] || providerPricing['default'];
@@ -202,7 +202,7 @@ export class UsageTracker {
   // Record usage from an API call
   // Now accepts optional actual token counts from API responses for accuracy
   recordUsage(inputText: string, outputText: string, actualInputTokens?: number, actualOutputTokens?: number): void {
-    const settings = BYOKManager.getSettings();
+    const settings = BYOKManager.getSettingsSync(); // sync accessor — API key not needed here
 
     // Use actual token counts if provided, otherwise estimate
     const inputTokens = actualInputTokens ?? this.estimateTokens(inputText);

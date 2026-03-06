@@ -68,7 +68,7 @@ export function useKeyboard() {
                     };
                 } catch (error) {
                     console.log('[Keyboard] Plugin not available:', error);
-                    return () => {};
+                    return () => { };
                 }
             };
 
@@ -85,7 +85,7 @@ export function useKeyboard() {
                 // Fallback for browsers without visualViewport
                 const currentHeight = window.innerHeight;
                 const heightDiff = initialViewportHeight.current - currentHeight;
-                
+
                 if (heightDiff > 150) {
                     setKeyboardState({
                         isVisible: true,
@@ -126,8 +126,8 @@ export function useKeyboard() {
                 // Use multiple timeouts to catch keyboard at different stages
                 setTimeout(() => {
                     const checkHeight = () => {
-                        const viewport = window.visualViewport || window;
-                        const currentHeight = viewport.height || window.innerHeight;
+                        const viewport = window.visualViewport;
+                        const currentHeight = viewport ? viewport.height : window.innerHeight;
                         const heightDiff = initialViewportHeight.current - currentHeight;
                         if (heightDiff > 100) {
                             setKeyboardState({
@@ -148,8 +148,8 @@ export function useKeyboard() {
             // Only hide if not focusing another input
             if (!relatedTarget ||
                 (relatedTarget.tagName !== 'INPUT' &&
-                 relatedTarget.tagName !== 'TEXTAREA' &&
-                 !relatedTarget.isContentEditable)) {
+                    relatedTarget.tagName !== 'TEXTAREA' &&
+                    !relatedTarget.isContentEditable)) {
                 setTimeout(() => {
                     setKeyboardState({
                         isVisible: false,

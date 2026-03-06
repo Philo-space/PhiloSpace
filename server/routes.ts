@@ -34,21 +34,35 @@ function isAllowedEndpoint(url: string): boolean {
 }
 
 // Validate and sanitize messages array from client
-function validateMessages(messages: any[]): { valid: boolean; error?: string; sanitized?: any[] } {
+// Allowed roles: 'system' (persona/context), 'user', 'assistant'
+function validateMessages(messages: any[]): { valid: boolean; error?: string; sanitized?: any[]; systemMessage?: { role: string; content: string } } {
   if (!Array.isArray(messages)) return { valid: false, error: 'messages must be an array' };
   if (messages.length === 0) return { valid: false, error: 'messages array is empty' };
-  if (messages.length > 50) return { valid: false, error: 'messages array exceeds maximum length of 50' };
+  if (messages.length > 51) return { valid: false, error: 'messages array exceeds maximum length' };
 
   const sanitized = [];
+  let systemMessage: { role: string; content: string } | undefined;
   let totalChars = 0;
+  const ALLOWED_ROLES = new Set(['user', 'assistant', 'system']);
 
   for (const msg of messages) {
     if (!msg || typeof msg !== 'object') return { valid: false, error: 'invalid message format' };
-    if (!['user', 'assistant'].includes(msg.role)) {
-      // Strip any injected system-role messages silently
+    if (!ALLOWED_ROLES.has(msg.role)) {
+      // Silently drop any unrecognised roles to prevent injection
       continue;
     }
     if (typeof msg.content !== 'string') return { valid: false, error: 'message content must be a string' };
+
+    if (msg.role === 'system') {
+      // Only one system message is allowed; cap it at 16 000 chars
+      if (!systemMessage) {
+        const content = msg.content.slice(0, 16000);
+        systemMessage = { role: 'system', content };
+        totalChars += content.length;
+      }
+      continue; // keep system message separate; don't push into conversation array
+    }
+
     if (msg.content.length > 8000) return { valid: false, error: 'message content exceeds 8000 character limit' };
     totalChars += msg.content.length;
     if (totalChars > 100000) return { valid: false, error: 'total message content exceeds limit' };
@@ -56,7 +70,7 @@ function validateMessages(messages: any[]): { valid: boolean; error?: string; sa
   }
 
   if (sanitized.length === 0) return { valid: false, error: 'no valid user/assistant messages found' };
-  return { valid: true, sanitized };
+  return { valid: true, sanitized, systemMessage };
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -164,25 +178,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       const sanitizedMessages = messageValidation.sanitized!;
+      const systemMessage = messageValidation.systemMessage; // Preserved philosopher persona
 
       logger.info('Processing AI chat request', {
         provider,
         model,
         messageCount: sanitizedMessages.length,
+        hasSystemPrompt: !!systemMessage,
         hasCustomEndpoint: !!customEndpoint
       });
 
       let response;
 
-      // Route to appropriate AI provider
+      // Route to appropriate AI provider, passing the system message explicitly
       if (provider === 'anthropic') {
-        response = await callAnthropicAPI(apiKey, model, sanitizedMessages, maxTokens);
+        response = await callAnthropicAPI(apiKey, model, sanitizedMessages, maxTokens, systemMessage);
       } else if (provider === 'google') {
-        response = await callGoogleAPI(apiKey, model, sanitizedMessages, maxTokens);
+        response = await callGoogleAPI(apiKey, model, sanitizedMessages, maxTokens, systemMessage);
       } else {
         // OpenAI-compatible APIs (OpenAI, Grok, Custom)
         const baseUrl = customEndpoint || getDefaultEndpoint(provider);
-        response = await callOpenAICompatibleAPI(apiKey, baseUrl, model, sanitizedMessages, maxTokens);
+        response = await callOpenAICompatibleAPI(apiKey, baseUrl, model, sanitizedMessages, maxTokens, systemMessage);
       }
 
       logger.info('AI chat request successful', { provider, responseLength: response?.response?.length || 0 });
@@ -232,10 +248,16 @@ async function callOpenAICompatibleAPI(
   baseUrl: string,
   model: string,
   messages: any[],
-  maxTokens: number
+  maxTokens: number,
+  systemMessage?: { role: string; content: string }
 ): Promise<{ response: string; usage?: any }> {
   const url = `${baseUrl}/chat/completions`;
-  logger.info('Calling OpenAI-compatible API', { baseUrl, model, url: url.replace(apiKey, '***') });
+  logger.info('Calling OpenAI-compatible API', { baseUrl, model, hasSystem: !!systemMessage });
+
+  // Prepend system message to messages array for OpenAI-compatible APIs
+  const fullMessages = systemMessage
+    ? [{ role: 'system', content: systemMessage.content }, ...messages]
+    : messages;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -245,7 +267,7 @@ async function callOpenAICompatibleAPI(
     },
     body: JSON.stringify({
       model,
-      messages,
+      messages: fullMessages,
       max_tokens: maxTokens || 4096,
       temperature: 0.7,
       top_p: 0.9
@@ -288,12 +310,10 @@ async function callAnthropicAPI(
   apiKey: string,
   model: string,
   messages: any[],
-  maxTokens: number
+  maxTokens: number,
+  systemMessage?: { role: string; content: string }
 ): Promise<{ response: string; usage?: any }> {
-  const systemMessage = messages.find(m => m.role === 'system');
-  const otherMessages = messages.filter(m => m.role !== 'system');
-
-  logger.info('Calling Anthropic API', { model, messageCount: otherMessages.length });
+  logger.info('Calling Anthropic API', { model, messageCount: messages.length, hasSystem: !!systemMessage });
 
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -307,7 +327,7 @@ async function callAnthropicAPI(
       max_tokens: maxTokens || 4096,
       temperature: 0.7,
       system: systemMessage?.content || '',
-      messages: otherMessages
+      messages
     })
   });
 
@@ -347,13 +367,11 @@ async function callGoogleAPI(
   apiKey: string,
   model: string,
   messages: any[],
-  maxTokens: number
+  maxTokens: number,
+  systemMessage?: { role: string; content: string }
 ): Promise<{ response: string; usage?: any }> {
-  const systemMessage = messages.find(m => m.role === 'system');
-  const otherMessages = messages.filter(m => m.role !== 'system');
-
-  // Build conversation history
-  const contents = otherMessages.map(msg => ({
+  // Build conversation history (only user/assistant messages)
+  const contents = messages.map(msg => ({
     role: msg.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: msg.content }]
   }));
@@ -367,8 +385,8 @@ async function callGoogleAPI(
     }
   };
 
-  // Add system instruction if present (Google Gemini supports this)
-  if (systemMessage && systemMessage.content) {
+  // Add system instruction from the explicit systemMessage param
+  if (systemMessage?.content) {
     requestBody.systemInstruction = {
       parts: [{ text: systemMessage.content }]
     };

@@ -33,7 +33,23 @@ export function UsageDisplay() {
     const [showSettings, setShowSettings] = useState(false);
     const [newBudgetLimit, setNewBudgetLimit] = useState(budgetInfo.limit.toString());
     const [addBudgetAmount, setAddBudgetAmount] = useState('');
+    // BYOK display state — loaded async because getSettings() decrypts the key
+    const [byokSettings, setByokSettings] = useState<{ provider: string; modelName: string } | null>(null);
+    const [hasApiKey, setHasApiKey] = useState(false);
 
+    // Load BYOK settings for display
+    useEffect(() => {
+        let cancelled = false;
+        BYOKManager.getSettings().then((s) => {
+            if (cancelled) return;
+            setByokSettings({ provider: s.provider, modelName: s.modelName || '' });
+        });
+        BYOKManager.hasApiKey().then((v) => {
+            if (cancelled) return;
+            setHasApiKey(v);
+        });
+        return () => { cancelled = true; };
+    }, []);
     // Subscribe to usage changes
     useEffect(() => {
         const updateData = () => {
@@ -62,8 +78,6 @@ export function UsageDisplay() {
     };
 
     const periodStats = getCurrentPeriodStats();
-    const byokSettings = BYOKManager.getSettings();
-    const hasApiKey = BYOKManager.hasApiKey();
 
     const formatTokens = (tokens: number) => {
         if (tokens >= 1000000) return `${(tokens / 1000000).toFixed(1)}M`;
@@ -335,8 +349,10 @@ export function UsageDisplay() {
                 <div className="flex items-center justify-between pt-2 border-t border-cosmic-blue/30 text-sm">
                     <span className="text-soft-white/60">Provider</span>
                     <span className="text-soft-white font-medium">
-                        {BYOKManager.getProviderName(byokSettings.provider)}
-                        {byokSettings.modelName && ` • ${byokSettings.modelName}`}
+                        {byokSettings
+                            ? `${BYOKManager.getProviderName(byokSettings.provider as any)}${byokSettings.modelName ? ` • ${byokSettings.modelName}` : ''}`
+                            : '—'
+                        }
                     </span>
                 </div>
             </CardContent>

@@ -26,9 +26,9 @@ export function CommercialMonitor() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const updateStatus = () => {
+    const updateStatus = async () => {
       try {
-        const currentStatus = getCommercialAIStatus();
+        const currentStatus = await getCommercialAIStatus();
         setStatus(currentStatus);
         setIsLoading(false);
       } catch (error) {
@@ -122,13 +122,12 @@ export function CommercialMonitor() {
             </div>
             <div className="w-full bg-cosmic-blue/40 rounded-full h-2">
               <motion.div
-                className={`h-2 rounded-full ${
-                  status.utilizationPercent < 50
+                className={`h-2 rounded-full ${status.utilizationPercent < 50
                     ? 'bg-green-400'
                     : status.utilizationPercent < 80
-                    ? 'bg-yellow-400'
-                    : 'bg-red-400'
-                }`}
+                      ? 'bg-yellow-400'
+                      : 'bg-red-400'
+                  }`}
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(status.utilizationPercent, 100)}%` }}
                 transition={{ duration: 0.5 }}
@@ -198,7 +197,7 @@ export function CommercialMonitor() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-soft-white/70 text-sm">Status:</span>
-                <Badge 
+                <Badge
                   variant={status.availableProviders > 0 ? 'default' : 'destructive'}
                   className={status.availableProviders > 0 ? 'bg-green-600' : ''}
                 >
@@ -206,8 +205,8 @@ export function CommercialMonitor() {
                 </Badge>
               </div>
               <div className="text-xs text-soft-white/60">
-                {status.availableProviders > 0 
-                  ? `${status.availableProviders} AI providers online` 
+                {status.availableProviders > 0
+                  ? `${status.availableProviders} AI providers online`
                   : 'All providers rate limited'}
               </div>
             </div>
