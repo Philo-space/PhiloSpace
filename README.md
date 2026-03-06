@@ -32,8 +32,8 @@ The **Dot** (.) is the origin — a singularity from which all questions emerge.
 
 ### 🗣️ AI-Powered Philosophical Dialogues
 Engage with simulated personas of:
-- **Philosophers**: Socrates, Nietzsche, Descartes, Kant, Buddha, Camus, and more
-- **Scientists**: Einstein, Tesla, Sagan, Feynman
+- **Philosophers**: Socrates, Plato, Descartes,Nagarjuna, Buddha, and more
+- **Scientists**: Isaac Newton, Leonardo Da Vinci, Albert Einstein, Nikola Tesla, 
 - **Critical Thinkers**: Chomsky, Foucault, Žižek
 
 ### 🔐 Bring Your Own Key (BYOK)
