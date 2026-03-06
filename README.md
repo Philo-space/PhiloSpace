@@ -34,7 +34,7 @@ The **Dot** (.) is the origin — a singularity from which all questions emerge.
 Engage with simulated personas of:
 - **Philosophers**: Socrates, Plato, Descartes,Nagarjuna, Buddha, and more
 - **Scientists**: Isaac Newton, Leonardo Da Vinci, Albert Einstein, Nikola Tesla, 
-- **Critical Thinkers**: Chomsky, Foucault, Žižek
+- **Critical Thinkers**: Hannah Arendt, Micheal Foucault, Jean Baudrillard and Mark Fisher
 
 ### 🔐 Bring Your Own Key (BYOK)
 - Use **your own API keys** from Anthropic, OpenAI, Google, Grok, or Together AI
