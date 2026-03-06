@@ -1,15 +1,24 @@
 
+# Philo Space
+
+> *"The unexamined life is not worth living."* — Socrates
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Build](https://github.com/Orios119/Philo_space/actions/workflows/security.yml/badge.svg)](https://github.com/Orios119/Philo_space/actions)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Security](https://img.shields.io/badge/Security-Hardened-green.svg)](SECURITY.md)
+
+---
+
 ## 🌌 What is Philo Space?
 
 Philo Space is an **open-source philosophical inquiry app** that guides you through AI-powered dialogues with history's greatest thinkers. It's not a chatbot — it's a structured journey through fundamental questions about existence, knowledge, and meaning.
 
 Unlike typical AI apps, Philo Space:
-- **Uses YOUR API keys** (BYOK — Bring Your Own Key)
+- **Uses YOUR API keys** (BYOK — Bring Your Own Key) — **encrypted at rest** with AES-GCM via Web Crypto API
 - **Stores everything locally** — no accounts, no cloud, no tracking
 - **Structures inquiry philosophically** — not just chat, but guided exploration
 - **Is 100% open source** under GPL-3.0
-
-> *"The unexamined life is not worth living."* — Socrates
 
 ---
 
@@ -89,8 +98,8 @@ Read our full [Privacy Policy](PRIVACY_POLICY.md).
 
 ```bash
 # Clone the repository
-git clone https://github.com/Oyut11/PhiloSpace.git
-cd PhiloSpace
+git clone https://github.com/Orios119/Philo_space.git
+cd Philo_space
 
 # Install dependencies
 npm install

@@ -1,8 +1,24 @@
 {
-  "name": "rest-express",
+  "name": "philo-space",
   "version": "1.0.0",
+  "description": "Open-source philosophical inquiry app with AI-powered Socratic dialogues. Bring Your Own Key (BYOK), no accounts, no tracking.",
   "type": "module",
-  "license": "MIT",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/Orios119/Philo_space#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Orios119/Philo_space.git"
+  },
+  "keywords": [
+    "philosophy",
+    "ai",
+    "socratic-dialogue",
+    "byok",
+    "open-source",
+    "pwa",
+    "capacitor",
+    "react"
+  ],
   "scripts": {
     "dev": "cross-env NODE_ENV=development tsx server/index.ts",
     "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
@@ -76,7 +92,7 @@
     "google-auth-library": "^10.2.1",
     "html2canvas": "^1.4.1",
     "input-otp": "^1.4.2",
-    "jspdf": "^3.0.1",
+    "jspdf": "^4.2.0",
     "lucide-react": "^0.453.0",
     "memorystore": "^1.6.7",
     "nanoid": "^5.1.5",
