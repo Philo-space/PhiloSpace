@@ -39,33 +39,33 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
           <h1 className="text-4xl font-bold text-soft-white mb-8 tracking-wide">
             Welcome
           </h1>
-          
+
           <div className="space-y-4 text-lg text-soft-white/90 leading-relaxed">
             <p>Dear friend,</p>
-            
+
             <p>You are going to <span className="text-cosmic-cyan font-semibold">Philo Space</span>, where you can experience authentic conversations with the world’s greatest thinkers..</p>
-            
+
             <p>But please remember.</p>
-            
+
             <div className="space-y-2 text-cosmic-cyan font-medium">
               <p>Think before you ask.</p>
               <p>Think before you do.</p>
               <p>Pause and ponder.</p>
               <p>Do not blindly believe in.</p>
             </div>
-            
+
             <p className="pt-4">Thank you.</p>
           </div>
         </div>
 
         {/* Progress bar */}
         <div className="w-full bg-cosmic-blue/30 rounded-full h-2 overflow-hidden">
-          <div 
+          <div
             className="h-full bg-gradient-to-r from-cosmic-cyan to-cosmic-teal transition-all duration-100 ease-out"
             style={{ width: `${progress}%` }}
           ></div>
         </div>
-        
+
         <p className="text-sm text-soft-white/60 mt-3">
           Loading Philo Space...
         </p>

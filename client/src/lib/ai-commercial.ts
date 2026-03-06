@@ -36,8 +36,8 @@ interface APIResponse {
 }
 
 // Dynamic AI Provider Configuration based on BYOK settings
-function getAIProviders(): AIProvider[] {
-  const byokSettings = BYOKManager.getSettings();
+async function getAIProviders(): Promise<AIProvider[]> {
+  const byokSettings = await BYOKManager.getSettings();
 
   if (!byokSettings.apiKey || byokSettings.apiKey.trim() === '') {
     console.warn('No API key configured. Please add your API key in Settings.');
@@ -100,12 +100,16 @@ function getAIProviders(): AIProvider[] {
   }];
 }
 
+
+
+
 class CommercialAIManager {
   private requestQueue: QueuedRequest[] = [];
   private providerUsage: Map<string, { count: number; lastReset: number }> = new Map();
   private processingQueue = false;
   private responseCache: Map<string, { response: string; timestamp: number }> = new Map();
   private readonly CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
+  private readonly sessionId = SecurityManager.generateSecureId();
   private readonly MAX_QUEUE_SIZE = 10000;
   private readonly MAX_RETRIES = 3;
 
@@ -115,8 +119,8 @@ class CommercialAIManager {
     this.startUsageReset();
   }
 
-  private initializeProviders() {
-    const providers = getAIProviders();
+  private async initializeProviders() {
+    const providers = await getAIProviders();
     providers.forEach(provider => {
       this.providerUsage.set(provider.name, { count: 0, lastReset: Date.now() });
     });
@@ -144,7 +148,7 @@ class CommercialAIManager {
 
   private getCacheKey(philosopher: string, messages: any[]): string {
     const lastMessage = messages[messages.length - 1]?.content || '';
-    return SecurityManager.hashData(`${philosopher}:${lastMessage}`);
+    return SecurityManager.hashData(`${this.sessionId}:${philosopher}:${lastMessage}`);
   }
 
   private getCachedResponse(cacheKey: string): string | null {
@@ -181,8 +185,8 @@ class CommercialAIManager {
       "I appreciate your question, though our dialogue system is currently experiencing limitations. Let us proceed with our philosophical inquiry using the reasoning and wisdom at our disposal.";
   }
 
-  private getAvailableProvider(): AIProvider | null {
-    const providers = getAIProviders(); // Get fresh providers from BYOK settings
+  private async getAvailableProvider(): Promise<AIProvider | null> {
+    const providers = await getAIProviders(); // Get fresh providers from BYOK settings
 
     // Ensure all providers are initialized in usage tracking
     providers.forEach(provider => {
@@ -543,12 +547,13 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
     }
 
     const modelName = provider.model || 'gemini-1.5-pro';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${provider.apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'x-goog-api-key': provider.apiKey || ''
       },
       body: JSON.stringify(requestBody)
     });
@@ -620,7 +625,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
   // Call API - uses direct calls on mobile, proxy on web
   private async callProxyAPI(provider: AIProvider, messages: any[]): Promise<APIResponse> {
-    const byokSettings = BYOKManager.getSettings();
+    const byokSettings = await BYOKManager.getSettings();
 
     try {
       console.log(`[AI] Calling ${provider.name} API with model ${provider.model}`, {
@@ -706,7 +711,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
         }
 
         // Get available provider
-        const provider = this.getAvailableProvider();
+        const provider = await this.getAvailableProvider();
 
         if (!provider) {
           // No providers available, use fallback response for development
@@ -801,8 +806,8 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
     });
   }
 
-  public getSystemStatus() {
-    const providers = getAIProviders();
+  public async getSystemStatus() {
+    const providers = await getAIProviders();
     const totalCapacity = providers.reduce((sum, provider) => sum + provider.rateLimit, 0);
     const currentUsage = Array.from(this.providerUsage.values())
       .reduce((sum, usage) => sum + usage.count, 0);
@@ -813,7 +818,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
       utilizationPercent: totalCapacity > 0 ? (currentUsage / totalCapacity) * 100 : 0,
       queueLength: this.requestQueue.length,
       cacheSize: this.responseCache.size,
-      availableProviders: providers.filter(p => {
+      availableProviders: providers.filter((p: AIProvider) => {
         const usage = this.providerUsage.get(p.name);
         return usage && usage.count < p.rateLimit && p.apiKey;
       }).length

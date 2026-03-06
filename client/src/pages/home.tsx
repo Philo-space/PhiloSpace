@@ -17,7 +17,7 @@ export default function Home() {
   };
 
   const handleOptionClick = (option: string) => {
-    switch(option) {
+    switch (option) {
       case 'why':
         setLocation("/why-inquiry");
         break;
@@ -52,8 +52,8 @@ export default function Home() {
             </div>
             {/* Orbital particles */}
             <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-cyan-300 rounded-full animate-ping"></div>
-            <div className="absolute top-3/4 right-1/4 w-2 h-2 bg-blue-300 rounded-full animate-ping" style={{animationDelay: '0.5s'}}></div>
-            <div className="absolute bottom-1/4 left-1/3 w-2 h-2 bg-cyan-200 rounded-full animate-ping" style={{animationDelay: '1s'}}></div>
+            <div className="absolute top-3/4 right-1/4 w-2 h-2 bg-blue-300 rounded-full animate-ping" style={{ animationDelay: '0.5s' }}></div>
+            <div className="absolute bottom-1/4 left-1/3 w-2 h-2 bg-cyan-200 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
           </div>
         </motion.div>
 
@@ -74,7 +74,7 @@ export default function Home() {
                   Choose your path of philosophical inquiry
                 </p>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-6">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
@@ -86,7 +86,7 @@ export default function Home() {
                   <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">Why?</h3>
                   <p className="text-option">Question the purpose and meaning</p>
                 </motion.button>
-                
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -97,7 +97,7 @@ export default function Home() {
                   <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">What?</h3>
                   <p className="text-option">Explore the essence and nature</p>
                 </motion.button>
-                
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -108,7 +108,7 @@ export default function Home() {
                   <h3 className="text-card-title text-cyan-400 mb-2 group-hover:text-cyan-300 transition-colors">How?</h3>
                   <p className="text-option">Understand the process and method</p>
                 </motion.button>
-                
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -147,7 +147,7 @@ export default function Home() {
 
       {/* Main Content Area */}
       <main className="flex-1 flex items-center justify-center px-6 pb-24">
-        <motion.div 
+        <motion.div
           className="text-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -156,7 +156,7 @@ export default function Home() {
           <div className="relative mb-12">
             <CosmicDot onClick={handleDotClick} data-testid="button-cosmic-dot" />
           </div>
-          
+
           <p className="text-instruction max-w-md mx-auto" data-testid="text-instruction">
             Touch the cosmic dot to begin your journey into the depths of philosophical inquiry
           </p>

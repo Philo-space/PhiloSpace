@@ -6,31 +6,76 @@ import { rateLimit } from './middleware/security';
 import { getHealthStatus } from './utils/health';
 import { performanceMonitor } from './utils/performance';
 
+// --- Security helpers ---
+
+// SSRF protection: block requests to private/internal addresses
+const PRIVATE_IP_PATTERNS = [
+  /^localhost$/i,
+  /^127\./,
+  /^10\./,
+  /^172\.(1[6-9]|2[0-9]|3[0-1])\./,
+  /^192\.168\./,
+  /^169\.254\./,   // link-local (AWS metadata)
+  /^::1$/,         // IPv6 loopback
+  /^fc00:/i,       // IPv6 private
+  /^fd/i,          // IPv6 unique local
+  /^0\.0\.0\.0$/,
+];
+
+function isAllowedEndpoint(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return false;  // HTTPS only
+    const host = parsed.hostname;
+    return !PRIVATE_IP_PATTERNS.some(pattern => pattern.test(host));
+  } catch {
+    return false;  // Invalid URL
+  }
+}
+
+// Validate and sanitize messages array from client
+function validateMessages(messages: any[]): { valid: boolean; error?: string; sanitized?: any[] } {
+  if (!Array.isArray(messages)) return { valid: false, error: 'messages must be an array' };
+  if (messages.length === 0) return { valid: false, error: 'messages array is empty' };
+  if (messages.length > 50) return { valid: false, error: 'messages array exceeds maximum length of 50' };
+
+  const sanitized = [];
+  let totalChars = 0;
+
+  for (const msg of messages) {
+    if (!msg || typeof msg !== 'object') return { valid: false, error: 'invalid message format' };
+    if (!['user', 'assistant'].includes(msg.role)) {
+      // Strip any injected system-role messages silently
+      continue;
+    }
+    if (typeof msg.content !== 'string') return { valid: false, error: 'message content must be a string' };
+    if (msg.content.length > 8000) return { valid: false, error: 'message content exceeds 8000 character limit' };
+    totalChars += msg.content.length;
+    if (totalChars > 100000) return { valid: false, error: 'total message content exceeds limit' };
+    sanitized.push({ role: msg.role, content: msg.content });
+  }
+
+  if (sanitized.length === 0) return { valid: false, error: 'no valid user/assistant messages found' };
+  return { valid: true, sanitized };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Apply rate limiting to API routes
   app.use('/api', rateLimit(15 * 60 * 1000, 100)); // 100 requests per 15 minutes
 
-  // Health check endpoint with enhanced information
+  // Health check endpoint — public response is intentionally minimal
   app.get("/api/health", async (req, res) => {
     const healthStatus = await getHealthStatus();
-    const health = {
-      ...healthStatus,
+
+    // Public response: no internal details exposed
+    const publicHealth = {
+      status: healthStatus.status,
       timestamp: new Date().toISOString(),
-      environment: config.NODE_ENV,
-      version: process.env.npm_package_version || '1.0.0',
-      uptime: process.uptime(),
-      features: {
-        database: features.database,
-        ai: features.ai,
-        fileStorage: features.fileStorage,
-        sessions: features.sessions
-      },
-      memory: process.memoryUsage(),
-      node: process.version
+      uptime: Math.round(process.uptime()),
     };
 
     logger.debug('Health check requested', { ip: req.ip });
-    res.json(health);
+    res.json(publicHealth);
   });
 
   // Performance metrics endpoint (development only)
@@ -83,6 +128,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { provider, apiKey, model, messages, maxTokens, customEndpoint } = req.body;
 
+      // --- Validate required fields ---
       if (!provider || !apiKey || !messages) {
         logger.warn('Missing required fields in AI chat request', {
           hasProvider: !!provider,
@@ -95,10 +141,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // --- SSRF Protection: validate customEndpoint ---
+      if (customEndpoint) {
+        if (!isAllowedEndpoint(customEndpoint)) {
+          logger.warn('Blocked SSRF attempt via customEndpoint', { customEndpoint, ip: req.ip });
+          logger.securityAudit('SSRF_BLOCKED', { customEndpoint, ip: req.ip });
+          return res.status(400).json({
+            error: 'Invalid endpoint',
+            message: 'Custom endpoint must be a valid HTTPS URL pointing to a public host'
+          });
+        }
+      }
+
+      // --- Validate and sanitize messages array ---
+      const messageValidation = validateMessages(messages);
+      if (!messageValidation.valid) {
+        logger.warn('Invalid messages array in AI chat request', { error: messageValidation.error, ip: req.ip });
+        logger.securityAudit('PAYLOAD_ABUSE', { error: messageValidation.error, ip: req.ip });
+        return res.status(400).json({
+          error: 'Invalid messages',
+          message: messageValidation.error
+        });
+      }
+      const sanitizedMessages = messageValidation.sanitized!;
+
       logger.info('Processing AI chat request', {
         provider,
         model,
-        messageCount: messages.length,
+        messageCount: sanitizedMessages.length,
         hasCustomEndpoint: !!customEndpoint
       });
 
@@ -106,27 +176,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Route to appropriate AI provider
       if (provider === 'anthropic') {
-        response = await callAnthropicAPI(apiKey, model, messages, maxTokens);
+        response = await callAnthropicAPI(apiKey, model, sanitizedMessages, maxTokens);
       } else if (provider === 'google') {
-        response = await callGoogleAPI(apiKey, model, messages, maxTokens);
+        response = await callGoogleAPI(apiKey, model, sanitizedMessages, maxTokens);
       } else {
-        // OpenAI-compatible APIs (OpenAI, Grok, LLAMA, Custom)
+        // OpenAI-compatible APIs (OpenAI, Grok, Custom)
         const baseUrl = customEndpoint || getDefaultEndpoint(provider);
-        response = await callOpenAICompatibleAPI(apiKey, baseUrl, model, messages, maxTokens);
+        response = await callOpenAICompatibleAPI(apiKey, baseUrl, model, sanitizedMessages, maxTokens);
       }
 
       logger.info('AI chat request successful', { provider, responseLength: response?.response?.length || 0 });
       res.json(response);
     } catch (error: any) {
-      const errorMessage = error.message || 'Unknown error occurred';
+      // Log the real error server-side, return a normalized message to the client
       logger.error('AI API call failed', {
         provider: req.body.provider,
-        error: errorMessage,
+        error: error.message || 'Unknown error',
         stack: error.stack
       });
+
+      // Determine user-friendly message from error type without leaking internals
+      let clientMessage = 'The AI request failed. Please try again.';
+      if (error.message?.includes('401') || error.message?.toLowerCase().includes('auth')) {
+        clientMessage = 'Authentication failed. Please check your API key in Settings.';
+      } else if (error.message?.includes('429') || error.message?.toLowerCase().includes('rate limit')) {
+        clientMessage = 'Rate limit reached. Please wait a moment and try again.';
+      } else if (error.message?.toLowerCase().includes('safety') || error.message?.toLowerCase().includes('blocked')) {
+        clientMessage = 'The response was blocked by safety filters. Please try rephrasing your message.';
+      }
+
       res.status(500).json({
-        error: 'AI API call failed',
-        message: errorMessage
+        error: 'AI request failed',
+        message: clientMessage
       });
     }
   });
