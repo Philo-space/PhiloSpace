@@ -1,27 +1,34 @@
 // BYOK (Bring Your Own Key) Management
-// API keys are encrypted at rest using AES-GCM via the Web Crypto API.
-// The encryption key is device-scoped: derived from a persistent salt stored
-// in localStorage (not sensitive on its own) using PBKDF2. The actual API
-// key is never written to storage in plaintext.
+//
+// Storage split (security boundary):
+//   sessionStorage  ← encrypted API key  (auto-wiped when tab/browser closes)
+//   localStorage    ← provider, model, endpoint preferences  (harmless to persist)
+//
+// The API key is NEVER written to localStorage. Users must re-enter it
+// each session. This prevents key leakage through shared devices / browser history.
 
 export type ModelProvider = 'anthropic' | 'google' | 'openai' | 'grok' | 'llama' | 'custom';
 
 export interface BYOKSettings {
   provider: ModelProvider;
-  apiKey: string;          // always plaintext in memory — encrypted on disk
+  apiKey: string;          // always plaintext in memory — encrypted in sessionStorage
   modelName?: string;
   customModelName?: string;
   customEndpoint?: string;
 }
 
-// StoredBYOKSettings is what actually sits in localStorage
-interface StoredBYOKSettings {
+// What sits in localStorage (NO api key here)
+interface StoredPreferences {
   provider: ModelProvider;
-  encryptedApiKey?: string;  // base64(iv + ciphertext)
   modelName?: string;
   customModelName?: string;
   customEndpoint?: string;
-  version: 2;               // schema version — v1 was plaintext
+  version: 3;               // v1 = plaintext localStorage, v2 = encrypted localStorage, v3 = encrypted sessionStorage
+}
+
+// What sits in sessionStorage (api key only)
+interface StoredSession {
+  encryptedApiKey: string;  // base64(iv + ciphertext)
 }
 
 // ── Crypto helpers ────────────────────────────────────────────────────────────
@@ -43,8 +50,6 @@ function getDeviceSalt(): Uint8Array {
 /** Derive an AES-GCM CryptoKey from the device salt using PBKDF2. */
 async function deriveKey(): Promise<CryptoKey> {
   const salt = getDeviceSalt();
-  // Use a fixed passphrase combined with the device salt — the security comes
-  // entirely from the salt being unique per device/browser profile.
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode('philoSpace-byok-v2'),
@@ -70,7 +75,6 @@ async function encrypt(plaintext: string): Promise<string> {
     key,
     new TextEncoder().encode(plaintext)
   );
-  // Combine iv + ciphertext into one buffer for storage
   const combined = new Uint8Array(iv.byteLength + ciphertext.byteLength);
   combined.set(iv, 0);
   combined.set(new Uint8Array(ciphertext), iv.byteLength);
@@ -91,10 +95,16 @@ async function decrypt(encoded: string): Promise<string> {
   return new TextDecoder().decode(plaintext);
 }
 
+// ── Storage keys ──────────────────────────────────────────────────────────────
+
+const PREFS_KEY = 'philoSpace_byokPrefs';    // localStorage  — preferences only
+const SESSION_KEY = 'philoSpace_byokSession';  // sessionStorage — encrypted API key
+// Legacy key from v1/v2 — used only for migration then immediately removed
+const LEGACY_KEY = 'philoSpace_byokSettings';
+
 // ── BYOKManager ───────────────────────────────────────────────────────────────
 
 export class BYOKManager {
-  private static readonly STORAGE_KEY = 'philoSpace_byokSettings';
 
   static getDefaultSettings(): BYOKSettings {
     return {
@@ -107,47 +117,35 @@ export class BYOKManager {
   }
 
   /**
-   * Read settings from storage and decrypt the API key.
-   * Falls back to defaults on any parse or decryption error.
+   * Read preferences from localStorage and API key from sessionStorage.
+   * API key is empty if the user hasn't entered it this session.
    */
   static async getSettings(): Promise<BYOKSettings> {
     try {
-      const stored = localStorage.getItem(this.STORAGE_KEY);
-      if (!stored) return this.getDefaultSettings();
+      // Load non-sensitive preferences from localStorage
+      const storedPrefs = localStorage.getItem(PREFS_KEY);
+      const prefs = storedPrefs ? JSON.parse(storedPrefs) as StoredPreferences : null;
 
-      const parsed = JSON.parse(stored) as StoredBYOKSettings;
-
-      // Migrate legacy plaintext v1 records
-      if ((parsed as any).version !== 2) {
-        const legacyKey = (parsed as any).apiKey || '';
-        const migrated = await this.updateSettings({ ...(parsed as any), apiKey: legacyKey });
-        return {
-          provider: parsed.provider ?? 'anthropic',
-          apiKey: legacyKey,
-          modelName: parsed.modelName ?? '',
-          customModelName: parsed.customModelName ?? '',
-          customEndpoint: parsed.customEndpoint ?? ''
-        };
-      }
-
+      // Load encrypted API key from sessionStorage (session-only)
       let apiKey = '';
-      if (parsed.encryptedApiKey) {
+      const storedSession = sessionStorage.getItem(SESSION_KEY);
+      if (storedSession) {
         try {
-          apiKey = await decrypt(parsed.encryptedApiKey);
+          const session = JSON.parse(storedSession) as StoredSession;
+          apiKey = await decrypt(session.encryptedApiKey);
         } catch {
-          // Key decryption failed (e.g. different device salt) — clear and start fresh
-          console.warn('[BYOK] Failed to decrypt API key — clearing stored key');
-          await this.clearSettings();
-          return this.getDefaultSettings();
+          // Decryption failed — wipe the corrupt session entry
+          console.warn('[BYOK] Failed to decrypt session API key — clearing');
+          sessionStorage.removeItem(SESSION_KEY);
         }
       }
 
       return {
-        provider: parsed.provider ?? 'anthropic',
+        provider: prefs?.provider ?? 'anthropic',
         apiKey,
-        modelName: parsed.modelName ?? '',
-        customModelName: parsed.customModelName ?? '',
-        customEndpoint: parsed.customEndpoint ?? ''
+        modelName: prefs?.modelName ?? '',
+        customModelName: prefs?.customModelName ?? '',
+        customEndpoint: prefs?.customEndpoint ?? ''
       };
     } catch {
       console.warn('[BYOK] Failed to load settings, using defaults');
@@ -157,17 +155,17 @@ export class BYOKManager {
 
   /**
    * Synchronous settings read for backward-compat code that cannot await.
-   * Returns plaintext settings WITHOUT the API key (empty string).
-   * Prefer getSettings() async wherever possible.
+   * Returns preferences WITHOUT the API key (always empty — key requires async decrypt).
+   * Prefer getSettings() wherever possible.
    */
   static getSettingsSync(): Omit<BYOKSettings, 'apiKey'> & { apiKey: '' } {
     try {
-      const stored = localStorage.getItem(this.STORAGE_KEY);
+      const stored = localStorage.getItem(PREFS_KEY);
       if (!stored) return { ...this.getDefaultSettings(), apiKey: '' };
       const parsed = JSON.parse(stored);
       return {
         provider: parsed.provider ?? 'anthropic',
-        apiKey: '',  // never returned in sync mode — avoids plaintext exposure
+        apiKey: '',
         modelName: parsed.modelName ?? '',
         customModelName: parsed.customModelName ?? '',
         customEndpoint: parsed.customEndpoint ?? ''
@@ -177,26 +175,34 @@ export class BYOKManager {
     }
   }
 
-  /** Encrypt the API key and persist all settings. */
+  /**
+   * Save settings:
+   *   - API key  → sessionStorage (encrypted, session-scoped)
+   *   - rest     → localStorage   (non-sensitive preferences)
+   */
   static async updateSettings(settings: Partial<BYOKSettings>): Promise<void> {
     try {
       const current = await this.getSettings();
       const merged: BYOKSettings = { ...current, ...settings };
 
-      const encryptedApiKey = merged.apiKey
-        ? await encrypt(merged.apiKey)
-        : undefined;
-
-      const toStore: StoredBYOKSettings = {
-        version: 2,
+      // Persist non-sensitive preferences to localStorage
+      const toStorePrefs: StoredPreferences = {
+        version: 3,
         provider: merged.provider,
-        encryptedApiKey,
         modelName: merged.modelName,
         customModelName: merged.customModelName,
         customEndpoint: merged.customEndpoint
       };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(toStorePrefs));
 
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(toStore));
+      // Persist encrypted API key to sessionStorage only
+      if (merged.apiKey) {
+        const encryptedApiKey = await encrypt(merged.apiKey);
+        const toStoreSession: StoredSession = { encryptedApiKey };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(toStoreSession));
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
     } catch (error) {
       console.error('[BYOK] Failed to update settings:', error);
     }
@@ -204,7 +210,8 @@ export class BYOKManager {
 
   static async clearSettings(): Promise<void> {
     try {
-      localStorage.removeItem(this.STORAGE_KEY);
+      localStorage.removeItem(PREFS_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
     } catch (error) {
       console.error('[BYOK] Failed to clear settings:', error);
     }
@@ -233,20 +240,38 @@ export class BYOKManager {
   }
 }
 
-// Initialize BYOK settings on app load (migrate legacy plaintext if present)
+/**
+ * Called on app startup.
+ * - Removes any API key previously persisted in localStorage (v1/v2 migration)
+ * - Migrates non-sensitive preferences to the new PREFS_KEY format
+ */
 export async function initializeBYOK(): Promise<void> {
-  const stored = localStorage.getItem('philoSpace_byokSettings');
-  if (!stored) return;
-  try {
-    const parsed = JSON.parse(stored);
-    // Trigger migration of any v1 plaintext record
-    if (parsed.version !== 2 && parsed.apiKey) {
-      console.info('[BYOK] Migrating plaintext API key to encrypted storage...');
-      await BYOKManager.updateSettings({ apiKey: parsed.apiKey });
-      console.info('[BYOK] Migration complete. API key is now encrypted at rest.');
+  const legacy = localStorage.getItem(LEGACY_KEY);
+  if (legacy) {
+    try {
+      const parsed = JSON.parse(legacy);
+
+      // Always remove the legacy entry — it may contain a plaintext or encrypted key in localStorage
+      localStorage.removeItem(LEGACY_KEY);
+      console.info('[BYOK] Removed legacy settings from localStorage.');
+
+      // Migrate non-sensitive preferences to the new key (if not already migrated)
+      if (!localStorage.getItem(PREFS_KEY)) {
+        const prefs: StoredPreferences = {
+          version: 3,
+          provider: parsed.provider ?? 'anthropic',
+          modelName: parsed.modelName ?? '',
+          customModelName: parsed.customModelName ?? '',
+          customEndpoint: parsed.customEndpoint ?? ''
+        };
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        console.info('[BYOK] Migrated preferences to new storage format.');
+      }
+
+      // Do NOT migrate the API key — user must re-enter it this session
+      console.info('[BYOK] API key cleared from persistent storage. User must re-enter this session.');
+    } catch {
+      localStorage.removeItem(LEGACY_KEY);
     }
-  } catch {
-    // Corrupt record — clear it
-    localStorage.removeItem('philoSpace_byokSettings');
   }
 }
