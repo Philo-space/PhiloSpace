@@ -5,6 +5,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { devLog } from '@/lib/logger';
 
 // Main pages where back should exit the app (home only)
 const EXIT_PAGES = ['/', '/home'];
@@ -48,17 +49,17 @@ export function useBackButtonHandler() {
                 navigationStack = navigationStack.slice(-20);
             }
 
-            console.log('[Navigation] Stack updated:', navigationStack);
+            devLog('[Navigation] Stack updated:', navigationStack);
         }
     }, [location]);
 
     // Handle back button press
     const handleBackButton = useCallback(() => {
-        console.log('[Navigation] Back button pressed. Stack:', navigationStack, 'Current:', location);
+        devLog('[Navigation] Back button pressed. Stack:', navigationStack, 'Current:', location);
 
         // If we're at a root/exit page (home), exit the app
         if (EXIT_PAGES.includes(location)) {
-            console.log('[Navigation] At home page, exiting app');
+            devLog('[Navigation] At home page, exiting app');
             if (isNativePlatform()) {
                 App.exitApp();
             }
@@ -67,7 +68,7 @@ export function useBackButtonHandler() {
 
         // If we're at a tab page (journal, library, profile), go to home
         if (TAB_PAGES.includes(location)) {
-            console.log('[Navigation] At tab page, going to home');
+            devLog('[Navigation] At tab page, going to home');
             isHandlingBack.current = true;
             navigationStack = ['/'];
             setLocation('/');
@@ -85,14 +86,14 @@ export function useBackButtonHandler() {
             const previousPage = navigationStack[navigationStack.length - 1];
 
             if (previousPage) {
-                console.log('[Navigation] Going back to:', previousPage);
+                devLog('[Navigation] Going back to:', previousPage);
                 setLocation(previousPage);
                 return;
             }
         }
 
         // Fallback: go to home
-        console.log('[Navigation] No history, going to home');
+        devLog('[Navigation] No history, going to home');
         isHandlingBack.current = true;
         navigationStack = ['/'];
         setLocation('/');
@@ -101,11 +102,11 @@ export function useBackButtonHandler() {
     // Set up Capacitor back button listener
     useEffect(() => {
         if (!isNativePlatform()) {
-            console.log('[Navigation] Not on native platform, skipping back button setup');
+            devLog('[Navigation] Not on native platform, skipping back button setup');
             return;
         }
 
-        console.log('[Navigation] Setting up Capacitor back button handler');
+        devLog('[Navigation] Setting up Capacitor back button handler');
 
         // Remove any existing listeners first
         App.removeAllListeners().then(() => {
@@ -140,7 +141,7 @@ export function useBackButtonHandler() {
 // Reset navigation stack (useful when user explicitly navigates to home)
 export function resetNavigationStack() {
     navigationStack = ['/'];
-    console.log('[Navigation] Stack reset');
+    devLog('[Navigation] Stack reset');
 }
 
 // Get current navigation stack (for debugging)

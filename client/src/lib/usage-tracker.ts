@@ -2,6 +2,7 @@
 // Tracks token usage, calculates costs, and enforces budget limits
 
 import { BYOKManager, type ModelProvider } from './byok';
+import { devLog, devWarn, devError } from './logger';
 
 // Token pricing per 1K tokens (in USD)
 export const TOKEN_PRICING: Record<ModelProvider, Record<string, { input: number; output: number }>> = {
@@ -132,7 +133,7 @@ export class UsageTracker {
         };
       }
     } catch (error) {
-      console.warn('Failed to load usage data, using defaults');
+      devWarn('[UsageTracker] Failed to load usage data, using defaults');
     }
     return {
       dailyUsage: [],
@@ -147,7 +148,7 @@ export class UsageTracker {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
       this.notifyListeners();
     } catch (error) {
-      console.error('Failed to save usage data:', error);
+      devError('[UsageTracker] Failed to save usage data:', error);
     }
   }
 
@@ -232,13 +233,10 @@ export class UsageTracker {
 
     const pricing = this.getPricing();
     const tokenSource = actualInputTokens !== undefined ? 'actual' : 'estimated';
-    console.log(`[UsageTracker] Recorded (${tokenSource}):`, {
+    devLog(`[UsageTracker] Recorded (${tokenSource}):`, {
       inputTokens,
       outputTokens,
-      pricing: { input: pricing.input, output: pricing.output },
-      inputCost: (inputTokens / 1000) * pricing.input,
-      outputCost: (outputTokens / 1000) * pricing.output,
-      totalCost: cost,
+      cost,
       provider: settings.provider,
       model: settings.modelName
     });

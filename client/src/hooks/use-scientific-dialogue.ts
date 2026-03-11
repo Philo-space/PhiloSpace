@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { sendCommercialMessage } from '@/lib/ai-commercial';
 import { PrivacyManager } from '@/lib/privacy';
+import { devLog, devError } from '@/lib/logger';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -110,13 +111,13 @@ export function useScientificDialogue(scientistId: string) {
             try {
                 const parsedMessages = JSON.parse(continueMessages);
                 if (Array.isArray(parsedMessages) && parsedMessages.length > 0) {
-                    console.log('[Scientific Dialogue] Loading continued messages:', parsedMessages.length);
+                    devLog('[Scientific Dialogue] Loading continued messages:', parsedMessages.length);
                     setMessages(parsedMessages);
                     // Generate a session ID for the continued dialogue
                     sessionIdRef.current = Date.now().toString() + Math.random().toString(36).substr(2, 9);
                 }
             } catch (error) {
-                console.error('Failed to parse continued messages:', error);
+                devError('[Scientific Dialogue] Failed to parse continued messages:', error);
             }
 
             // Clear the continuation data so it's not loaded again on next navigation
@@ -180,7 +181,7 @@ IMPORTANT GUIDELINES:
 
             storage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
         } catch (error) {
-            console.error('Failed to save scientific dialogue locally:', error);
+            devError('[Scientific Dialogue] Failed to save locally:', error);
         }
     }, [scientistId]);
 
@@ -215,7 +216,7 @@ IMPORTANT GUIDELINES:
             // Save dialogue to history
             await saveDialogue(finalMessages);
         } catch (error) {
-            console.error('Error sending message:', error);
+            devError('[Scientific Dialogue] Error sending message:', error);
             const errorMessage: Message = {
                 role: 'assistant',
                 content: "I'm having trouble connecting right now. Please check your API key in Settings and try again."

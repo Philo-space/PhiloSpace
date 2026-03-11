@@ -5,6 +5,33 @@
 import { SecurityManager } from './privacy';
 import { BYOKManager, type ModelProvider } from './byok';
 import { recordAIUsage, checkBudget } from './usage-tracker';
+import { devLog, devWarn, devError, devDebug } from './logger';
+
+// ── Client-side SSRF protection ──────────────────────────────────────────────
+// Mirrors the server-side isAllowedEndpoint() check so that direct API calls
+// on the native (Capacitor) platform are equally protected.
+const PRIVATE_IP_PATTERNS: RegExp[] = [
+  /^localhost$/i,
+  /^127\./,
+  /^10\./,
+  /^172\.(1[6-9]|2[0-9]|3[0-1])\./,
+  /^192\.168\./,
+  /^169\.254\./, // link-local / AWS metadata
+  /^::1$/,       // IPv6 loopback
+  /^fc00:/i,     // IPv6 private
+  /^fd/i,        // IPv6 unique local
+  /^0\.0\.0\.0$/,
+];
+
+function isAllowedClientEndpoint(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return false; // HTTPS only
+    return !PRIVATE_IP_PATTERNS.some(p => p.test(parsed.hostname));
+  } catch {
+    return false; // Malformed URL — deny
+  }
+}
 
 interface AIProvider {
   name: string;
@@ -40,7 +67,7 @@ async function getAIProviders(): Promise<AIProvider[]> {
   const byokSettings = await BYOKManager.getSettings();
 
   if (!byokSettings.apiKey || byokSettings.apiKey.trim() === '') {
-    console.warn('No API key configured. Please add your API key in Settings.');
+    devWarn('[AI] No API key configured. Please add your API key in Settings.');
     return [];
   }
 
@@ -153,7 +180,7 @@ class CommercialAIManager {
     }, 60000);
   }
 
-  private getCacheKey(philosopher: string, messages: any[]): string {
+  private async getCacheKey(philosopher: string, messages: any[]): Promise<string> {
     const lastMessage = messages[messages.length - 1]?.content || '';
     return SecurityManager.hashData(`${this.sessionId}:${philosopher}:${lastMessage}`);
   }
@@ -215,7 +242,7 @@ class CommercialAIManager {
         const isAvailable = currentUsage.count < provider.rateLimit && hasApiKey;
 
         if (!isAvailable) {
-          console.debug(`[AI] Provider ${provider.name} not available:`, {
+          devDebug(`[AI] Provider ${provider.name} not available:`, {
             hasApiKey,
             usage: currentUsage.count,
             rateLimit: provider.rateLimit
@@ -226,21 +253,19 @@ class CommercialAIManager {
       })
       .sort((a, b) => a.priority - b.priority);
 
-    // Debug logging to help identify issues
     if (availableProviders.length === 0) {
-      console.warn('[AI] No available AI providers. Please configure your API key in Settings.');
+      devWarn('[AI] No available AI providers. Please configure your API key in Settings.');
       providers.forEach(provider => {
         const usage = this.providerUsage.get(provider.name);
         const hasApiKey = provider.apiKey && provider.apiKey.trim() !== '';
-        console.warn(`[AI] ${provider.name}:`, {
+        devDebug(`[AI] ${provider.name}:`, {
           hasApiKey,
-          apiKeyLength: provider.apiKey?.length || 0,
           usage: usage?.count || 0,
           rateLimit: provider.rateLimit
         });
       });
     } else {
-      console.log(`[AI] Found ${availableProviders.length} available provider(s):`,
+      devLog(`[AI] Found ${availableProviders.length} available provider(s):`,
         availableProviders.map(p => p.name));
     }
 
@@ -463,11 +488,10 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
   // Detect if running in Capacitor native app
   private isNativePlatform(): boolean {
-    // Check if Capacitor is available and we're on a native platform
     try {
       // @ts-ignore - Capacitor may not be available at compile time
       const isNative = window.Capacitor?.isNativePlatform?.() ?? false;
-      console.log('[AI] Platform detection:', { isNative });
+      devDebug('[AI] Platform detection:', { isNative });
       return isNative;
     } catch {
       return false;
@@ -476,7 +500,17 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
   // Direct API call for mobile (bypasses server proxy)
   private async callDirectAPI(provider: AIProvider, messages: any[]): Promise<APIResponse> {
-    console.log(`[AI] Making direct API call to ${provider.name}`);
+    devLog(`[AI] Making direct API call to ${provider.name}`);
+
+    // SSRF protection: validate custom endpoints on the native path just as the
+    // server proxy does for web requests. Built-in provider URLs are hardcoded
+    // and always pass; only user-supplied custom endpoints need checking.
+    if (provider.name === 'custom' && !isAllowedClientEndpoint(provider.baseUrl)) {
+      throw new Error(
+        'Custom endpoint must be a valid HTTPS URL pointing to a public host. ' +
+        'Private IP addresses and localhost are not allowed.'
+      );
+    }
 
     if (provider.name === 'anthropic') {
       return this.callAnthropicDirect(provider, messages);
@@ -635,7 +669,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
     const byokSettings = await BYOKManager.getSettings();
 
     try {
-      console.log(`[AI] Calling ${provider.name} API with model ${provider.model}`, {
+      devLog(`[AI] Calling ${provider.name} API with model ${provider.model}`, {
         provider: provider.name,
         model: provider.model,
         messageCount: messages.length,
@@ -644,7 +678,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
       // On native platform, make direct API calls
       if (this.isNativePlatform()) {
-        console.log('[AI] Using direct API call for native platform');
+        devLog('[AI] Using direct API call for native platform');
         return await this.callDirectAPI(provider, messages);
       }
 
@@ -667,10 +701,9 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
         const errorMessage = errorData.message || errorData.error || `API error: ${response.status}`;
-        console.error(`[AI] ${provider.name} API error:`, {
+        devError(`[AI] ${provider.name} API error:`, {
           status: response.status,
           error: errorMessage,
-          details: errorData
         });
         throw new Error(errorMessage);
       }
@@ -679,11 +712,11 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
       const responseText = data.response || 'No response received';
 
       if (responseText === 'No response received') {
-        console.warn(`[AI] ${provider.name} returned empty response:`, data);
+        devWarn(`[AI] ${provider.name} returned empty response`);
         throw new Error(`No response received from ${provider.name} API`);
       }
 
-      console.log(`[AI] ${provider.name} API success, response length:`, responseText.length);
+      devLog(`[AI] ${provider.name} API success, response length:`, responseText.length);
 
       // Extract usage data from proxy response if available
       return {
@@ -694,7 +727,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
         } : undefined
       };
     } catch (error) {
-      console.error(`[AI] ${provider.name} API call failed:`, error);
+      devError(`[AI] ${provider.name} API call failed:`, error);
       throw error;
     }
   }
@@ -709,7 +742,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
       try {
         // Check cache first
-        const cacheKey = this.getCacheKey(request.philosopher, request.messages);
+        const cacheKey = await this.getCacheKey(request.philosopher, request.messages);
         const cachedResponse = this.getCachedResponse(cacheKey);
 
         if (cachedResponse) {
@@ -762,7 +795,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        console.error(`[AI] Request failed for ${request.philosopher}:`, {
+        devError(`[AI] Request failed for ${request.philosopher}:`, {
           error: errorMessage,
           retries: request.retries,
           maxRetries: this.MAX_RETRIES
@@ -770,7 +803,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
 
         if (request.retries < this.MAX_RETRIES) {
           request.retries++;
-          console.log(`[AI] Scheduling retry ${request.retries}/${this.MAX_RETRIES} in 500ms`);
+          devLog(`[AI] Scheduling retry ${request.retries}/${this.MAX_RETRIES}`);
           // Delay the retry so we don't hammer the API immediately
           setTimeout(() => {
             this.requestQueue.unshift(request);
@@ -778,7 +811,7 @@ You are skeptical of miracles, the existence of the self as a persistent entity,
           // Break out of the while loop — the setInterval will re-process after the delay
           break;
         } else {
-          console.error(`[AI] Max retries reached, rejecting request for ${request.philosopher}`);
+          devError(`[AI] Max retries reached, rejecting request for ${request.philosopher}`);
           request.reject(error as Error);
         }
       }

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Keyboard, KeyboardResize, KeyboardStyle } from '@capacitor/keyboard';
+import { devLog } from '@/lib/logger';
 
 export function useCapacitorIntegration() {
   useEffect(() => {
@@ -20,14 +21,14 @@ export function useCapacitorIntegration() {
 
         // Handle app state changes
         App.addListener('appStateChange', ({ isActive }) => {
-          console.log('App state changed. Is active?', isActive);
+          devLog('[Capacitor] App state changed. Is active?', isActive);
         });
 
         // Note: Back button handling is now done by useBackButtonHandler hook
         // which properly integrates with wouter navigation
 
       } catch (error) {
-        console.log('Capacitor not available or error:', error);
+        devLog('[Capacitor] Not available or error:', error);
         // Gracefully handle when running in browser
       }
     };

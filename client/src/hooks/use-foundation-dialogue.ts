@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { sendCommercialMessage } from "@/lib/ai-commercial";
 import { PrivacyManager } from "@/lib/privacy";
+import { devLog, devError } from "@/lib/logger";
 
 interface Message {
     role: "user" | "assistant";
@@ -215,13 +216,13 @@ export function useFoundationDialogue(questionId: string) {
             try {
                 const parsedMessages = JSON.parse(continueMessages);
                 if (Array.isArray(parsedMessages) && parsedMessages.length > 0) {
-                    console.log('[Foundation Dialogue] Loading continued messages:', parsedMessages.length);
+                    devLog('[Foundation Dialogue] Loading continued messages:', parsedMessages.length);
                     setMessages(parsedMessages);
                     // Generate a session ID for the continued dialogue
                     sessionIdRef.current = Date.now().toString() + Math.random().toString(36).substr(2, 9);
                 }
             } catch (error) {
-                console.error('Failed to parse continued messages:', error);
+                devError('[Foundation Dialogue] Failed to parse continued messages:', error);
             }
 
             // Clear the continuation data so it's not loaded again on next navigation
@@ -299,7 +300,7 @@ IMPORTANT GUIDELINES:
 
             storage.setItem('philoSpace_dialogues', JSON.stringify(savedDialogues));
         } catch (error) {
-            console.error('Failed to save foundation dialogue locally:', error);
+            devError('[Foundation Dialogue] Failed to save locally:', error);
         }
     }, [questionId]);
 
@@ -326,7 +327,7 @@ IMPORTANT GUIDELINES:
             // Save dialogue to history
             await saveDialogue(finalMessages);
         } catch (error) {
-            console.error("Error in foundation dialogue:", error);
+            devError('[Foundation Dialogue] Error sending message:', error);
             const errorMessage: Message = {
                 role: "assistant",
                 content: "I apologize, but I'm having trouble responding right now. Please check your API key in Settings and try again."

@@ -209,20 +209,32 @@ async function callGoogle(
     };
 }
 
-// ── JSON response helpers ─────────────────────────────────────────────────────
+// ── CORS helpers ─────────────────────────────────────────────────────────────
 
-function jsonResponse(body: unknown, status = 200): Response {
-    return new Response(JSON.stringify(body), {
-        status,
-        headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-        },
-    });
+// Allowlist of origins that may call this Worker from a browser.
+// Capacitor native apps bypass CORS entirely, so this only affects web origins.
+const ALLOWED_ORIGINS: readonly string[] = [
+    'https://philospace.app',
+    'https://www.philospace.app',
+];
+
+function getCorsOrigin(request: Request): string {
+    const origin = request.headers.get('Origin') ?? '';
+    // Return the exact origin if it is allowed; otherwise deny (no header → browser blocks).
+    return ALLOWED_ORIGINS.includes(origin) ? origin : '';
 }
 
-function errorResponse(message: string, status = 500): Response {
-    return jsonResponse({ error: 'AI request failed', message }, status);
+// ── JSON response helpers ─────────────────────────────────────────────────────
+
+function jsonResponse(body: unknown, status = 200, request?: Request): Response {
+    const corsOrigin = request ? getCorsOrigin(request) : '';
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (corsOrigin) headers['Access-Control-Allow-Origin'] = corsOrigin;
+    return new Response(JSON.stringify(body), { status, headers });
+}
+
+function errorResponse(message: string, status = 500, request?: Request): Response {
+    return jsonResponse({ error: 'AI request failed', message }, status, request);
 }
 
 // ── AI Chat handler ───────────────────────────────────────────────────────────
@@ -230,17 +242,18 @@ function errorResponse(message: string, status = 500): Response {
 async function handleAIChat(request: Request): Promise<Response> {
     // Handle CORS preflight
     if (request.method === 'OPTIONS') {
-        return new Response(null, {
-            headers: {
-                'Access-Control-Allow-Origin': '*',
-                'Access-Control-Allow-Methods': 'POST, OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type',
-            },
-        });
+        const corsOrigin = getCorsOrigin(request);
+        const headers: Record<string, string> = {
+            'Access-Control-Allow-Methods': 'POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+            'Access-Control-Max-Age': '86400',
+        };
+        if (corsOrigin) headers['Access-Control-Allow-Origin'] = corsOrigin;
+        return new Response(null, { headers });
     }
 
     if (request.method !== 'POST') {
-        return jsonResponse({ error: 'Method not allowed' }, 405);
+        return jsonResponse({ error: 'Method not allowed' }, 405, request);
     }
 
     let body: any;
@@ -254,18 +267,18 @@ async function handleAIChat(request: Request): Promise<Response> {
 
     // Validate required fields
     if (!provider || !apiKey || !messages) {
-        return jsonResponse({ error: 'Missing required fields', message: 'provider, apiKey, and messages are required' }, 400);
+        return jsonResponse({ error: 'Missing required fields', message: 'provider, apiKey, and messages are required' }, 400, request);
     }
 
     // SSRF protection
     if (customEndpoint && !isAllowedEndpoint(customEndpoint)) {
-        return jsonResponse({ error: 'Invalid endpoint', message: 'Custom endpoint must be a valid HTTPS URL pointing to a public host' }, 400);
+        return jsonResponse({ error: 'Invalid endpoint', message: 'Custom endpoint must be a valid HTTPS URL pointing to a public host' }, 400, request);
     }
 
     // Validate & sanitize messages
     const validation = validateMessages(messages);
     if (!validation.valid) {
-        return jsonResponse({ error: 'Invalid messages', message: validation.error }, 400);
+        return jsonResponse({ error: 'Invalid messages', message: validation.error }, 400, request);
     }
 
     const sanitizedMessages = validation.sanitized!;
@@ -283,7 +296,7 @@ async function handleAIChat(request: Request): Promise<Response> {
             result = await callOpenAICompatible(apiKey, baseUrl, model, sanitizedMessages, maxTokens, systemMessage);
         }
 
-        return jsonResponse(result);
+        return jsonResponse(result, 200, request);
     } catch (err: any) {
         const msg: string = err?.message ?? 'Unknown error';
         let clientMessage = 'The AI request failed. Please try again.';
@@ -297,7 +310,7 @@ async function handleAIChat(request: Request): Promise<Response> {
             // surface the real error so the client can display something useful
             clientMessage = msg;
         }
-        return errorResponse(clientMessage, 500);
+        return errorResponse(clientMessage, 500, request);
     }
 }
 

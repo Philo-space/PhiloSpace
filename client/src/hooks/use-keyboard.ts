@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Keyboard } from '@capacitor/keyboard';
 import { Capacitor } from '@capacitor/core';
+import { devLog } from '@/lib/logger';
 
 interface KeyboardState {
     isVisible: boolean;
@@ -26,7 +27,7 @@ export function useKeyboard() {
                     // With KeyboardResize.Body, we still track keyboard state for scroll behavior
                     // Listen for keyboard show - use both events for better compatibility
                     const showListener = await Keyboard.addListener('keyboardWillShow', (info) => {
-                        console.log('[Keyboard] Will show:', info.keyboardHeight);
+                        devLog('[Keyboard] Will show:', info.keyboardHeight);
                         setKeyboardState({
                             isVisible: true,
                             keyboardHeight: info.keyboardHeight
@@ -35,7 +36,7 @@ export function useKeyboard() {
 
                     // Also listen for keyboardDidShow as fallback
                     const didShowListener = await Keyboard.addListener('keyboardDidShow', (info) => {
-                        console.log('[Keyboard] Did show:', info.keyboardHeight);
+                        devLog('[Keyboard] Did show:', info.keyboardHeight);
                         setKeyboardState({
                             isVisible: true,
                             keyboardHeight: info.keyboardHeight
@@ -44,7 +45,7 @@ export function useKeyboard() {
 
                     // Listen for keyboard hide
                     const hideListener = await Keyboard.addListener('keyboardWillHide', () => {
-                        console.log('[Keyboard] Will hide');
+                        devLog('[Keyboard] Will hide');
                         setKeyboardState({
                             isVisible: false,
                             keyboardHeight: 0
@@ -53,7 +54,7 @@ export function useKeyboard() {
 
                     // Also listen for keyboardDidHide as fallback
                     const didHideListener = await Keyboard.addListener('keyboardDidHide', () => {
-                        console.log('[Keyboard] Did hide');
+                        devLog('[Keyboard] Did hide');
                         setKeyboardState({
                             isVisible: false,
                             keyboardHeight: 0
@@ -67,7 +68,7 @@ export function useKeyboard() {
                         didHideListener.remove();
                     };
                 } catch (error) {
-                    console.log('[Keyboard] Plugin not available:', error);
+                    devLog('[Keyboard] Plugin not available:', error);
                     return () => { };
                 }
             };

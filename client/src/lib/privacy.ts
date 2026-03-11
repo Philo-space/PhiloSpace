@@ -39,7 +39,7 @@ export class PrivacyManager {
       const current = this.getSettings();
       const updated = { ...current, ...settings };
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(updated));
-      
+
       // Apply data retention policy immediately
       this.applyDataRetentionPolicy(updated.dataRetention);
     } catch (error) {
@@ -77,12 +77,12 @@ export class PrivacyManager {
     try {
       const dialogues = localStorage.getItem('philoSpace_dialogues');
       const notes = localStorage.getItem('philoSpace_notes');
-      
+
       if (dialogues) {
         sessionStorage.setItem('philoSpace_dialogues', dialogues);
         localStorage.removeItem('philoSpace_dialogues');
       }
-      
+
       if (notes) {
         sessionStorage.setItem('philoSpace_notes', notes);
         localStorage.removeItem('philoSpace_notes');
@@ -140,15 +140,14 @@ export class SecurityManager {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
   }
 
-  static hashData(data: string): string {
-    // Simple hash for data integrity (not cryptographic)
-    let hash = 0;
-    for (let i = 0; i < data.length; i++) {
-      const char = data.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
-    }
-    return hash.toString(36);
+  static async hashData(data: string): Promise<string> {
+    // SHA-256 via Web Crypto API — collision-resistant and available in all
+    // modern browsers and Capacitor's WebView.
+    const encoder = new TextEncoder();
+    const buffer = await crypto.subtle.digest('SHA-256', encoder.encode(data));
+    return Array.from(new Uint8Array(buffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
   }
 }
 
