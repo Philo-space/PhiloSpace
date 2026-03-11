@@ -1,0 +1,650 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CRITICAL: Prevent body/html scrolling - required for fixed layout on mobile */
+/* This prevents the whole page from scrolling, even when keyboard is open */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden !important;
+  height: 100%;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  -webkit-overflow-scrolling: auto;
+  overscroll-behavior: none;
+  touch-action: none;
+  /* Prevent all touch gestures on body */
+}
+
+/* Root element must also be fixed */
+#root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden !important;
+  touch-action: none;
+  /* Prevent touch scrolling on root */
+}
+
+/* Allow touch scrolling ONLY on elements with this class */
+.scrollable-area {
+  touch-action: pan-y;
+  /* Allow vertical scrolling */
+  -webkit-overflow-scrolling: touch;
+}
+
+:root {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 3%);
+  --muted-foreground: hsl(215, 20.2%, 65.1%);
+  --popover: hsl(222, 84%, 4.9%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 4.9%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217.2, 32.6%, 17.5%);
+  --input: hsl(217.2, 32.6%, 17.5%);
+  --primary: hsl(180, 100%, 50%);
+  --primary-foreground: hsl(222, 84%, 4.9%);
+  --secondary: hsl(217.2, 32.6%, 17.5%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --accent: hsl(217.2, 32.6%, 17.5%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(212.7, 26.8%, 83.9%);
+  --radius: 0.5rem;
+
+  /* Custom cosmic colors */
+  --cosmic-black: hsl(0, 0%, 0%);
+  --cosmic-blue: hsl(210, 100%, 7%);
+  --cyan-bright: hsl(180, 100%, 50%);
+  --teal-deep: hsl(180, 100%, 27%);
+  --electric-blue: hsl(207, 100%, 50%);
+  --soft-white: hsl(210, 40%, 96%);
+
+  /* Safe area insets with fallbacks - these get overridden by env() where supported */
+  --safe-area-inset-top: 0px;
+  --safe-area-inset-bottom: 0px;
+  --safe-area-inset-left: 0px;
+  --safe-area-inset-right: 0px;
+}
+
+/* Apply safe area insets where supported */
+@supports (padding-top: env(safe-area-inset-top)) {
+  :root {
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-inset-left: env(safe-area-inset-left, 0px);
+    --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* Dialogue page container - CRITICAL for proper mobile layout */
+.dialogue-page-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
+  color: var(--soft-white);
+}
+
+/* Dialogue header - MUST stay below status bar */
+.dialogue-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  padding-top: calc(16px + var(--safe-area-inset-top));
+  padding-left: calc(16px + var(--safe-area-inset-left));
+  padding-right: calc(16px + var(--safe-area-inset-right));
+  background-color: rgba(11, 15, 28, 0.95);
+  z-index: 10;
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  .dialogue-header {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Dialogue messages area - MUST be scrollable */
+.dialogue-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 16px;
+  padding-left: calc(16px + var(--safe-area-inset-left));
+  padding-right: calc(16px + var(--safe-area-inset-right));
+}
+
+@supports (padding-left: env(safe-area-inset-left)) {
+  .dialogue-messages {
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Dialogue input area - MUST stay above bottom bar */
+.dialogue-input-area {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  /* Use a minimum of 24px for bottom padding to account for Android navigation bar */
+  padding-bottom: max(24px, calc(8px + var(--safe-area-inset-bottom)));
+  padding-left: calc(16px + var(--safe-area-inset-left));
+  padding-right: calc(16px + var(--safe-area-inset-right));
+  background-color: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(34, 211, 238, 0.2);
+  z-index: 50;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .dialogue-input-area {
+    /* Ensure minimum 24px bottom padding even if safe-area-inset-bottom returns 0 (common on Android) */
+    padding-bottom: max(24px, calc(8px + env(safe-area-inset-bottom, 16px)));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Regular page container - for scrollable pages with safe areas */
+.page-container {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--safe-area-inset-top);
+  padding-bottom: var(--safe-area-inset-bottom);
+  padding-left: var(--safe-area-inset-left);
+  padding-right: var(--safe-area-inset-right);
+  background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
+  color: var(--soft-white);
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  .page-container {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* Page header with safe area */
+.page-header {
+  padding: 16px;
+  padding-top: calc(16px + var(--safe-area-inset-top));
+  padding-left: calc(16px + var(--safe-area-inset-left));
+  padding-right: calc(16px + var(--safe-area-inset-right));
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  .page-header {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Full page editor container - for note editors */
+.editor-page-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
+  color: var(--soft-white);
+  z-index: 60;
+}
+
+/* Editor header */
+.editor-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  padding-top: calc(16px + var(--safe-area-inset-top));
+  padding-left: calc(16px + var(--safe-area-inset-left));
+  padding-right: calc(16px + var(--safe-area-inset-right));
+  background: transparent;
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  .editor-header {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Editor content area */
+.editor-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 16px 24px;
+  padding-left: calc(24px + var(--safe-area-inset-left));
+  padding-right: calc(24px + var(--safe-area-inset-right));
+  padding-bottom: 80px;
+}
+
+@supports (padding-left: env(safe-area-inset-left)) {
+  .editor-content {
+    padding-left: calc(24px + env(safe-area-inset-left, 0px));
+    padding-right: calc(24px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Editor footer/toolbar */
+.editor-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  flex-shrink: 0;
+  padding: 12px 24px;
+  padding-bottom: calc(12px + var(--safe-area-inset-bottom));
+  padding-left: calc(24px + var(--safe-area-inset-left));
+  padding-right: calc(24px + var(--safe-area-inset-right));
+  background-color: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(55, 65, 81, 0.5);
+  z-index: 70;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .editor-footer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(24px + env(safe-area-inset-left, 0px));
+    padding-right: calc(24px + env(safe-area-inset-right, 0px));
+  }
+}
+
+.dark {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 3%);
+  --muted-foreground: hsl(215, 20.2%, 65.1%);
+  --popover: hsl(222, 84%, 4.9%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 4.9%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217.2, 32.6%, 17.5%);
+  --input: hsl(217.2, 32.6%, 17.5%);
+  --primary: hsl(180, 100%, 50%);
+  --primary-foreground: hsl(222, 84%, 4.9%);
+  --secondary: hsl(217.2, 32.6%, 17.5%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --accent: hsl(217.2, 32.6%, 17.5%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(212.7, 26.8%, 83.9%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer utilities {
+  .cosmic-bg {
+    background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--cosmic-blue) 50%, hsl(210, 100%, 5%) 100%);
+  }
+
+  /* Modern Card Components */
+  .modern-card {
+    @apply bg-gray-900/60 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-8 shadow-lg shadow-black/20;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modern-card:hover {
+    @apply border-cyan-500/40 shadow-xl shadow-cyan-500/10;
+    transform: translateY(-2px);
+  }
+
+  .modern-button {
+    @apply px-8 py-4 rounded-xl font-medium text-white transition-all duration-300 ease-out;
+    @apply shadow-lg shadow-black/20 backdrop-blur-sm;
+  }
+
+  .modern-button:hover {
+    transform: translateY(-1px);
+    @apply shadow-xl;
+  }
+
+  .modern-button-primary {
+    @apply bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400;
+    @apply hover:shadow-cyan-500/25;
+  }
+
+  .modern-button-secondary {
+    @apply bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400;
+    @apply hover:shadow-cyan-500/25;
+  }
+
+  /* Typography System */
+  .text-section-header {
+    @apply text-4xl font-bold tracking-tight;
+  }
+
+  .text-page-header {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+
+  .text-card-title {
+    @apply text-xl font-semibold;
+  }
+
+  .text-instruction {
+    @apply text-base font-normal text-gray-300 leading-relaxed;
+  }
+
+  .text-option {
+    @apply text-sm font-medium text-gray-400;
+  }
+
+  /* Micro-interactions */
+  .hover-lift {
+    transition: transform 0.2s ease-out;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  .tap-scale {
+    transition: transform 0.1s ease-out;
+  }
+
+  .tap-scale:active {
+    transform: scale(0.98);
+  }
+
+  .fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  .slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+
+  /* Minimalist Icons */
+  .icon-nav {
+    @apply w-6 h-6 text-cyan-400 transition-colors duration-200;
+  }
+
+  .icon-nav:hover {
+    @apply text-white;
+  }
+
+  .icon-philosopher {
+    @apply w-8 h-8 text-cyan-500;
+  }
+
+  /* Force text visibility and cosmic background in textareas */
+  textarea {
+    color: white !important;
+    background-color: hsla(210, 100%, 7%, 0.3) !important;
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(210, 100%, 7%, 0.3) 100%) !important;
+  }
+
+  textarea::placeholder {
+    color: rgba(156, 163, 175, 1) !important;
+  }
+
+  /* Override any specific textarea background classes */
+  .bg-cosmic-blue\/20,
+  .bg-cosmic-blue\/30,
+  textarea[class*="bg-cosmic"],
+  textarea[class*="bg-white"],
+  textarea[class*="bg-gray"] {
+    background-color: hsla(210, 100%, 7%, 0.3) !important;
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(210, 100%, 7%, 0.3) 100%) !important;
+  }
+
+  /* Universal textarea override to eliminate any white background */
+  textarea,
+  textarea:focus,
+  textarea:active,
+  textarea:hover {
+    background-color: hsla(210, 100%, 7%, 0.3) !important;
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(210, 100%, 7%, 0.3) 100%) !important;
+    color: white !important;
+    border-color: hsla(180, 100%, 50%, 0.5) !important;
+  }
+
+  .philosopher-card {
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.1) 0%, hsla(207, 100%, 50%, 0.1) 100%);
+    border: 1px solid hsla(180, 100%, 50%, 0.3);
+    backdrop-filter: blur(10px);
+  }
+
+  .dialogue-bubble {
+    background: linear-gradient(135deg, hsla(180, 100%, 50%, 0.15) 0%, hsla(180, 100%, 27%, 0.15) 100%) !important;
+    border: 1px solid hsla(180, 100%, 50%, 0.2) !important;
+    backdrop-filter: blur(15px);
+  }
+
+  .universe-visualization {
+    background: radial-gradient(circle at center,
+        hsla(180, 100%, 50%, 0.3) 0%,
+        hsla(207, 100%, 50%, 0.2) 30%,
+        hsla(210, 100%, 7%, 0.8) 60%,
+        hsla(0, 0%, 0%, 0.9) 100%);
+  }
+}
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 20px var(--cyan-bright), 0 0 40px var(--cyan-bright), 0 0 60px var(--cyan-bright);
+    transform: scale(1);
+  }
+
+  100% {
+    box-shadow: 0 0 30px var(--electric-blue), 0 0 60px var(--electric-blue), 0 0 90px var(--electric-blue);
+    transform: scale(1.1);
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes unfold {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotateY(-90deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
+
+@keyframes cosmic-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite alternate;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-unfold {
+  animation: unfold 1s ease-out forwards;
+}
+
+.animate-cosmic-spin {
+  animation: cosmic-spin 10s linear infinite;
+}
+
+/* Touch optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .hover\:scale-105:hover {
+    transform: scale(1.05);
+  }
+}
+
+/* PWA specific styles */
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Mobile keyboard handling - ensures dialogue stays visible above keyboard */
+html {
+  height: 100%;
+  /* Use vh for native apps with KeyboardResize.Body - body will resize automatically */
+  height: 100vh;
+  /* Allow scrolling on pages that need it - dialogue pages use flex layout to manage their own scroll */
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Prevent text size adjustment on iOS */
+  -webkit-text-size-adjust: 100%;
+  width: 100%;
+}
+
+body {
+  height: 100%;
+  /* On web, use dvh for dynamic viewport */
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Allow scrolling on pages that need it */
+  overflow-x: hidden;
+  overflow-y: auto;
+  width: 100%;
+  position: relative;
+}
+
+/* Dialogue container should use dynamic viewport height */
+.h-screen {
+  height: 100vh;
+  height: 100dvh;
+  /* Fallback to dvh for keyboard-aware height */
+}
+
+/* When input is focused on mobile, ensure proper scrolling */
+@supports (height: 100dvh) {
+  .h-screen {
+    height: 100dvh;
+  }
+}
+
+/* Ensure the fixed input area stays above the keyboard on iOS Safari */
+@supports (-webkit-touch-callout: none) {
+
+  /* iOS specific - position fixed elements properly */
+  .fixed {
+    position: fixed;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    /* Use safe-area-inset for iOS devices */
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Android Chrome specific fixes */
+@supports not (-webkit-touch-callout: none) {
+  .fixed {
+    position: fixed;
+    transform: translateZ(0);
+  }
+}
+
+/* Prevent iOS bounce/overscroll that can hide content */
+body {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  /* Prevent pull-to-refresh on mobile */
+  overscroll-behavior-y: none;
+}
+
+/* Ensure scrollable areas work correctly with keyboard */
+.overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  /* Ensure smooth scrolling on mobile */
+  scroll-behavior: smooth;
+}
+
+/* Improve touch scrolling performance */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
