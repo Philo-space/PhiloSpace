@@ -126,5 +126,4 @@ gcp-credentials.json
 /ios/App/App/public
 /ios/App/Pods
 /ios/App/Podfile.lock
-/ios/App/App.xcworkspace/xcuserdata
-.gemini/
+/ios/App/App.xcworkspace/xcuserdata.gemini/

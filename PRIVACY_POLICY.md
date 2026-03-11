@@ -1,7 +1,8 @@
 # Privacy Policy
 
 **Philo Space**  
-**Last Updated: December 11, 2024**
+**Last Updated:  March, 2026
+
 
 ---
 
